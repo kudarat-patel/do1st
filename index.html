@@ -7891,6 +7891,96 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
       showToast(failedCount === 0 ? `All ${checks.length} checks passed!` : `${failedCount} check(s) failed — see Settings & Bin`);
     }
 
+    function toggleMuteAlarms() {
+      appState.soundMuted = !appState.soundMuted;
+      const icon = document.getElementById('icon-sound-state');
+      if (icon) {
+        icon.setAttribute('icon', appState.soundMuted ? 'solar:close' : 'solar:bell-outline');
+      }
+      saveState(false);
+      showToast(appState.soundMuted ? 'Reminder chimes & voice muted' : 'Reminder chimes & voice enabled');
+    }
+
+    function formatTimerSeconds(sec) {
+      const safe = Math.max(0, Number(sec) || 0);
+      const mins = Math.floor(safe / 60);
+      const rem = safe % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function runFocusCountdown(totalSeconds, labelText) {
+      if (focusInterval) {
+        clearInterval(focusInterval);
+        focusInterval = null;
+      }
+      focusRemainingSec = Math.max(1, totalSeconds);
+      const pill = document.getElementById('focus-timer-pill');
+      const lbl = document.getElementById('focus-timer-label');
+      const txt = document.getElementById('focus-timer-text');
+      if (lbl) lbl.textContent = labelText;
+      if (txt) txt.textContent = formatTimerSeconds(focusRemainingSec);
+      if (pill) {
+        pill.classList.remove('hidden');
+        pill.classList.add('inline-flex');
+      }
+
+      focusInterval = setInterval(() => {
+        focusRemainingSec -= 1;
+        if (txt) txt.textContent = formatTimerSeconds(focusRemainingSec);
+        if (focusRemainingSec <= 0) {
+          stopFocusTimer();
+          playSoftReminderChime();
+          showToast(`${labelText} complete — great momentum!`);
+        }
+      }, 1000);
+    }
+
+    function startTwoMinStarter() {
+      runFocusCountdown(2 * 60, '2m Start:');
+      showToast('2-Minute Starter locked in — just begin!');
+    }
+
+    function startFocusTimer() {
+      runFocusCountdown(25 * 60, 'Focus:');
+      showToast('25-minute focus sprint started');
+    }
+
+    function stopFocusTimer() {
+      if (focusInterval) {
+        clearInterval(focusInterval);
+        focusInterval = null;
+      }
+      focusRemainingSec = 0;
+      const pill = document.getElementById('focus-timer-pill');
+      if (pill) {
+        pill.classList.add('hidden');
+        pill.classList.remove('inline-flex');
+      }
+    }
+
+    function copySyncCodeToClipboard() {
+      try {
+        const payload = {
+          ...appState,
+          geminiApiKey: (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim()
+        };
+        const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(code).catch(() => {});
+        }
+        const temp = document.createElement('textarea');
+        temp.value = code;
+        document.body.appendChild(temp);
+        temp.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(temp);
+        showToast('Sync Code copied to clipboard!');
+      } catch (e) {
+        addLiveLog(`Sync code copy error: ${e.message}`, 'error', 'Sync');
+        showToast('Could not generate Sync Code');
+      }
+    }
+
     function importWorkspaceJSON(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
