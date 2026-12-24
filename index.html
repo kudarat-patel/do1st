@@ -7292,60 +7292,8 @@ Today is ${today}. This week: ${week.start} to ${week.end}. This month: ${month.
         }
       } catch (e) {}
 
-      if (!Array.isArray(appState.items) || !appState.items.length) {
-        const today = getLocalDateISO(0);
-        const week = getWindowDates('week');
-        appState.items = [
-          {
-            id: 'demo_sched_1',
-            bucket: 'scheduled',
-            title: 'ServiceNow Developer Study Session',
-            details: 'Focus on Flow Designer & GlideRecord scripting',
-            dateStr: today,
-            timeStr: '16:30',
-            subtasks: [
-              { id: 's1', text: 'Review GlideRecord query examples', done: true },
-              { id: 's2', text: 'Build automated approval flow', done: false }
-            ],
-            completed: false,
-            deleted: false,
-            createdAt: Date.now() - 300000
-          },
-          {
-            id: 'demo_flex_1',
-            bucket: 'flexible',
-            title: 'Complete Monthly Client Billing & Payouts',
-            details: 'Finish before end of week window',
-            flexWindow: 'week',
-            flexStart: week.start,
-            flexEnd: week.end,
-            flexSelectedDates: [week.start, week.end],
-            flexMilestones: { start: false, mid: false, end: false },
-            flexAlertTime: '09:30',
-            subtasks: [
-              { id: 'f1', text: 'Invoices', done: true },
-              { id: 'f2', text: 'Payments', done: false },
-              { id: 'f3', text: 'Payroll reconciliation', done: false }
-            ],
-            completed: false,
-            deleted: false,
-            createdAt: Date.now() - 200000
-          },
-          {
-            id: 'demo_dump_1',
-            bucket: 'braindump',
-            title: 'Weekend Grocery & Essentials Checklist',
-            details: 'Pick up from local store',
-            subtasks: [
-              { id: 'd1', text: 'Amul paneer', done: false },
-              { id: 'd2', text: 'Chaas & dahi', done: false },
-              { id: 'd3', text: 'Ghee & almonds', done: true }
-            ],
-            completed: false,
-            deleted: false,
-            createdAt: Date.now() - 100000
-          }
-        ];
+      if (!Array.isArray(appState.items)) {
+        appState.items = [];
       }
 
       historyStack = [JSON.stringify(appState)];
