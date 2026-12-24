@@ -1678,6 +1678,25 @@
       </div>
     </div>
 
+    <!-- 2C. Gemini AI Brain (Optional Free API Key for True Understanding) -->
+    <div class="mono-card p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold text-[#303030]">2C. Gemini AI Brain (True Intent &amp; Typo Understanding)</h3>
+          <p class="text-xs text-[#71717a] mt-0.5">Add your free Gemini API key from <code class="px-1 py-0.5 rounded bg-[#f3f3f3] border border-[#e5e5e5] text-[10px]">aistudio.google.com</code> so Discussion Mode understands any Gujlish, Hindi, English sentence or typo automatically.</p>
+        </div>
+        <span id="gemini-key-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#f3f3f3] border border-[#e5e5e5] text-[11px] font-bold text-[#52525b]">
+          <span class="w-2 h-2 rounded-full bg-[#a1a1aa]"></span>
+          <span>Offline Engine</span>
+        </span>
+      </div>
+      <div class="flex flex-wrap sm:flex-nowrap gap-2">
+        <input type="password" id="gemini-api-key-input" placeholder="Paste Gemini API Key (AIza...)" class="flex-1 px-3 py-1.5 text-xs bg-white border border-[#e5e5e5] rounded-lg focus:outline-none focus:border-[#303030]" />
+        <button type="button" onclick="saveGeminiApiKey()" class="btn-mono-primary px-3.5 py-1.5 text-xs whitespace-nowrap">Save Key</button>
+        <button type="button" onclick="clearGeminiApiKey()" class="btn-mono px-3 py-1.5 text-xs text-rose-600 whitespace-nowrap">Clear</button>
+      </div>
+    </div>
+
     <!-- 3. Automated 10,000-Scenario Parser Stress-Test Runner -->
     <div class="mono-card p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -3419,14 +3438,23 @@ Rules for structuring:
       const raw = String(text || '').trim();
       const lower = raw.toLowerCase();
 
+      // 0. Language Detection (Gujarati / Hindi / Gujlish / Hinglish / English)
+      let langLabel = 'English';
+      if (/[\u0A80-\u0AFF]/.test(raw)) langLabel = 'Gujarati';
+      else if (/[\u0900-\u097F]/.test(raw)) langLabel = 'Hindi';
+      else if (/\b(che|nathi|vada|vadi|karvanu|karvana|karvani|patav|pachi|pahela|kale|aaje|athvadiya|tamne|mare|mane|andar|niche)\b/i.test(lower)) langLabel = 'Gujlish';
+      else if (/\b(hai|nahi|wale|wali|karna|pehle|baad|kal|aaj|mein|ke\s+andar|daal\s+do|rakho)\b/i.test(lower)) langLabel = 'Hinglish';
+
       // 1. Intent Type
       let intentType = 'New Task / Note';
+      const wantsNest = /(ni\s+andar|ni\s+niche|ke\s+andar|ke\s+niche|vada\s+task|wale\s+task|ma\s+add|mein\s+add|ma\s+nakhi|mein\s+daal|under\s+\w+|inside\s+\w+|into\s+\w+|sub\s*-?\s*tasks?|also\s+in\s+\w+)/i.test(lower);
       const wantsSuggest = /(nathi\s+samjatu|samjatu\s+nathi|khabar\s+nathi|nathi\s+khabar|khabar\s+padti\s+nathi|confus|tu\s+suggest|suggest\s+kar|suggest\s+timings?|help\s+me\s+with\s+timings?|kaya\s+time|kyare\s+karu|priority|tu\s+bol|tame\s+kaho)/i.test(lower);
       const wantsReschedule = /(aaje\s+nai|aaj\s+nahi|not\s+today|pachi\s+kar|baad\s+mein|shift\s+kar|move\s+to|nakhi\s+de|kale\s+rakho|reschedule)/i.test(lower);
-      const isChecklist = /(shopping|grocery|list:|paneer|chaas|,)/i.test(lower) && !wantsReschedule;
+      const isChecklist = /(shopping|grocery|list:|paneer|chaas|,)/i.test(lower) && !wantsReschedule && !wantsNest;
       const isMulti = /\s+(?:pachhi|pachi|and|ane|baki)\s+|,/i.test(lower);
 
-      if (wantsSuggest) intentType = 'Needs Suggestion';
+      if (wantsNest) intentType = 'Nest / Sub-tasks';
+      else if (wantsSuggest) intentType = 'Needs Suggestion';
       else if (wantsReschedule) intentType = 'Reschedule / Move';
       else if (/brain\s*dump|utavad\s+nathi|no\s+rush|someday/i.test(lower)) intentType = 'Move to Brain Dump';
       else if (isMulti) intentType = 'Multi-Task Plan';
@@ -3476,9 +3504,11 @@ Rules for structuring:
 
       return {
         intentType,
+        langLabel,
         targetTask,
         dateTime,
         bucket,
+        wantsNest,
         wantsSuggest,
         wantsReschedule
       };
@@ -3926,7 +3956,7 @@ Rules for structuring:
             const chipHTML = isUser && m.analysis ? `
               <div class="flex flex-wrap justify-end gap-1 mt-1.5 px-0.5">
                 <span class="px-2 py-0.5 rounded-full bg-white border border-[#e4e4e7] text-[10px] font-medium text-[#52525b] shadow-2xs">
-                  <strong class="text-[#18181b]">Intent:</strong> ${escapeHTML(m.analysis.intentType)}${m.analysis.targetTask ? ` • ${escapeHTML(m.analysis.targetTask)}` : ''}${m.analysis.dateTime && m.analysis.dateTime !== 'Not specified' ? ` • ${escapeHTML(m.analysis.dateTime)}` : ''} • <span class="font-bold text-[#18181b]">${escapeHTML(m.analysis.bucket)}</span>
+                  <strong class="text-[#18181b]">Intent:</strong> ${escapeHTML(m.analysis.intentType)}${m.analysis.langLabel ? ` • ${escapeHTML(m.analysis.langLabel)}` : ''}${m.analysis.targetTask ? ` • ${escapeHTML(m.analysis.targetTask)}` : ''}${m.analysis.dateTime && m.analysis.dateTime !== 'Not specified' ? ` • ${escapeHTML(m.analysis.dateTime)}` : ''} • <span class="font-bold text-[#18181b]">${escapeHTML(m.analysis.bucket)}</span>
                 </span>
               </div>
             ` : '';
@@ -4220,212 +4250,97 @@ Rules for structuring:
             </div>
           `;
         } else {
-          const subsHTML = (d.subtasks || []).length
-            ? `<ul class="space-y-2">${d.subtasks.map((s, idx) => {
+          const subs = Array.isArray(d.subtasks) ? d.subtasks : [];
+          const hasAnyNested = subs.some(s => Array.isArray(s.subtasks) && s.subtasks.length > 0);
+          const taskCardsHTML = subs.length
+            ? subs.map((s, idx) => {
                 const meta = parseSubMeta(s);
-                const isEditingThis = paDiscussEditingSubIdx === idx;
-                if (isEditingThis) {
-                  const childList = Array.isArray(s.subtasks) ? s.subtasks : [];
-                  const childEditHTML = childList.map((c, cIdx) => `
-                    <div class="flex items-center gap-1.5">
-                      <span class="text-[10px] text-[#71717a]">•</span>
-                      <input type="text" value="${escapeHTML(c.text)}" oninput="paDiscussDraft.subtasks[${idx}].subtasks[${cIdx}].text = this.value" class="flex-1 px-2 py-0.5 text-[10px] bg-white border border-[#e5e5e5] rounded-md focus:outline-none focus:border-[#303030]" />
-                      <button type="button" onclick="removeSubtaskFromSingleTask(${idx}, ${cIdx})" title="Remove sub-step" class="p-0.5 text-[#71717a] hover:text-rose-600">&times;</button>
-                    </div>
-                  `).join('');
-                  const bucketBtn = (b, lbl) => {
-                    const active = s.bucket === b;
-                    return `<button type="button" onclick="setSingleTaskBucket(${idx}, '${b}')" class="px-2 py-0.5 rounded-md text-[9px] font-bold border transition ${active ? (b === 'scheduled' ? 'bg-[#303030] border-[#303030] text-white' : b === 'braindump' ? 'bg-[#fafafa] border-[#a1a1aa] text-[#303030]' : 'bg-[#f3f3f3] border-[#303030] text-[#303030]') : 'bg-white border-[#e5e5e5] text-[#71717a] hover:border-[#a1a1aa]'}">${lbl}</button>`;
-                  };
-                  return `
-                  <li class="p-2.5 rounded-xl bg-white border border-[#303030] shadow-xs space-y-2.5">
-                    <div class="flex items-center justify-between gap-1.5">
-                      <span class="text-[10px] font-bold uppercase tracking-wider text-[#303030]">Edit Task</span>
-                      <div class="flex items-center gap-1">
-                        <button type="button" onclick="removePADiscussDraftSubtask(${idx}); paDiscussEditingSubIdx = null; renderPADiscussUI();" title="Delete task" class="p-1 rounded-md text-[#71717a] hover:text-rose-600 hover:bg-rose-50 transition">
-                          <iconify-icon icon="solar:delete-outline" width="12" height="12"></iconify-icon>
-                        </button>
-                        <button type="button" onclick="toggleSingleTaskEdit(${idx})" class="btn-mono-primary px-2.5 py-0.5 text-[10px]">Done</button>
-                      </div>
-                    </div>
-                    <input type="text" value="${escapeHTML(meta.cleanText)}" oninput="paDiscussDraft.subtasks[${idx}].text = (paDiscussDraft.subtasks[${idx}].bucket === 'scheduled' && paDiscussDraft.subtasks[${idx}].timeStr ? formatTime12h(paDiscussDraft.subtasks[${idx}].timeStr) + ' — ' : '') + this.value" placeholder="Task title..." class="w-full px-2 py-1 text-[11px] font-semibold bg-[#fafafa] border border-[#d4d4d8] rounded-lg focus:outline-none focus:border-[#303030]" />
-                    <div class="grid grid-cols-2 gap-1.5 min-w-0">
-                      <label class="space-y-0.5 min-w-0">
-                        <span class="text-[9px] font-bold uppercase text-[#71717a]">Date</span>
-                        <input type="date" value="${escapeHTML(s.dateStr || d.dateStr || '')}" onchange="paDiscussDraft.subtasks[${idx}].dateStr = this.value; paDiscussDraft.subtasks[${idx}].bucket = (this.value || paDiscussDraft.subtasks[${idx}].timeStr) ? ((paDiscussDraft.subtasks[${idx}].endDateStr || paDiscussDraft.subtasks[${idx}].endTimeStr) ? 'flexible' : 'scheduled') : 'braindump'; renderPADiscussUI();" class="w-full min-w-0 px-1.5 py-1 text-[10px] font-semibold bg-white border border-[#d4d4d8] rounded-lg focus:outline-none" />
-                      </label>
-                      <label class="space-y-0.5 min-w-0">
-                        <span class="text-[9px] font-bold uppercase text-[#71717a]">Time</span>
-                        <input type="time" value="${escapeHTML(s.timeStr || '')}" onchange="paDiscussDraft.subtasks[${idx}].timeStr = this.value; paDiscussDraft.subtasks[${idx}].bucket = (paDiscussDraft.subtasks[${idx}].dateStr || this.value || paDiscussDraft.subtasks[${idx}].endDateStr || paDiscussDraft.subtasks[${idx}].endTimeStr) ? ((paDiscussDraft.subtasks[${idx}].endDateStr || paDiscussDraft.subtasks[${idx}].endTimeStr) ? 'flexible' : 'scheduled') : 'braindump'; syncSubText(paDiscussDraft.subtasks[${idx}]); renderPADiscussUI();" class="w-full min-w-0 px-1.5 py-1 text-[10px] font-semibold bg-white border border-[#d4d4d8] rounded-lg focus:outline-none" />
-                      </label>
-                    </div>
-                    <div class="p-2 rounded-xl bg-[#fafafa] border border-[#e5e5e5]">
-                      <button type="button" onclick="toggleSingleTaskFlexAccordion(${idx}, this)" class="w-full flex items-center justify-between gap-2 text-left select-none">
-                        <span class="text-[11px] font-bold text-[#303030]">Make it Flexible Task</span>
-                        <span class="flex-chev inline-flex items-center justify-center transition-transform duration-200 ${(s.endDateStr || s.endTimeStr) ? 'rotate-180' : ''}">
-                          <iconify-icon icon="solar:expand-more" width="14" height="14" class="text-[#71717a]"></iconify-icon>
+                const nested = Array.isArray(s.subtasks) ? s.subtasks : [];
+                const displayDate = s.dateStr || d.dateStr || getLocalDateISO(0);
+                const dateLabel = s.bucket === 'scheduled' && s.timeStr
+                  ? `${formatDateDayFull(displayDate)} • ${formatTime12h(s.timeStr)}`
+                  : formatDateDayFull(displayDate);
+                const nestedHTML = nested.length ? `
+                  <div class="mt-2 ml-5 pl-2.5 border-l-2 border-[#e4e4e7] space-y-1">
+                    ${nested.map((ns, cIdx) => `
+                      <div draggable="true"
+                           ondragstart="handlePADragStartSubtask(event, ${idx}, ${cIdx})"
+                           ondragend="handlePADragEnd(event)"
+                           class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-[#fafafa] border border-[#e4e4e7] text-[11px] text-[#303030] cursor-grab active:cursor-grabbing hover:border-[#d4d4d8] transition">
+                        <span class="inline-flex items-center gap-1.5 min-w-0">
+                          <span class="text-[#a1a1aa] select-none leading-none">⋮⋮</span>
+                          <span class="truncate font-semibold">${escapeHTML(ns.text)}</span>
                         </span>
-                      </button>
-                      <div class="accordion-body ${(s.endDateStr || s.endTimeStr) ? 'open' : ''}">
-                        <div class="accordion-inner">
-                          <div class="grid grid-cols-2 gap-1.5 min-w-0 pt-2 border-t border-[#e5e5e5]">
-                            <label class="space-y-0.5 min-w-0">
-                              <span class="text-[9px] font-bold uppercase text-[#71717a]">End Date</span>
-                              <input type="date" value="${escapeHTML(s.endDateStr || '')}" onchange="paDiscussDraft.subtasks[${idx}].endDateStr = this.value; paDiscussDraft.subtasks[${idx}].bucket = (paDiscussDraft.subtasks[${idx}].dateStr || paDiscussDraft.subtasks[${idx}].timeStr || this.value || paDiscussDraft.subtasks[${idx}].endTimeStr) ? ((this.value || paDiscussDraft.subtasks[${idx}].endTimeStr) ? 'flexible' : 'scheduled') : 'braindump'; renderPADiscussUI();" class="w-full min-w-0 px-1.5 py-1 text-[10px] font-semibold bg-white border border-[#d4d4d8] rounded-lg focus:outline-none" />
-                            </label>
-                            <label class="space-y-0.5 min-w-0">
-                              <span class="text-[9px] font-bold uppercase text-[#71717a]">End Time</span>
-                              <input type="time" value="${escapeHTML(s.endTimeStr || '')}" onchange="paDiscussDraft.subtasks[${idx}].endTimeStr = this.value; paDiscussDraft.subtasks[${idx}].bucket = (paDiscussDraft.subtasks[${idx}].dateStr || paDiscussDraft.subtasks[${idx}].timeStr || paDiscussDraft.subtasks[${idx}].endDateStr || this.value) ? ((paDiscussDraft.subtasks[${idx}].endDateStr || this.value) ? 'flexible' : 'scheduled') : 'braindump'; renderPADiscussUI();" class="w-full min-w-0 px-1.5 py-1 text-[10px] font-semibold bg-white border border-[#d4d4d8] rounded-lg focus:outline-none" />
-                            </label>
-                          </div>
+                        <button type="button" onclick="removeSubtaskFromSingleTask(${idx}, ${cIdx})" title="Remove sub-task" class="text-[#a1a1aa] hover:text-rose-600 shrink-0">&times;</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : '';
+
+                const isSingleEditing = paDiscussEditingSubIdx === idx;
+                const editAreaHTML = isSingleEditing ? `
+                  <div class="mt-2 pt-2 border-t border-[#e5e5e5] space-y-2" onclick="event.stopPropagation()">
+                    <input type="text" value="${escapeHTML(meta.cleanText)}" oninput="paDiscussDraft.subtasks[${idx}].text = (paDiscussDraft.subtasks[${idx}].bucket === 'scheduled' && paDiscussDraft.subtasks[${idx}].timeStr ? formatTime12h(paDiscussDraft.subtasks[${idx}].timeStr) + ' — ' : '') + this.value" class="w-full px-2 py-1 text-[11px] font-semibold bg-white border border-[#d4d4d8] rounded-lg focus:outline-none focus:border-[#303030]" />
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <button type="button" onclick="paDiscussDraft.subtasks[${idx}].bucket='scheduled'; renderPADiscussUI();" class="${s.bucket==='scheduled' ? 'btn-mono-primary' : 'btn-mono'} px-2 py-0.5 text-[10px]">Scheduled</button>
+                      <button type="button" onclick="paDiscussDraft.subtasks[${idx}].bucket='flexible'; renderPADiscussUI();" class="${s.bucket==='flexible' ? 'btn-mono-primary' : 'btn-mono'} px-2 py-0.5 text-[10px]">Flexible</button>
+                      <button type="button" onclick="paDiscussDraft.subtasks[${idx}].bucket='braindump'; renderPADiscussUI();" class="${s.bucket==='braindump' ? 'btn-mono-primary' : 'btn-mono'} px-2 py-0.5 text-[10px]">Brain Dump</button>
+                      <button type="button" onclick="toggleSingleTaskEdit(${idx})" class="ml-auto btn-mono-primary px-2.5 py-0.5 text-[10px]">Done</button>
+                    </div>
+                  </div>
+                ` : '';
+
+                return `
+                  <div draggable="true"
+                       ondragstart="handlePADragStartTask(event, ${idx})"
+                       ondragend="handlePADragEnd(event)"
+                       ondragover="handlePADragOver(event)"
+                       ondragleave="handlePADragLeave(event)"
+                       ondrop="handlePADropOnTask(event, ${idx})"
+                       class="p-2.5 rounded-xl bg-white border border-[#e4e4e7] shadow-2xs hover:border-[#d4d4d8] transition cursor-grab active:cursor-grabbing">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-start gap-2 min-w-0 flex-1">
+                        <span class="text-[#a1a1aa] select-none mt-0.5 text-xs leading-none" title="Drag to nest under another task">⋮⋮</span>
+                        <div class="min-w-0 flex-1">
+                          <div class="text-xs font-bold text-[#18181b] leading-snug break-words">${escapeHTML(meta.cleanText)}</div>
+                          <div class="text-[10px] font-medium text-[#71717a] mt-0.5 tabular-nums">${escapeHTML(dateLabel)}</div>
                         </div>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        ${getFlexRemainingPill(s)}
+                        ${bucketBadge(s.bucket)}
+                        <button type="button" onclick="event.stopPropagation(); toggleSingleTaskEdit(${idx})" title="Edit task" class="p-1 rounded-md text-[#71717a] hover:text-[#18181b] hover:bg-[#f4f4f5] transition">
+                          <iconify-icon icon="solar:edit-outline" width="13" height="13"></iconify-icon>
+                        </button>
                       </div>
                     </div>
-                    ${(s.endDateStr && s.endDateStr !== (s.dateStr || d.dateStr || '')) ? (() => {
-                      const sStartIso = s.dateStr || d.dateStr || getLocalDateISO(0);
-                      const sEndIso = s.endDateStr;
-                      const sMs = Date.parse(sStartIso + 'T00:00:00') || Date.now();
-                      const eMs = Math.max(sMs, Date.parse(sEndIso + 'T00:00:00') || sMs);
-                      const totalDays = Math.min(31, Math.max(1, Math.round((eMs - sMs) / 86400000) + 1));
-                      const sRangeDates = [];
-                      for (let i = 0; i < totalDays; i++) sRangeDates.push(formatLocalISOFromMs(sMs + i * 86400000));
-                      const sDateMode = s.flexDateMode || 'everyday';
-                      const sTimeMode = s.flexTimeMode || 'same';
-                      if (!Array.isArray(s.flexSelectedDates)) s.flexSelectedDates = [...sRangeDates];
-                      const sSelDates = sDateMode === 'everyday'
-                        ? [...sRangeDates]
-                        : s.flexSelectedDates.filter(iso => sRangeDates.includes(iso));
-                      const sMatrixTimes = Array.isArray(s.multiTimes) && s.multiTimes.length ? s.multiTimes : [s.timeStr || '09:30'];
-                      if (!s.flexTimesByDate || typeof s.flexTimesByDate !== 'object') s.flexTimesByDate = {};
-                      const getSDayTimes = (iso) => (Array.isArray(s.flexTimesByDate[iso]) && s.flexTimesByDate[iso].length) ? s.flexTimesByDate[iso] : sMatrixTimes;
-                      const sRangeCsv = sRangeDates.join(',');
-                      return `
-                    <div class="p-2.5 rounded-xl bg-white border border-[#e5e5e5] space-y-2.5">
-                      <div class="flex items-center justify-between gap-2">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-sky-800">Multiple Reminders</span>
-                        <span class="text-[10px] font-semibold text-[#71717a] tabular-nums">${escapeHTML(formatDisplayDate(sStartIso))} → ${escapeHTML(formatDisplayDate(sEndIso))}</span>
-                      </div>
+                    ${nestedHTML}
+                    ${editAreaHTML}
+                  </div>
+                `;
+              }).join('')
+            : `<div class="text-xs text-[#71717a] py-3 text-center">No tasks in preview yet.</div>`;
 
-                      <div class="space-y-1">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                          <span class="text-[10px] font-semibold text-[#71717a]">Reminder Date:</span>
-                          <button type="button" onclick="const st=paDiscussDraft.subtasks[${idx}]; st.flexDateMode='everyday'; st.flexSelectedDates='${sRangeCsv}'.split(',').filter(Boolean); renderPADiscussUI();" class="${sDateMode==='everyday' ? 'btn-mono-primary' : 'btn-mono'} px-2.5 py-0.5 text-[10px]">Every Day</button>
-                          <button type="button" onclick="const st=paDiscussDraft.subtasks[${idx}]; st.flexDateMode='custom'; if(!Array.isArray(st.flexSelectedDates)||!st.flexSelectedDates.length){st.flexSelectedDates='${sRangeCsv}'.split(',').filter(Boolean);} renderPADiscussUI();" class="${sDateMode==='custom' ? 'btn-mono-primary' : 'btn-mono'} px-2.5 py-0.5 text-[10px]">Custom</button>
-                        </div>
-                        ${sDateMode === 'custom' ? `
-                          <div class="space-y-1 pt-1">
-                            <div class="text-[10px] font-semibold text-[#71717a]">Pick Dates (${sSelDates.length} selected):</div>
-                            <div class="flex flex-wrap items-center gap-1">
-                              ${sRangeDates.map(dIso => {
-                                const active = sSelDates.includes(dIso);
-                                return `<button type="button" onclick="const st=paDiscussDraft.subtasks[${idx}]; if(!Array.isArray(st.flexSelectedDates)) st.flexSelectedDates=[]; const ix=st.flexSelectedDates.indexOf('${dIso}'); if(ix>=0) st.flexSelectedDates.splice(ix,1); else {st.flexSelectedDates.push('${dIso}'); st.flexSelectedDates.sort();} renderPADiscussUI();" class="${active ? 'btn-mono-primary' : 'btn-mono'} px-2 py-0.5 text-[10px] tabular-nums">${escapeHTML(formatDateWithWeekday(dIso))}</button>`;
-                              }).join('')}
-                            </div>
-                          </div>
-                        ` : ''}
-                      </div>
-
-                      <div class="space-y-1.5 pt-1 border-t border-[#e5e5e5]">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                          <span class="text-[10px] font-semibold text-[#71717a]">Reminder Time:</span>
-                          <button type="button" onclick="paDiscussDraft.subtasks[${idx}].flexTimeMode='same'; renderPADiscussUI();" class="${sTimeMode==='same' ? 'btn-mono-primary' : 'btn-mono'} px-2.5 py-0.5 text-[10px]">Same Time</button>
-                          <button type="button" onclick="paDiscussDraft.subtasks[${idx}].flexTimeMode='perDate'; renderPADiscussUI();" class="${sTimeMode==='perDate' ? 'btn-mono-primary' : 'btn-mono'} px-2.5 py-0.5 text-[10px]">Different Time per Date</button>
-                        </div>
-                        ${sTimeMode === 'perDate' ? (sSelDates.length ? `
-                          <div class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">
-                            ${sSelDates.map(dIso => {
-                              const dTimes = getSDayTimes(dIso);
-                              const safeId = `${idx}_${dIso.replace(/[^a-zA-Z0-9]/g, '')}`;
-                              return `
-                                <div class="p-1.5 rounded-lg bg-[#fafafa] border border-[#e4e4e7] space-y-1">
-                                  <div class="flex items-center justify-between gap-1">
-                                    <span class="text-[10px] font-bold text-[#18181b] tabular-nums">${escapeHTML(formatDateWithWeekday(dIso))}</span>
-                                    <div class="flex items-center gap-1">
-                                      <input type="time" id="pa-sday-time-${safeId}" class="px-1 py-0.2 text-[10px] bg-white border border-[#d4d4d8] rounded focus:outline-none" />
-                                      <button type="button" onclick="const inp=document.getElementById('pa-sday-time-${safeId}'); const v=inp&&inp.value; if(!v)return; const st=paDiscussDraft.subtasks[${idx}]; if(!st.flexTimesByDate) st.flexTimesByDate={}; const fb=Array.isArray(st.multiTimes)&&st.multiTimes.length?st.multiTimes:[st.timeStr||'09:30']; const cur=Array.isArray(st.flexTimesByDate['${dIso}'])?[...st.flexTimesByDate['${dIso}']]:[...fb]; if(!cur.includes(v)){cur.push(v); cur.sort();} st.flexTimesByDate['${dIso}']=cur; renderPADiscussUI();" class="btn-mono px-1.5 py-0.2 text-[9px]">+ Add</button>
-                                    </div>
-                                  </div>
-                                  <div class="flex flex-wrap items-center gap-1">
-                                    ${dTimes.map((t, ti) => `
-                                      <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-white border border-[#d4d4d8] text-[9px] font-bold text-[#18181b] tabular-nums">
-                                        ${formatTime12h(t)}
-                                        ${dTimes.length > 1 ? `<button type="button" onclick="const st=paDiscussDraft.subtasks[${idx}]; const cur=[...(st.flexTimesByDate['${dIso}']||[])]; if(cur.length>1){cur.splice(${ti},1); st.flexTimesByDate['${dIso}']=cur; renderPADiscussUI();}" class="text-[#71717a] hover:text-rose-600">&times;</button>` : ''}
-                                      </span>
-                                    `).join('')}
-                                  </div>
-                                </div>
-                              `;
-                            }).join('')}
-                          </div>
-                        ` : `<div class="text-[10px] text-[#71717a] py-1">Select at least one date above to set its reminder time.</div>`) : `
-                          <div class="space-y-1">
-                            <div class="flex flex-wrap items-center gap-1">
-                              <span class="text-[10px] font-semibold text-[#71717a] mr-0.5">Time:</span>
-                              ${sMatrixTimes.map((t, ti) => `
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#f4f4f5] border border-[#e4e4e7] text-[10px] font-bold text-[#18181b] tabular-nums">
-                                  ${formatTime12h(t)}
-                                  ${sMatrixTimes.length > 1 ? `<button type="button" onclick="const st=paDiscussDraft.subtasks[${idx}]; if(Array.isArray(st.multiTimes)&&st.multiTimes.length>1){st.multiTimes.splice(${ti},1); renderPADiscussUI();}" class="text-[#71717a] hover:text-rose-600">&times;</button>` : ''}
-                                </span>
-                              `).join('')}
-                            </div>
-                            <div class="flex flex-wrap items-center gap-1 pt-0.5">
-                              ${['09:30', '13:00', '17:00', '20:30'].map(preset => `
-                                <button type="button" onclick="const st=paDiscussDraft.subtasks[${idx}]; if(!Array.isArray(st.multiTimes)||!st.multiTimes.length) st.multiTimes=[st.timeStr||'09:30']; if(!st.multiTimes.includes('${preset}')){st.multiTimes.push('${preset}'); st.multiTimes.sort();} renderPADiscussUI();" class="btn-mono px-1.5 py-0.5 text-[10px] tabular-nums">+ ${formatTime12h(preset)}</button>
-                              `).join('')}
-                              <input type="time" id="pa-single-rem-time-${idx}" class="px-1.5 py-0.5 text-[10px] bg-white border border-[#d4d4d8] rounded-md focus:outline-none" />
-                              <button type="button" onclick="const inp=document.getElementById('pa-single-rem-time-${idx}'); const v=inp&&inp.value; if(!v)return; const st=paDiscussDraft.subtasks[${idx}]; if(!Array.isArray(st.multiTimes)||!st.multiTimes.length) st.multiTimes=[st.timeStr||'09:30']; if(!st.multiTimes.includes(v)){st.multiTimes.push(v); st.multiTimes.sort();} renderPADiscussUI();" class="btn-mono-primary px-2 py-0.5 text-[10px]">+ Add</button>
-                            </div>
-                          </div>
-                        `}
-                      </div>
-                    </div>`;
-                    })() : ''}
-                    <div class="space-y-1.5 pt-1 border-t border-[#e5e5e5]">
-                      <span class="text-[9px] font-bold uppercase text-[#71717a]">Sub-Steps / Checklist</span>
-                      ${childEditHTML}
-                      <div class="flex items-center gap-1.5">
-                        <input type="text" id="pa-single-new-sub-${idx}" placeholder="+ Add sub-step..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addSubtaskToSingleTask(${idx});}" class="flex-1 px-2 py-0.5 text-[10px] bg-white border border-[#d4d4d8] rounded-md focus:outline-none focus:border-[#303030]" />
-                        <button type="button" onclick="addSubtaskToSingleTask(${idx})" class="btn-mono px-2 py-0.5 text-[10px]">Add</button>
-                      </div>
-                    </div>
-                  </li>`;
-                }
-                const children = Array.isArray(s.subtasks) && s.subtasks.length
-                  ? `<ul class="mt-1.5 pl-3 border-l border-[#e4e4e7] space-y-1 text-[10px] text-[#52525b]">${s.subtasks.map((c, cIdx) => `<li draggable="true" ondragstart="handlePADragStartSubtask(event, ${idx}, ${cIdx})" ondragend="handlePADragEnd(event)" class="flex items-center gap-1.5 px-1.5 py-0.5 rounded-md bg-[#fafafa] border border-transparent hover:border-[#d4d4d8] cursor-grab active:cursor-grabbing" title="Drag out to make independent task"><span class="text-[#a1a1aa] select-none leading-none">⋮⋮</span><span class="truncate">${escapeHTML(c.text)}</span></li>`).join('')}</ul>`
-                  : '';
-                const tChip = (s.bucket === 'scheduled' || s.endDateStr) && s.timeStr
-                  ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-[#f4f4f5] text-[10px] font-bold text-[#18181b] tabular-nums mr-1.5">${formatTime12h(s.timeStr)}</span>`
-                  : '';
-                const taskDateIso = s.dateStr || d.dateStr || getLocalDateISO(0);
-                const dateDayLabel = s.bucket === 'braindump'
-                  ? ''
-                  : s.endDateStr
-                    ? `<div class="text-[10px] text-[#71717a] mt-0.5 tabular-nums">${escapeHTML(formatDisplayDate(taskDateIso))} → ${escapeHTML(formatDisplayDate(s.endDateStr))}${s.cadenceLabel ? ` • ${escapeHTML(s.cadenceLabel)}` : ''}</div>`
-                    : `<div class="text-[10px] text-[#71717a] mt-0.5 tabular-nums">${escapeHTML(formatDateDayFull(taskDateIso))}</div>`;
-                return `<li draggable="true" ondragstart="handlePADragStartTask(event, ${idx})" ondragend="handlePADragEnd(event)" ondragover="handlePADragOver(event)" ondragleave="handlePADragLeave(event)" ondrop="handlePADropOnTask(event, ${idx})" class="flex items-start justify-between gap-2 p-2 rounded-xl bg-white border border-[#e4e4e7] shadow-2xs cursor-grab active:cursor-grabbing transition" title="Drag onto another task to make it a sub-task"><div class="flex items-start gap-1.5 min-w-0 flex-1"><span class="text-[#a1a1aa] text-[11px] leading-none mt-1 select-none shrink-0">⋮⋮</span><div class="min-w-0 flex-1 text-[11px] leading-tight"><div class="flex items-center flex-wrap">${tChip}<strong class="text-[#18181b]">${escapeHTML(meta.cleanText)}</strong></div>${dateDayLabel}${children}</div></div><div class="flex items-center gap-1.5 shrink-0 mt-0.5">${getFlexRemainingPill(s)}${bucketBadge(s.bucket)}<button type="button" onclick="toggleSingleTaskEdit(${idx})" title="Edit this task" class="p-1 rounded-md text-[#71717a] hover:text-[#18181b] hover:bg-[#f4f4f5] transition"><iconify-icon icon="solar:edit-outline" width="12" height="12"></iconify-icon></button></div></li>`;
-              }).join('')}</ul>`
-            : `<div class="text-[11px] text-[#71717a] py-2">No sub-steps yet — tell PA or tap Edit to add.</div>`;
-
-          const isMultiIndividual = (d.subtasks || []).length >= 2 && /^(Saturday|Sunday|Weekend|Today's|Action Plan)/i.test(String(d.title || '').trim());
-          const hasAnyNestedSub = (d.subtasks || []).some(s => Array.isArray(s.subtasks) && s.subtasks.length > 0);
-          const promoteDropZoneHTML = hasAnyNestedSub
-            ? `<div ondragover="handlePADragOver(event)" ondragleave="handlePADragLeave(event)" ondrop="handlePADropAsIndependentTask(event)" class="mt-2 py-2 px-3 rounded-xl border border-dashed border-[#d4d4d8] bg-white/70 text-center text-[10px] font-semibold text-[#71717a] transition">Drop a sub-task here to make it an independent task</div>`
-            : '';
+          const promoteDropZoneHTML = hasAnyNested ? `
+            <div ondragover="handlePADragOver(event)"
+                 ondragleave="handlePADragLeave(event)"
+                 ondrop="handlePADropAsIndependentTask(event)"
+                 class="mt-2 p-2 rounded-xl border border-dashed border-[#d4d4d8] bg-white/60 text-center text-[10px] font-semibold text-[#71717a] transition">
+              Drop a sub-task here to make it an independent task
+            </div>
+          ` : '';
 
           prevBox.innerHTML = `
-            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#ececee]">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#71717a]">${isMultiIndividual ? `Individual Tasks (${d.subtasks.length})` : 'Live Task Preview'}</span>
-              ${isMultiIndividual ? `<span class="text-[10px] text-[#a1a1aa] font-medium">Drag ⋮⋮ to nest</span>` : `
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="togglePADiscussEditMode()" title="Edit title, labels, times, or sub-steps" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-[#f4f4f5] border border-[#e4e4e7] text-[10px] font-semibold text-[#18181b] transition">
-                  <iconify-icon icon="solar:edit-outline" width="11" height="11"></iconify-icon>
-                  <span>Edit</span>
-                </button>
-              </div>`}
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[#ececee]">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#52525b]">Individual Tasks (${subs.length})</span>
+                <span class="text-[10px] font-semibold text-[#a1a1aa]">Drag ⋮⋮ to nest</span>
+              </div>
+              <div class="space-y-2">
+                ${taskCardsHTML}
+              </div>
+              ${promoteDropZoneHTML}
             </div>
-            ${isMultiIndividual ? '' : `<div class="text-sm font-bold text-[#18181b]">${escapeHTML(d.title)}</div>`}
-            ${subsHTML}
-            ${promoteDropZoneHTML}
           `;
         }
       }
@@ -4434,170 +4349,149 @@ Rules for structuring:
     async function askPADiscussAI() {
       paDiscussBusy = true;
       renderPADiscussUI();
-
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-      const today = getLocalDateISO(0);
-      const week = getWindowDates('week');
-      const month = getWindowDates('month');
-
-      const transcript = paDiscussMessages.map(m => `${m.role === 'user' ? 'User' : 'DO1ST PA'}: ${m.text}`).join('\n');
-      const lastUserEntry = [...paDiscussMessages].reverse().find(m => m.role === 'user');
-      const intentHint = lastUserEntry && lastUserEntry.analysis
-        ? `Detected Intent: ${lastUserEntry.analysis.intentType} | Target: ${lastUserEntry.analysis.targetTask || 'General'} | Date/Time: ${lastUserEntry.analysis.dateTime} | Bucket: ${lastUserEntry.analysis.bucket} | WantsSuggestion: ${lastUserEntry.analysis.wantsSuggest} | WantsReschedule: ${lastUserEntry.analysis.wantsReschedule}`
-        : '';
-      const sysPrompt = `You are DO1ST PA, a friendly, concise Personal Assistant (Dost) who speaks in natural Gujlish (matching the user's language: Gujlish, Gujarati, Hindi, or English).
-Your job is to DISCUSS the task with the user BEFORE saving it:
-- Reply warmly in 1–2 short sentences.
-- Ask ONE clear, helpful clarifying question if anything important is missing (such as: when to do it, whether it has a specific time, or what order the steps should be in — e.g., who to pay first).
-- Update the structured "draft" task based on EVERYTHING discussed so far.
-${intentHint ? `\n${intentHint}` : ''}
-Today is ${today}. This week: ${week.start} to ${week.end}. This month: ${month.start} to ${month.end}.`;
-
-      // 1. Try On-Device AI Adapter (Android Gemini Nano / iOS CoreML / Web Built-in AI) first
       try {
-        const localAI = await routeAIRequest(
-          `Conversation so far:\n${transcript}\n\nCurrent draft JSON: ${JSON.stringify(paDiscussDraft)}`,
-          sysPrompt
-        );
-        if (localAI && localAI.paReply) {
-          paDiscussMessages.push({ role: 'pa', text: localAI.paReply });
-          if (localAI.draft) {
-            paDiscussDraft = { ...paDiscussDraft, ...localAI.draft };
-          }
-          paDiscussBusy = false;
-          renderPADiscussUI();
-          const inp = document.getElementById('pa-discuss-reply-input');
-          if (inp) inp.focus();
-          return;
-        }
-      } catch (e) {}
+        const lastUser = [...paDiscussMessages].reverse().find(m => m.role === 'user');
+        const promptText = lastUser ? lastUser.text : '';
+        const userKey = (localStorage.getItem('do1st_gemini_api_key') || '').trim();
 
-      // 2. Fallback to Cloud Gemini (if key is present) or local offline engine
-      const payload = {
-        contents: [{ parts: [{ text: `Conversation so far:\n${transcript}\n\nCurrent draft JSON: ${JSON.stringify(paDiscussDraft)}` }] }],
-        systemInstruction: { parts: [{ text: sysPrompt }] },
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              paReply: { type: 'STRING' },
-              readyToSave: { type: 'BOOLEAN' },
-              draft: {
-                type: 'OBJECT',
-                properties: {
-                  title: { type: 'STRING' },
-                  bucket: { type: 'STRING', enum: ['scheduled', 'flexible', 'braindump'] },
-                  dateStr: { type: 'STRING' },
-                  timeStr: { type: 'STRING' },
-                  flexWindow: { type: 'STRING', enum: ['today', 'week', 'month', 'custom'] },
-                  flexStart: { type: 'STRING' },
-                  flexEnd: { type: 'STRING' },
-                  subtasks: {
-                    type: 'ARRAY',
-                    items: {
-                      type: 'OBJECT',
-                      properties: {
-                        text: { type: 'STRING' },
-                        subtasks: {
-                          type: 'ARRAY',
-                          items: {
-                            type: 'OBJECT',
-                            properties: { text: { type: 'STRING' } },
-                            required: ['text']
-                          }
-                        }
-                      },
-                      required: ['text']
-                    }
-                  }
-                },
-                required: ['title', 'bucket', 'subtasks']
-              }
-            },
-            required: ['paReply', 'draft']
+        if (userKey) {
+          const today = getLocalDateISO(0);
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(userKey)}`;
+          const sysPrompt = `You are DO1ST PA, a super-smart multilingual Personal Assistant fluent in Gujlish, Gujarati, Hindi, Hinglish, and English.
+Understand the user's TRUE INTENT even with spelling mistakes, typos (e.g. "dashaboard" = "Dashboards"), slang, or incomplete sentences.
+You are given the current conversation history and the live JSON task draft ("currentDraft").
+Update "draft" according to what the user asked (add tasks, nest sub-tasks inside a parent task, promote sub-tasks to independent tasks, reschedule dates/times, change buckets, or preserve untouched tasks).
+Today's date is ${today}.
+Return ONLY valid JSON with:
+{
+  "reply": "Short friendly reply in the user's language (Gujlish/Hindi/English)",
+  "draft": {
+    "title": "string",
+    "bucket": "scheduled|flexible|braindump",
+    "dateStr": "YYYY-MM-DD",
+    "timeStr": "HH:MM",
+    "flexWindow": "today|week|month|custom",
+    "flexStart": "YYYY-MM-DD",
+    "flexEnd": "YYYY-MM-DD",
+    "subtasks": [
+      {
+        "text": "string",
+        "bucket": "scheduled|flexible|braindump",
+        "dateStr": "YYYY-MM-DD",
+        "timeStr": "HH:MM or empty",
+        "done": false,
+        "subtasks": [{ "text": "string", "done": false }]
+      }
+    ]
+  }
+}`;
+          const historyText = paDiscussMessages.slice(-8).map(m => `${m.role === 'user' ? 'User' : 'PA'}: ${m.text}`).join('\n');
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sysPrompt }] },
+              contents: [{ parts: [{ text: `Current Draft JSON:\n${JSON.stringify(paDiscussDraft)}\n\nConversation:\n${historyText}\n\nLatest User Message: "${promptText}"` }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            const parsed = rawJson ? JSON.parse(rawJson) : null;
+            if (parsed && parsed.draft && Array.isArray(parsed.draft.subtasks)) {
+              paDiscussDraft = {
+                ...paDiscussDraft,
+                ...parsed.draft,
+                subtasks: parsed.draft.subtasks.map(s => ({
+                  id: s.id || `sub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                  text: String(s.text || '').trim(),
+                  bucket: ['scheduled', 'flexible', 'braindump'].includes(s.bucket) ? s.bucket : 'flexible',
+                  dateStr: s.dateStr || paDiscussDraft.dateStr || today,
+                  timeStr: s.timeStr || '',
+                  done: Boolean(s.done),
+                  subtasks: Array.isArray(s.subtasks)
+                    ? s.subtasks.map(ns => ({
+                        id: ns.id || `sub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                        text: String(ns.text || '').trim(),
+                        done: Boolean(ns.done)
+                      })).filter(ns => ns.text)
+                    : []
+                })).filter(s => s.text)
+              };
+              paDiscussMessages.push({ role: 'pa', text: parsed.reply || 'Done! Draft update kari didhu che.' });
+              pushPADiscussHistory();
+              return;
+            }
           }
         }
-      };
 
-      try {
-        const res = await fetch(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        const jsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (jsonText) {
-          const parsed = JSON.parse(jsonText);
-          if (parsed.paReply) {
-            paDiscussMessages.push({ role: 'pa', text: parsed.paReply });
-          }
-          if (parsed.draft) {
-            const dr = parsed.draft;
-            paDiscussDraft = {
-              ...paDiscussDraft,
-              title: (dr.title || paDiscussDraft.title).trim(),
-              bucket: ['scheduled', 'flexible', 'braindump'].includes(dr.bucket) ? dr.bucket : paDiscussDraft.bucket,
-              dateStr: dr.dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dr.dateStr) ? dr.dateStr : paDiscussDraft.dateStr,
-              timeStr: dr.timeStr && /^\d{2}:\d{2}$/.test(dr.timeStr) ? dr.timeStr : paDiscussDraft.timeStr,
-              flexWindow: ['today', 'week', 'month', 'custom'].includes(dr.flexWindow) ? dr.flexWindow : paDiscussDraft.flexWindow,
-              flexStart: dr.flexStart && /^\d{4}-\d{2}-\d{2}$/.test(dr.flexStart) ? dr.flexStart : paDiscussDraft.flexStart,
-              flexEnd: dr.flexEnd && /^\d{4}-\d{2}-\d{2}$/.test(dr.flexEnd) ? dr.flexEnd : paDiscussDraft.flexEnd,
-              subtasks: Array.isArray(dr.subtasks)
-                ? dr.subtasks.filter(s => s && s.text).map(s => makeSubtaskNode(
-                    s.text,
-                    Array.isArray(s.subtasks) ? s.subtasks.filter(ns => ns && ns.text).map(ns => makeSubtaskNode(ns.text)) : []
-                  ))
-                : paDiscussDraft.subtasks
-            };
-          }
+        const aiRes = await routeAIRequest(promptText, 'You are DO1ST PA, a helpful multilingual assistant.');
+        if (aiRes && aiRes.reply) {
+          paDiscussMessages.push({ role: 'pa', text: aiRes.reply });
         } else {
           paDiscussMessages.push({ role: 'pa', text: buildSmartPAFallbackReply() });
         }
       } catch (e) {
         paDiscussMessages.push({ role: 'pa', text: buildSmartPAFallbackReply() });
+      } finally {
+        paDiscussBusy = false;
+        renderPADiscussUI();
+        const inp = document.getElementById('pa-discuss-reply-input');
+        if (inp) inp.focus();
       }
-
-      paDiscussBusy = false;
-      pushPADiscussHistory();
-      renderPADiscussUI();
-      const inp = document.getElementById('pa-discuss-reply-input');
-      if (inp) inp.focus();
     }
 
     function buildSmartPAFallbackReply() {
-      const lastUserMsg = ([...paDiscussMessages].reverse().find(m => m.role === 'user')?.text || '').toLowerCase();
-      const turnCount = paDiscussMessages.filter(m => m.role === 'pa').length;
-      const d = paDiscussDraft;
+      const d = paDiscussDraft || { title: 'New Task', bucket: 'flexible', subtasks: [] };
       const subs = Array.isArray(d.subtasks) ? d.subtasks : [];
+      const userMsgs = paDiscussMessages.filter(m => m.role === 'user');
+      const lastUserMsg = (userMsgs[userMsgs.length - 1]?.text || '').trim();
+      const turnCount = Math.max(0, userMsgs.length - 1);
 
-      // 00. Follow-up nesting handler ("salary entry also in dashboard to under dashboard task add all 3 sub task")
-      if (subs.length >= 2 && /(under|inside|ni\s+andar|ma\s+add|also\s+in|sub\s*-?\s*tasks?|add\s+all\s+\d+)/i.test(lastUserMsg)) {
-        const targetMatch = lastUserMsg.match(/(?:under|inside|in)\s+([a-zA-Z0-9_-]+)/i);
-        const rawTargetKey = targetMatch ? targetMatch[1].toLowerCase().replace(/s$/, '') : '';
+      // 00. Universal Smart Nesting Engine (Gujlish, Hindi/Hinglish & English)
+      // Handles: "dashboard vada task ni andar 3 sub task che income, expense, salary",
+      //          "dashboard ke andar ...", "dashboard ma add kar ...", "under dashboard add ..."
+      if (subs.length >= 1 && /(ni\s+andar|ni\s+niche|ke\s+andar|ke\s+niche|ma\s+add|mein\s+add|ma\s+nakhi|mein\s+daal|under|inside|into|also\s+in|sub\s*-?\s*tasks?|add\s+all\s+\d+)/i.test(lastUserMsg)) {
+        const gujMatch = lastUserMsg.match(/([a-zA-Z0-9_-]+)\s+(?:vada|vadi|wale|wali|vala|vale)?\s*(?:task|kaam|kam)?\s*(?:ni\s+andar|ni\s+niche|ke\s+andar|ke\s+niche|ma\s+add|mein\s+add|ma\s+nakhi|mein\s+daal)/i);
+        const engMatch = lastUserMsg.match(/(?:under|inside|into|also\s+in|in)\s+([a-zA-Z0-9_-]+)/i);
+        const rawTargetKey = ((gujMatch && gujMatch[1]) || (engMatch && engMatch[1]) || '').toLowerCase().replace(/s$/, '');
         const parentIdx = subs.findIndex(s => rawTargetKey && String(s.text || '').toLowerCase().includes(rawTargetKey));
+
         if (parentIdx >= 0) {
           const parent = subs[parentIdx];
           if (!Array.isArray(parent.subtasks)) parent.subtasks = [];
 
-          // If parent itself contains "X ma A and B ni entry", split into clean sub-tasks under parent
+          // Extract explicit comma-separated items after "che / hai / :" if provided
+          const afterMarker = lastUserMsg.split(/(?:sub\s*-?\s*tasks?\s*(?:che|hai|:)?|add\s+all\s+\d+|ni\s+andar|ke\s+andar|ma\s+nakhi(?:\s+de)?|mein\s+daal(?:\s+do)?|:\s*)/i).pop() || '';
+          const explicitItems = afterMarker.includes(',')
+            ? afterMarker.split(/,|\s+(?:and|ane|aur)\s+/i).map(x => cleanHumanPhrase(x.replace(/\b(sub|task|tasks|che|hai|add|kar|de|do|all|\d+)\b/gi, ''))).filter(x => x && x.length >= 2)
+            : [];
+
+          // If parent itself contains "X ma A and B ni entry", normalize parent title cleanly
           const pText = String(parent.text || '').trim();
           const compoundMatch = pText.match(/^([a-zA-Z0-9_-]+s?)\s+(?:ma|mein|in)\s+(.+?)\s+(?:and|ane|&)\s+(.+)$/i);
           if (compoundMatch) {
             parent.text = cleanHumanPhrase(compoundMatch[1]);
-            const c1 = cleanHumanPhrase(compoundMatch[2]);
-            const c2 = cleanHumanPhrase(compoundMatch[3]);
-            if (c1) parent.subtasks.push(makeSubtaskNode(c1));
-            if (c2) parent.subtasks.push(makeSubtaskNode(c2));
+            if (!explicitItems.length) {
+              const c1 = cleanHumanPhrase(compoundMatch[2]);
+              const c2 = cleanHumanPhrase(compoundMatch[3]);
+              if (c1) parent.subtasks.push(makeSubtaskNode(c1));
+              if (c2) parent.subtasks.push(makeSubtaskNode(c2));
+            }
           }
 
-          // Move any other sibling task mentioned in the user's message under this parent
+          // Add explicit listed items without duplicating
+          explicitItems.forEach(lbl => {
+            const exists = parent.subtasks.some(c => String(c.text || '').toLowerCase() === lbl.toLowerCase());
+            if (!exists) parent.subtasks.push(makeSubtaskNode(lbl));
+          });
+
+          // Move any other sibling task mentioned in the message under this parent
           const msgTokens = lastUserMsg
             .replace(/[^a-z0-9\s]/g, ' ')
             .split(/\s+/)
-            .filter(w => w.length >= 4 && !/^(also|under|inside|task|tasks|add|all|sub|subtask|subtasks|into|this|that|make|with|from)$/.test(w) && !w.startsWith(rawTargetKey));
+            .filter(w => w.length >= 4 && !/^(also|under|inside|task|tasks|add|all|sub|subtask|subtasks|into|this|that|make|with|from|vada|vadi|wale|wali|andar|niche|nakhi|daal)$/.test(w) && !w.startsWith(rawTargetKey));
 
           const toMove = [];
           for (let i = subs.length - 1; i >= 0; i--) {
@@ -4610,7 +4504,8 @@ Today is ${today}. This week: ${week.start} to ${week.end}. This month: ${month.
 
           toMove.forEach(m => {
             const cleanM = String(m.text || '').replace(/^\d{1,2}:\d{2}\s*(?:AM|PM)\s*[—–-]\s*/i, '').trim();
-            parent.subtasks.push(makeSubtaskNode(cleanM));
+            const dup = parent.subtasks.some(c => String(c.text || '').toLowerCase().includes(cleanM.toLowerCase()) || cleanM.toLowerCase().includes(String(c.text || '').toLowerCase()));
+            if (!dup) parent.subtasks.push(makeSubtaskNode(cleanM));
             if (Array.isArray(m.subtasks) && m.subtasks.length) {
               m.subtasks.forEach(ns => parent.subtasks.push(ns));
             }
@@ -7284,6 +7179,9 @@ Today is ${today}. This week: ${week.start} to ${week.end}. This month: ${month.
       const btnDisconnect = document.getElementById('btn-gdrive-disconnect');
       const btnConnect = document.getElementById('btn-gdrive-connect');
       const syncText = document.getElementById('gdrive-last-sync-text');
+      const headerPill = document.getElementById('btn-header-sync-pill');
+      const headerDot = headerPill ? headerPill.querySelector('span.rounded-full') : null;
+      const headerLbl = document.getElementById('header-sync-label');
 
       const connected = Boolean(gdriveAccessToken);
       if (btnBackup) btnBackup.disabled = !connected;
@@ -7300,6 +7198,21 @@ Today is ${today}. This week: ${week.start} to ${week.end}. This month: ${month.
           badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span><span class="text-rose-700">Sync Error</span>`;
         } else {
           badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#a1a1aa]"></span><span class="text-[#52525b]">Not Connected</span>`;
+        }
+      }
+      if (headerDot && headerLbl) {
+        if (state === 'syncing') {
+          headerDot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
+          headerLbl.textContent = 'Syncing...';
+        } else if (state === 'connected') {
+          headerDot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+          headerLbl.textContent = 'Drive Sync';
+        } else if (state === 'error') {
+          headerDot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
+          headerLbl.textContent = 'Sync Error';
+        } else {
+          headerDot.className = 'w-2 h-2 rounded-full bg-[#a1a1aa] shrink-0';
+          headerLbl.textContent = 'Local Sync';
         }
       }
       if (syncText && note) syncText.textContent = note;
@@ -7383,7 +7296,11 @@ Today is ${today}. This week: ${week.start} to ${week.end}. This month: ${month.
       updateGDriveUI('syncing', 'Saving to Drive...');
       try {
         const existingId = await findGDriveBackupFileId();
-        const jsonBody = JSON.stringify(appState, null, 2);
+        const backupPayload = {
+          ...appState,
+          geminiApiKey: (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim()
+        };
+        const jsonBody = JSON.stringify(backupPayload, null, 2);
         let res;
         if (existingId) {
           res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${existingId}?uploadType=media`, {
@@ -7442,6 +7359,17 @@ Today is ${today}. This week: ${week.start} to ${week.end}. This month: ${month.
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const parsed = await res.json();
         if (parsed && Array.isArray(parsed.items)) {
+          if (typeof parsed.geminiApiKey === 'string') {
+            if (parsed.geminiApiKey.trim()) {
+              localStorage.setItem(GEMINI_KEY_STORAGE, parsed.geminiApiKey.trim());
+            } else {
+              localStorage.removeItem(GEMINI_KEY_STORAGE);
+            }
+            const kInp = document.getElementById('gemini-api-key-input');
+            if (kInp) kInp.value = parsed.geminiApiKey.trim();
+            updateGeminiKeyUI();
+          }
+          delete parsed.geminiApiKey;
           appState = { ...appState, ...parsed };
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
           applyWorkspaceLabels();
@@ -7463,6 +7391,41 @@ Today is ${today}. This week: ${week.start} to ${week.end}. This month: ${month.
     // ==========================================================================
     // 9. INITIALIZATION & TWO-TONE SOLAR LINEAR ICON ENGINE
     // ==========================================================================
+    const GEMINI_KEY_STORAGE = 'do1st_gemini_api_key';
+
+    function updateGeminiKeyUI() {
+      const badge = document.getElementById('gemini-key-status-badge');
+      const key = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      if (!badge) return;
+      if (key) {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span class="text-emerald-700">Gemini AI Active</span>`;
+      } else {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#a1a1aa]"></span><span class="text-[#52525b]">Offline Engine</span>`;
+      }
+    }
+
+    function saveGeminiApiKey() {
+      const inp = document.getElementById('gemini-api-key-input');
+      const val = (inp && inp.value || '').trim();
+      if (!val) {
+        showToast('Paste your Gemini API Key first');
+        return;
+      }
+      try { localStorage.setItem(GEMINI_KEY_STORAGE, val); } catch (e) {}
+      updateGeminiKeyUI();
+      if (typeof scheduleGoogleDriveAutoBackup === 'function') scheduleGoogleDriveAutoBackup();
+      showToast('Gemini AI Brain activated!');
+    }
+
+    function clearGeminiApiKey() {
+      try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (e) {}
+      const inp = document.getElementById('gemini-api-key-input');
+      if (inp) inp.value = '';
+      updateGeminiKeyUI();
+      if (typeof scheduleGoogleDriveAutoBackup === 'function') scheduleGoogleDriveAutoBackup();
+      showToast('Switched back to Offline Engine');
+    }
+
     function initApp() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -7498,6 +7461,13 @@ Today is ${today}. This week: ${week.start} to ${week.end}. This month: ${month.
         const gInp = document.getElementById('gdrive-client-id-input');
         if (savedClientId && gInp) gInp.value = savedClientId;
       } catch (e) {}
+
+      try {
+        const savedGeminiKey = localStorage.getItem(GEMINI_KEY_STORAGE);
+        const kInp = document.getElementById('gemini-api-key-input');
+        if (savedGeminiKey && kInp) kInp.value = savedGeminiKey;
+      } catch (e) {}
+      updateGeminiKeyUI();
 
       applyWorkspaceLabels();
       applyLocalizedSystemUI();
