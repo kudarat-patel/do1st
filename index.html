@@ -77,6 +77,15 @@
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
     }
+    @media (max-width: 767px) {
+      #app-sidebar {
+        top: calc(3.5rem + env(safe-area-inset-top));
+        padding-top: 0;
+      }
+      #sidebar-backdrop {
+        top: calc(3.5rem + env(safe-area-inset-top));
+      }
+    }
 
     /* Monochrome Cards & Systemwide Section Hover Lift & Shadow */
     .mono-card {
@@ -1296,6 +1305,12 @@
     html.theme-dark .bg-\[\#f4f4f5\] {
       background-color: #1e1e22 !important;
     }
+    html.theme-dark .hover\:bg-\[\#fafafa\]:hover,
+    html.theme-dark .hover\:bg-\[\#f3f3f3\]:hover,
+    html.theme-dark .hover\:bg-\[\#f4f4f5\]:hover,
+    html.theme-dark .hover\:bg-white:hover {
+      background-color: #252529 !important;
+    }
     html.theme-dark .bg-\[\#e5e5e5\],
     html.theme-dark .bg-\[\#e7e7e7\],
     html.theme-dark .bg-\[\#e4e4e7\] {
@@ -1531,7 +1546,7 @@
   <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 z-40 bg-neutral-900/30 backdrop-blur-[1px] md:hidden"></div>
 
   <!-- ==================== LEFT SIDEBAR (BRAND + NAVIGATION) ==================== -->
-  <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-[#e5e5e5] flex flex-col transform -translate-x-full md:translate-x-0 transition-all duration-200 ease-out">
+  <aside id="app-sidebar" class="fixed bottom-0 md:inset-y-0 left-0 z-40 md:z-50 w-64 bg-white border-r border-[#e5e5e5] flex flex-col transform -translate-x-full md:translate-x-0 transition-all duration-200 ease-out">
     <!-- 1. Brand Monogram, Title & Subtitle -->
     <div class="sidebar-brand-row h-14 px-4 flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -1611,7 +1626,7 @@
   <!-- ==================== RIGHT MAIN CONTENT SHELL ==================== -->
   <div id="main-content-shell" class="flex-1 min-w-0 flex flex-col md:pl-64 transition-all duration-200 ease-out">
     <!-- Top Monochrome Header Bar -->
-    <header class="sticky top-0 z-30 h-14 bg-white border-b border-[#e5e5e5] flex items-center shrink-0">
+    <header class="sticky top-0 z-50 md:z-30 h-14 bg-white border-b border-[#e5e5e5] flex items-center shrink-0">
       <div class="max-w-5xl w-full mx-auto px-2.5 sm:px-5 flex items-center justify-between gap-1.5 sm:gap-3 overflow-hidden">
         <!-- Mobile Menu Toggle -->
         <button type="button" onclick="toggleMobileSidebar(true)" class="md:hidden btn-mono w-8 h-8 p-0 shrink-0" title="Open menu" aria-label="Open menu">
