@@ -353,9 +353,26 @@
       transform: translateZ(0);
       shape-rendering: geometricPrecision;
     }
+    /* Force all icons to single uniform color */
     iconify-icon svg [opacity] {
-      stroke: #71717a;
-      transition: stroke 0.18s ease, fill 0.18s ease, opacity 0.18s ease;
+      stroke: currentColor !important;
+      opacity: 1 !important;
+      transition: stroke 0.18s ease, fill 0.18s ease;
+    }
+    iconify-icon svg [fill="currentColor"] {
+      fill: none !important;
+      fill-opacity: 0 !important;
+    }
+    iconify-icon svg circle[r="1.2"],
+    iconify-icon svg circle[r="1.5"] {
+      fill: currentColor !important;
+      fill-opacity: 1 !important;
+    }
+    button:not(:disabled):hover iconify-icon svg [opacity],
+    button:not(:disabled):active iconify-icon svg [opacity],
+    .sidebar-nav-item.active iconify-icon svg [opacity] {
+      stroke: currentColor !important;
+      opacity: 1 !important;
     }
     iconify-icon svg [fill="currentColor"] {
       fill: none;
@@ -1471,9 +1488,12 @@
       color: #f5f5e6;
     }
     html.theme-dark #smart-input-textarea,
-    html.theme-dark #global-search-input {
+    html.theme-dark #global-search-input,
+    html.theme-dark input.bg-transparent,
+    html.theme-dark textarea.bg-transparent {
       background-color: transparent !important;
       border-color: transparent !important;
+      box-shadow: none !important;
     }
     html.theme-dark #bottom-smart-bar {
       background: linear-gradient(to top, #141416, rgba(20, 20, 22, 0.94), transparent);
@@ -1481,7 +1501,7 @@
     html.theme-dark #app-theme-tooltip {
       background-color: #27272a;
       border-color: #3f3f46;
-      color: #f4f4f5;
+      color: #f5f5e6;
     }
     html.theme-dark .mono-card .h-1\.5 > .bg-\[\#303030\] {
       background-color: #e4e4e7 !important;
@@ -2159,6 +2179,11 @@
                 <iconify-icon icon="solar:microphone-outline" width="18" height="18"></iconify-icon>
               </button>
 
+              <button type="button" id="btn-live-voice" onclick="openLiveVoiceModal()" title="Start Real-Time Live Voice Conversation with DO1ST PA" class="h-9 px-2.5 rounded-lg border border-[#e5e5e5] bg-white hover:bg-[#fafafa] hover:border-[#d4d4d8] text-[#303030] text-xs font-semibold leading-none inline-flex items-center justify-center gap-1.5 shadow-2xs transition shrink-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span class="hidden sm:inline leading-none">Live</span>
+              </button>
+
               <span class="h-4 w-px bg-[#e5e5e5] mx-0.5"></span>
 
               <button type="button" onclick="openPADiscussModal()" id="btn-smart-discuss" title="Default: Discuss this task with DO1ST PA before saving" class="h-9 px-3 rounded-lg border border-[#e5e5e5] bg-white hover:bg-[#fafafa] hover:border-[#d4d4d8] text-[#303030] text-xs font-semibold leading-none inline-flex items-center justify-center gap-1.5 shadow-2xs transition shrink-0">
@@ -2241,6 +2266,41 @@
       <div class="flex items-center justify-end gap-2 pt-1">
         <button type="button" onclick="dismissGDrivePrompt()" class="btn-mono px-3.5 py-2 text-xs">Not Now</button>
         <button type="button" onclick="connectFromGDrivePrompt()" class="btn-mono-primary px-4 py-2 text-xs">Choose Google Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== REAL-TIME LIVE VOICE CONVERSATION MODAL ==================== -->
+  <div id="live-voice-modal" onclick="if(event.target===this) closeLiveVoiceModal();" class="hidden fixed inset-0 z-50 bg-neutral-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#e5e5e5] max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-[#e5e5e5] pb-3">
+        <div class="flex items-center gap-2.5">
+          <div id="live-voice-orb" class="w-9 h-9 rounded-full bg-[#f3f3f3] border border-[#e5e5e5] flex items-center justify-center text-[#303030] transition-all">
+            <iconify-icon icon="solar:microphone-outline" width="18" height="18"></iconify-icon>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-[#303030]">Live Voice • DO1ST PA</h3>
+            <p id="live-voice-status" class="text-[11px] text-[#71717a]">Tap Start to begin a real-time conversation</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeLiveVoiceModal()" class="btn-mono p-1.5" title="Close">
+          <iconify-icon icon="solar:close" width="16" height="16"></iconify-icon>
+        </button>
+      </div>
+
+      <!-- Live Transcript Feed -->
+      <div id="live-voice-transcript" class="h-56 overflow-y-auto overscroll-contain p-3 rounded-xl bg-[#fafafa] border border-[#e5e5e5] space-y-2 text-xs">
+        <div class="text-center text-[#71717a] py-8">Speak naturally in Gujlish, Gujarati, Hindi, or English.<br/>DO1ST PA will reply with real-time voice!</div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button type="button" id="btn-live-voice-toggle" onclick="toggleLiveVoiceSession()" class="btn-mono-primary flex-1 py-2.5 text-xs font-bold">
+          Start Live Voice
+        </button>
+        <button type="button" id="btn-live-voice-mute" onclick="toggleLiveVoiceMute()" disabled class="btn-mono px-3.5 py-2.5 text-xs">
+          Mute
+        </button>
       </div>
     </div>
   </div>
@@ -8286,6 +8346,291 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
       document.addEventListener('DOMContentLoaded', initApp);
     } else {
       initApp();
+    }
+
+    // ==========================================================================
+    // 9B. REAL-TIME LIVE VOICE CONVERSATION (GEMINI LIVE API)
+    // ==========================================================================
+    let liveSession = null;
+    let liveInputAudioCtx = null;
+    let liveOutputAudioCtx = null;
+    let liveMediaStream = null;
+    let liveSources = new Set();
+    let liveNextStartTime = 0;
+    let liveIsActive = false;
+    let liveIsMuted = false;
+    let liveCurrentInputText = '';
+    let liveCurrentOutputText = '';
+
+    function encodePCMBytes(bytes) {
+      let binary = '';
+      const len = bytes.byteLength;
+      for (let i = 0; i < len; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function decodeBase64Bytes(base64) {
+      const binaryString = atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    async function decodeRawPCMAudio(data, ctx, sampleRate, numChannels) {
+      const dataInt16 = new Int16Array(data.buffer);
+      const frameCount = dataInt16.length / numChannels;
+      const buffer = ctx.createBuffer(numChannels, frameCount, sampleRate);
+      for (let channel = 0; channel < numChannels; channel++) {
+        const channelData = buffer.getChannelData(channel);
+        for (let i = 0; i < frameCount; i++) {
+          channelData[i] = dataInt16[i * numChannels + channel] / 32768.0;
+        }
+      }
+      return buffer;
+    }
+
+    function createPCMBlob(float32Data) {
+      const l = float32Data.length;
+      const int16 = new Int16Array(l);
+      for (let i = 0; i < l; i++) {
+        int16[i] = Math.max(-1, Math.min(1, float32Data[i])) * 32767;
+      }
+      return {
+        data: encodePCMBytes(new Uint8Array(int16.buffer)),
+        mimeType: 'audio/pcm;rate=16000'
+      };
+    }
+
+    function appendLiveTranscript(role, text) {
+      const box = document.getElementById('live-voice-transcript');
+      if (!box || !text.trim()) return;
+      const isUser = role === 'user';
+      const el = document.createElement('div');
+      el.className = isUser
+        ? 'ml-8 px-3 py-2 rounded-xl rounded-tr-sm bg-[#f3f3f3] border border-[#e5e5e5] text-[#303030] font-medium'
+        : 'mr-8 px-3 py-2 rounded-xl rounded-tl-sm bg-white border border-[#e5e5e5] text-[#303030]';
+      el.textContent = (isUser ? 'You: ' : 'DO1ST PA: ') + text.trim();
+      box.appendChild(el);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function setLiveVoiceUI(state, statusText) {
+      const statusEl = document.getElementById('live-voice-status');
+      const toggleBtn = document.getElementById('btn-live-voice-toggle');
+      const muteBtn = document.getElementById('btn-live-voice-mute');
+      const orb = document.getElementById('live-voice-orb');
+      if (statusEl) statusEl.textContent = statusText;
+      if (toggleBtn) {
+        toggleBtn.textContent = state === 'active' || state === 'connecting' ? 'End Live Voice' : 'Start Live Voice';
+      }
+      if (muteBtn) {
+        muteBtn.disabled = state !== 'active';
+        muteBtn.textContent = liveIsMuted ? 'Unmute' : 'Mute';
+      }
+      if (orb) {
+        orb.classList.toggle('ring-2', state === 'active');
+        orb.classList.toggle('ring-emerald-500', state === 'active');
+        orb.classList.toggle('animate-pulse', state === 'active' || state === 'connecting');
+      }
+    }
+
+    function openLiveVoiceModal() {
+      const modal = document.getElementById('live-voice-modal');
+      if (modal) modal.classList.remove('hidden');
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLiveVoiceModal() {
+      stopLiveVoiceSession();
+      const modal = document.getElementById('live-voice-modal');
+      if (modal) modal.classList.add('hidden');
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    }
+
+    function toggleLiveVoiceSession() {
+      if (liveIsActive) {
+        stopLiveVoiceSession();
+      } else {
+        startLiveVoiceSession();
+      }
+    }
+
+    function toggleLiveVoiceMute() {
+      if (!liveIsActive) return;
+      liveIsMuted = !liveIsMuted;
+      if (liveIsMuted && liveSession) {
+        try { liveSession.sendRealtimeInput({ audioStreamEnd: true }); } catch (e) {}
+      }
+      setLiveVoiceUI('active', liveIsMuted ? 'Muted — tap Unmute to speak' : 'Listening live...');
+    }
+
+    function stopLiveVoiceSession() {
+      liveIsActive = false;
+      liveIsMuted = false;
+      for (const source of liveSources.values()) {
+        try { source.stop(); } catch (e) {}
+        liveSources.delete(source);
+      }
+      liveNextStartTime = 0;
+      if (liveSession) {
+        try { liveSession.close(); } catch (e) {}
+        liveSession = null;
+      }
+      if (liveMediaStream) {
+        liveMediaStream.getTracks().forEach(t => t.stop());
+        liveMediaStream = null;
+      }
+      if (liveInputAudioCtx) {
+        try { liveInputAudioCtx.close(); } catch (e) {}
+        liveInputAudioCtx = null;
+      }
+      if (liveOutputAudioCtx) {
+        try { liveOutputAudioCtx.close(); } catch (e) {}
+        liveOutputAudioCtx = null;
+      }
+      setLiveVoiceUI('idle', 'Tap Start to begin a real-time conversation');
+    }
+
+    async function startLiveVoiceSession() {
+      const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      if (!apiKey) {
+        showToast('Add your Gemini API key in Settings → 2C first');
+        setLiveVoiceUI('idle', 'Missing Gemini API key (Settings → 2C)');
+        return;
+      }
+
+      const box = document.getElementById('live-voice-transcript');
+      if (box) box.innerHTML = '';
+      setLiveVoiceUI('connecting', 'Connecting to Gemini Live...');
+      liveIsActive = true;
+      liveIsMuted = false;
+      liveCurrentInputText = '';
+      liveCurrentOutputText = '';
+
+      try {
+        const { GoogleGenAI, Modality } = await import('https://esm.sh/@google/genai');
+        const ai = new GoogleGenAI({ apiKey });
+
+        const workletCode = `
+          class RecorderProcessor extends AudioWorkletProcessor {
+            process(inputs) {
+              const input = inputs[0];
+              if (input && input.length > 0) {
+                this.port.postMessage(input[0]);
+              }
+              return true;
+            }
+          }
+          registerProcessor('recorder-processor', RecorderProcessor);
+        `;
+
+        liveInputAudioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+        liveOutputAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const outputNode = liveOutputAudioCtx.createGain();
+        outputNode.connect(liveOutputAudioCtx.destination);
+
+        const workletBlob = new Blob([workletCode], { type: 'application/javascript' });
+        const workletUrl = URL.createObjectURL(workletBlob);
+        await liveInputAudioCtx.audioWorklet.addModule(workletUrl);
+
+        liveMediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            channelCount: 1,
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
+
+        const sessionPromise = ai.live.connect({
+          model: 'gemini-3.1-flash-live-preview',
+          callbacks: {
+            onopen: () => {
+              setLiveVoiceUI('active', 'Listening live... speak naturally');
+              const source = liveInputAudioCtx.createMediaStreamSource(liveMediaStream);
+              const recorder = new AudioWorkletNode(liveInputAudioCtx, 'recorder-processor');
+              recorder.port.onmessage = (event) => {
+                if (!liveIsActive || liveIsMuted) return;
+                const pcmBlob = createPCMBlob(event.data);
+                sessionPromise.then((session) => {
+                  session.sendRealtimeInput({ audio: pcmBlob });
+                });
+              };
+              source.connect(recorder);
+              recorder.connect(liveInputAudioCtx.destination);
+            },
+            onmessage: async (message) => {
+              const base64Audio = message.serverContent?.modelTurn?.parts?.[0]?.inlineData?.data;
+              if (base64Audio && liveOutputAudioCtx) {
+                liveNextStartTime = Math.max(liveNextStartTime, liveOutputAudioCtx.currentTime);
+                const audioBuffer = await decodeRawPCMAudio(
+                  decodeBase64Bytes(base64Audio),
+                  liveOutputAudioCtx,
+                  24000,
+                  1
+                );
+                const src = liveOutputAudioCtx.createBufferSource();
+                src.buffer = audioBuffer;
+                src.connect(outputNode);
+                src.addEventListener('ended', () => liveSources.delete(src));
+                src.start(liveNextStartTime);
+                liveNextStartTime += audioBuffer.duration;
+                liveSources.add(src);
+              }
+
+              if (message.serverContent?.outputTranscription) {
+                liveCurrentOutputText += message.serverContent.outputTranscription.text;
+              } else if (message.serverContent?.inputTranscription) {
+                liveCurrentInputText += message.serverContent.inputTranscription.text;
+              }
+              if (message.serverContent?.turnComplete) {
+                if (liveCurrentInputText.trim()) appendLiveTranscript('user', liveCurrentInputText);
+                if (liveCurrentOutputText.trim()) appendLiveTranscript('pa', liveCurrentOutputText);
+                liveCurrentInputText = '';
+                liveCurrentOutputText = '';
+              }
+
+              if (message.serverContent?.interrupted) {
+                for (const src of liveSources.values()) {
+                  try { src.stop(); } catch (e) {}
+                  liveSources.delete(src);
+                }
+                liveNextStartTime = 0;
+              }
+            },
+            onerror: () => {
+              addLiveLog('Gemini Live session error', 'error', 'LiveVoice');
+              stopLiveVoiceSession();
+              showToast('Live Voice error — check Settings → Live Logs');
+            },
+            onclose: () => {
+              if (liveIsActive) stopLiveVoiceSession();
+            }
+          },
+          config: {
+            responseModalities: [Modality.AUDIO],
+            outputAudioTranscription: {},
+            inputAudioTranscription: {},
+            speechConfig: {
+              voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Zephyr' } }
+            },
+            systemInstruction: 'You are DO1ST PA, a friendly, concise personal assistant fluent in Gujlish, Gujarati, Hindi, Hinglish, and English. Keep spoken replies short and helpful.'
+          }
+        });
+
+        liveSession = await sessionPromise;
+      } catch (err) {
+        addLiveLog(`Live Voice start error: ${err.message}`, 'error', 'LiveVoice');
+        stopLiveVoiceSession();
+        showToast('Could not start Live Voice session');
+      }
     }
 
     // Two-Tone Solar Linear Icon Engine with Two-Stage Snake Stroke Choreography
