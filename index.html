@@ -7557,11 +7557,8 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
       if (savedToken && savedExpiry > Date.now()) {
         gdriveAccessToken = savedToken;
         updateGDriveUI('connected', 'Auto-connected to Google Drive');
-        // Automatically pull latest backup if Gemini key or tasks are missing locally
-        const hasLocalKey = Boolean((localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim());
-        if (!hasLocalKey || appState.items.length === 0) {
-          restoreFromGoogleDrive();
-        }
+        // Always check Drive silently on load so desktop/mobile changes stay in sync
+        restoreFromGoogleDrive(true);
         return;
       }
 
@@ -7575,10 +7572,7 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
               if (resp && resp.access_token) {
                 persistGDriveToken(resp.access_token, resp.expires_in);
                 updateGDriveUI('connected', 'Auto-reconnected to Google Drive');
-                const hasLocalKey = Boolean((localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim());
-                if (!hasLocalKey || appState.items.length === 0) {
-                  restoreFromGoogleDrive();
-                }
+                restoreFromGoogleDrive(true);
               } else {
                 clearPersistedGDriveToken(false);
                 updateGDriveUI('disconnected', 'Session expired — click Connect');
@@ -7730,8 +7724,10 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
         const existingId = await findGDriveBackupFileId();
         const backupPayload = {
           ...appState,
+          lastModifiedTs: Date.now(),
           geminiApiKey: (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim()
         };
+        appState.lastModifiedTs = backupPayload.lastModifiedTs;
         const jsonBody = JSON.stringify(backupPayload, null, 2);
         let res;
         if (existingId) {
@@ -7910,64 +7906,94 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          appState = {
-            ...appState,
-            ...parsed,
-            bucketLabels: { ...appState.bucketLabels, ...(parsed.bucketLabels || {}) }
-          };
+          if (parsed && typeof parsed === 'object') {
+            appState = { ...appState, ...parsed };
+          }
         }
       } catch (e) {}
 
-      if (!Array.isArray(appState.items)) {
-        appState.items = [];
-      }
-
-      historyStack = [JSON.stringify(appState)];
-      historyIndex = 0;
       loadAndPruneLiveLogs();
-      try {
-        if (localStorage.getItem('do1st_sidebar_collapsed') === '1') {
-          document.body.classList.add('sidebar-collapsed');
-          const cBtn = document.getElementById('sidebar-collapse-btn');
-          if (cBtn) cBtn.title = 'Expand sidebar';
-        }
-      } catch (e) {}
-      addLiveLog('Workspace initialized', 'info', 'System');
-      updateUndoRedoUI();
-
-      try {
-        const savedClientId = localStorage.getItem(GDRIVE_CLIENT_ID_KEY);
-        const gInp = document.getElementById('gdrive-client-id-input');
-        if (savedClientId && gInp) gInp.value = savedClientId;
-      } catch (e) {}
-      attemptGDriveAutoConnect();
-
-      try {
-        const savedGeminiKey = localStorage.getItem(GEMINI_KEY_STORAGE);
-        const kInp = document.getElementById('gemini-api-key-input');
-        if (savedGeminiKey && kInp) kInp.value = savedGeminiKey;
-      } catch (e) {}
-      updateGeminiKeyUI();
-
+      purgeExpiredBinItems(false);
       applyWorkspaceLabels();
       applyLocalizedSystemUI();
-      switchBucket(activeBucket);
+      updateGeminiKeyUI();
       renderAll();
+
+      try {
+        const savedClientId = (localStorage.getItem(GDRIVE_CLIENT_ID_KEY) || DEFAULT_GDRIVE_CLIENT_ID || '').trim();
+        const gInp = document.getElementById('gdrive-client-id-input');
+        if (gInp && savedClientId) gInp.value = savedClientId;
+      } catch (e) {}
+
+      try {
+        const savedKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+        const kInp = document.getElementById('gemini-api-key-input');
+        if (kInp && savedKey) kInp.value = savedKey;
+      } catch (e) {}
+
+      attemptGDriveAutoConnect();
     }
 
-    document.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && !e.altKey) {
-        const k = e.key.toLowerCase();
-        if (k === 'k') {
-          e.preventDefault();
-          const sInp = document.getElementById('global-search-input');
-          if (sInp) { sInp.focus(); sInp.select(); }
+    async function restoreFromGoogleDrive(silent = false) {
+      if (!gdriveAccessToken) {
+        if (!silent) showToast('Connect Google Drive first');
+        return;
+      }
+      if (!silent) updateGDriveUI('syncing', 'Restoring from Drive...');
+      try {
+        const existingId = await findGDriveBackupFileId();
+        if (!existingId) {
+          updateGDriveUI('connected', 'No backup file found');
+          if (!silent) showToast(`No ${GDRIVE_BACKUP_FILENAME} found in Drive`);
           return;
         }
-        const tag = e.target && e.target.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-        if (k === 'z' && !e.shiftKey) { e.preventDefault(); undoAction(); }
-        if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redoAction(); }
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${existingId}?alt=media`, {
+          headers: { Authorization: `Bearer ${gdriveAccessToken}` }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const parsed = await res.json();
+        if (parsed && Array.isArray(parsed.items)) {
+          // On silent auto-sync, only overwrite local state if Drive is newer or local is empty
+          const remoteTs = Number(parsed.lastModifiedTs || 0);
+          const localTs = Number(appState.lastModifiedTs || 0);
+          if (silent && appState.items.length > 0 && remoteTs > 0 && localTs >= remoteTs) {
+            return;
+          }
+          if (typeof parsed.geminiApiKey === 'string') {
+            if (parsed.geminiApiKey.trim()) {
+              localStorage.setItem(GEMINI_KEY_STORAGE, parsed.geminiApiKey.trim());
+            } else {
+              localStorage.removeItem(GEMINI_KEY_STORAGE);
+            }
+            const kInp = document.getElementById('gemini-api-key-input');
+            if (kInp) kInp.value = parsed.geminiApiKey.trim();
+            updateGeminiKeyUI();
+          }
+          delete parsed.geminiApiKey;
+          appState = { ...appState, ...parsed };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+          applyWorkspaceLabels();
+          applyLocalizedSystemUI();
+          renderAll();
+          const nowStr = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+          updateGDriveUI('connected', `Synced ${nowStr}`);
+          if (!silent) showToast('Restored workspace from Google Drive!');
+        } else {
+          throw new Error('Invalid backup format');
+        }
+      } catch (err) {
+        addLiveLog(`Google Drive restore error: ${err.message}`, 'error', 'GDrive');
+        if (!silent) {
+          updateGDriveUI('error', 'Restore failed');
+          showToast('Failed to restore from Google Drive');
+        }
+      }
+    }
+
+    // Re-sync silently whenever you switch back to this tab/app on phone or desktop
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && gdriveAccessToken) {
+        restoreFromGoogleDrive(true);
       }
     });
 
