@@ -2328,6 +2328,53 @@
     </div>
   </div>
 
+  <!-- ==================== AI SUBTASK BREAKDOWN PREVIEW MODAL ==================== -->
+  <div id="breakdown-preview-modal" onclick="if(event.target===this) closeBreakdownPreview();" class="hidden fixed inset-0 z-50 bg-neutral-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#e5e5e5] max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-start justify-between gap-2 border-b border-[#e5e5e5] pb-3">
+        <div class="min-w-0">
+          <h3 class="text-sm font-bold text-[#303030]">AI Breakdown Preview</h3>
+          <p id="breakdown-preview-task-title" class="text-[11px] text-[#71717a] truncate mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeBreakdownPreview()" class="btn-mono p-1.5 shrink-0" title="Close">
+          <iconify-icon icon="solar:close" width="15" height="15"></iconify-icon>
+        </button>
+      </div>
+
+      <div id="breakdown-preview-list" class="space-y-2 max-h-64 overflow-y-auto overscroll-contain pr-0.5"></div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <input type="text" id="breakdown-preview-new-step" placeholder="Add another 5-min step..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addBreakdownPreviewStep();}" class="flex-1 h-8 px-2.5 text-xs bg-[#fafafa] border border-[#e5e5e5] rounded-lg focus:outline-none focus:border-[#303030]" />
+        <button type="button" onclick="addBreakdownPreviewStep()" class="btn-mono h-8 px-3 text-xs shrink-0">+ Add</button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#e5e5e5]">
+        <button type="button" onclick="regenerateBreakdownPreview()" id="btn-breakdown-regen" class="btn-mono px-3 py-2 text-xs">
+          <iconify-icon icon="solar:refresh-outline" width="13" height="13"></iconify-icon>
+          <span>Regenerate</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeBreakdownPreview()" class="btn-mono px-3.5 py-2 text-xs">Cancel</button>
+          <button type="button" onclick="confirmBreakdownPreview()" class="btn-mono-primary px-4 py-2 text-xs">Confirm &amp; Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== THEME-MATCHED CONFIRMATION MODAL ==================== -->
+  <div id="confirm-modal" onclick="if(event.target===this) resolveConfirmModal(false);" class="hidden fixed inset-0 z-[60] bg-neutral-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#e5e5e5] max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="space-y-1">
+        <h3 id="confirm-modal-title" class="text-sm font-bold text-[#303030]">Confirm Action</h3>
+        <p id="confirm-modal-message" class="text-xs text-[#52525b] leading-relaxed">Are you sure you want to continue?</p>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#e5e5e5]">
+        <button type="button" onclick="resolveConfirmModal(false)" class="btn-mono px-3.5 py-2 text-xs">Cancel</button>
+        <button type="button" id="confirm-modal-ok" onclick="resolveConfirmModal(true)" class="btn-mono-primary px-4 py-2 text-xs text-rose-700">Confirm</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ==========================================================================
     // 1. STATE, STORAGE & UNDO/REDO ENGINE
@@ -2338,6 +2385,35 @@
     const LOGS_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
     let liveLogs = [];
     let activeLogFilter = 'all';
+    let confirmModalResolver = null;
+
+    function openConfirmModal({ title = 'Confirm Action', message = 'Are you sure?', confirmText = 'Confirm', danger = true } = {}) {
+      const modal = document.getElementById('confirm-modal');
+      const titleEl = document.getElementById('confirm-modal-title');
+      const msgEl = document.getElementById('confirm-modal-message');
+      const okBtn = document.getElementById('confirm-modal-ok');
+      if (!modal || !titleEl || !msgEl || !okBtn) {
+        return Promise.resolve(true);
+      }
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      okBtn.textContent = confirmText;
+      okBtn.className = danger
+        ? 'btn-mono-primary px-4 py-2 text-xs text-rose-700'
+        : 'btn-mono-primary px-4 py-2 text-xs';
+      modal.classList.remove('hidden');
+      return new Promise((resolve) => {
+        confirmModalResolver = resolve;
+      });
+    }
+
+    function resolveConfirmModal(accepted) {
+      const modal = document.getElementById('confirm-modal');
+      if (modal) modal.classList.add('hidden');
+      const resolver = confirmModalResolver;
+      confirmModalResolver = null;
+      if (typeof resolver === 'function') resolver(Boolean(accepted));
+    }
 
     function loadAndPruneLiveLogs() {
       try {
@@ -2432,14 +2508,22 @@
       temp.value = text;
       document.body.appendChild(temp);
       temp.select();
-      try {
-        document.execCommand('copy');
-        showToast('Copied live logs to clipboard');
-      } catch (e) {}
+      try { document.execCommand('copy'); } catch (e) {}
       document.body.removeChild(temp);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      showToast('Live logs copied to clipboard');
     }
 
-    function clearLiveLogs() {
+    async function clearLiveLogs() {
+      const ok = await openConfirmModal({
+        title: 'Clear Live Logs?',
+        message: 'This will wipe all recorded activity and error logs from this device.',
+        confirmText: 'Clear Logs',
+        danger: true
+      });
+      if (!ok) return;
       liveLogs = [];
       try { localStorage.removeItem(LOGS_STORAGE_KEY); } catch (e) {}
       renderLiveLogs();
@@ -4304,15 +4388,24 @@ Rules for structuring:
     }
 
     function sendQuickPAReply(text) {
-      if (paDiscussBusy || !text) return;
-      const analysis = analyzeUserDiscussionIntent(text, paDiscussDraft);
-      paDiscussMessages.push({ role: 'user', text, analysis });
+      if (paDiscussBusy) return;
+      const reply = String(text || '').trim();
+      if (!reply) return;
+      const analysis = analyzeUserDiscussionIntent(reply, paDiscussDraft);
+      paDiscussMessages.push({ role: 'user', text: reply, analysis });
       renderPADiscussUI();
       askPADiscussAI();
     }
 
-    function resetPADiscussConversation() {
+    async function resetPADiscussConversation() {
       if (!paDiscussMessages.length) return;
+      const ok = await openConfirmModal({
+        title: 'Reset Discussion Mode?',
+        message: 'This will clear the current chat thread and reset the task draft.',
+        confirmText: 'Reset Chat',
+        danger: true
+      });
+      if (!ok) return;
       paDiscussMessages = [{ role: 'pa', text: 'Fresh start! Navo task ya plan lakho — hu structured draft banavi dau!' }];
       paDiscussDraft = {
         bucket: 'flexible',
@@ -5188,6 +5281,7 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
         .replace(/^(?:(?:aaje|today|kale|tomorrow|kal|sunday|monday|tuesday|wednesday|thursday|friday|saturday|ravivar|somvar|mangalvar|budhvar|guruvar|shukravar|shanivar)(?:\s+etle\s+(?:kale|aaje|tomorrow|today))?\s+)?(?:(?:\d+(?:-\d+)?|thoda|ketlak|kuch|some|few)\s*(?:tasks?|kaam|kam)\s+(?:che\s+)?(?:jema\s+|ema\s+)?)/i, '')
         .replace(/\b(?:aa\s+badhu|e\s+nathi\s+samjatu|nathi\s+samjatu|samjatu\s+nathi|khabar\s+nathi|kai\s+sequence|priority|(?:but|pan)\s+(?:kaya\s+time|confus|khabar|nathi|samjatu|nai\s+samj)).*$/i, '')
         .replace(/\b(?:aaje|today|kale|tomorrow|kal)\b/gi, '')
+        .trim();
       if (/\s+(?:and|ane|aur|pachhi|pachi|baki)\s+|,/i.test(coreReply) && coreReply.length > 3) {
         const userAskedToSuggest = /(nathi\s+samjatu|samjatu\s+nathi|nai\s+samj|khabar\s+nathi|nathi\s+khabar|khabar\s+padti\s+nathi|confus|tu\s+suggest|suggest\s+kar|tu\s+set|set\s+kari\s+aap|tu\s+bol|tame\s+kaho|priority|kai\s+sequence|kaya\s+time\s+(?:e|par)\s+karvu|kyare\s+karu)/i.test(lastUserMsg);
 
@@ -5811,36 +5905,16 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
       renderAll();
       showToast(item.completed ? 'Marked completed' : 'Restored to active');
     }
-
-    function shiftItemMinutes(id, mins) {
-      const item = appState.items.find(i => i.id === id);
-      if (!item || !item.timeStr) return;
-      const [h, m] = item.timeStr.split(':').map(Number);
-      const total = (h * 60 + m + mins) % (24 * 60);
-      item.timeStr = `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
-      saveState(true);
-      renderAll();
-      showToast(`Shifted +${mins}m → ${formatTime12h(item.timeStr)}`);
-    }
-
-    function promoteItemBucket(id, targetBucket) {
+    async function deleteItem(id) {
       const item = appState.items.find(i => i.id === id);
       if (!item) return;
-      if (targetBucket === 'scheduled' || targetBucket === 'flexible') {
-        openEditModal(id, targetBucket, true);
-        return;
-      }
-      item.bucket = 'braindump';
-      item.deleted = false;
-      saveState(true);
-      if (activeBucket !== 'all') switchBucket('braindump');
-      renderAll();
-      showToast(`Moved to ${appState.bucketLabels.braindump}`);
-    }
-
-    function deleteItem(id) {
-      const item = appState.items.find(i => i.id === id);
-      if (!item) return;
+      const ok = await openConfirmModal({
+        title: 'Move to Recovery Bin?',
+        message: `Move "${item.title}" to the 30-Day Recovery Bin?`,
+        confirmText: 'Move to Bin',
+        danger: false
+      });
+      if (!ok) return;
       item.deleted = true;
       item.deletedAt = Date.now();
       saveState(true);
@@ -5858,14 +5932,34 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
       showToast(`Restored "${item.title}"`);
     }
 
-    function permanentlyDeleteBinItem(id) {
+    async function permanentlyDeleteBinItem(id) {
+      const item = appState.items.find(i => i.id === id);
+      const ok = await openConfirmModal({
+        title: 'Delete Permanently?',
+        message: `Permanently delete "${item ? item.title : 'this item'}"? This cannot be undone.`,
+        confirmText: 'Delete Forever',
+        danger: true
+      });
+      if (!ok) return;
       appState.items = appState.items.filter(i => i.id !== id);
       saveState(true);
       renderAll();
       showToast('Permanently deleted');
     }
 
-    function emptyAllBinItems() {
+    async function emptyAllBinItems() {
+      const count = appState.items.filter(i => i.deleted).length;
+      if (!count) {
+        showToast('Recovery Bin is already empty');
+        return;
+      }
+      const ok = await openConfirmModal({
+        title: 'Empty Recovery Bin?',
+        message: `Permanently delete all ${count} item(s) in the Recovery Bin?`,
+        confirmText: 'Empty Bin',
+        danger: true
+      });
+      if (!ok) return;
       appState.items = appState.items.filter(i => !i.deleted);
       saveState(true);
       renderAll();
@@ -6973,32 +7067,39 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
       const item = appState.items.find(i => i.id === itemId);
       if (!item) return;
 
-      const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
-      const offlineStepsFor = (title) => {
-        const t = String(title || '').toLowerCase();
-        if (/(dashboard|excel|sheet|report|entry|data|income|expense|salary)/i.test(t)) {
-          return ['Open the file or dashboard (2m)', 'Gather required numbers or entries', 'Complete first 3 entries', 'Double-check totals & save'];
-        }
-        if (/(invoice|bill|payment|gst|tax|bank|money)/i.test(t)) {
-          return ['Open billing/bank app', 'Verify amount & recipient details', 'Complete the payment or invoice', 'Save receipt/confirmation'];
-        }
-        if (/(study|module|course|servicenow|salesforce|learn|exam|read)/i.test(t)) {
-          return ['Open the module & close distractions', 'Skim headings & set a 5m timer', 'Finish first lesson or section', 'Write 2-line quick takeaway'];
-        }
-        if (/(call|meeting|client|demo|present|pitch)/i.test(t)) {
-          return ['Write 3 bullet points to cover', 'Check files/links needed', 'Send quick agenda or reminder', 'Start call/meeting on time'];
-        }
-        return [
-          `Open what you need for "${item.title}" (2m)`,
-          'Spend 5 minutes on the smallest first step',
-          'Complete the main part',
-          'Quick review & mark done'
-        ];
-      };
+      const steps = await generateBreakdownSteps(item);
+      openBreakdownPreview(item.id, steps);
+    }
 
+    let breakdownPreviewState = { itemId: null, steps: [] };
+
+    function offlineStepsForTask(title) {
+      const t = String(title || '').toLowerCase();
+      if (/(dashboard|excel|sheet|report|entry|data|income|expense|salary)/i.test(t)) {
+        return ['Open the file or dashboard (2m)', 'Gather required numbers or entries', 'Complete first 3 entries', 'Double-check totals & save'];
+      }
+      if (/(invoice|bill|payment|gst|tax|bank|money)/i.test(t)) {
+        return ['Open billing/bank app', 'Verify amount & recipient details', 'Complete the payment or invoice', 'Save receipt/confirmation'];
+      }
+      if (/(study|module|course|servicenow|salesforce|learn|exam|read)/i.test(t)) {
+        return ['Open the module & close distractions', 'Skim headings & set a 5m timer', 'Finish first lesson or section', 'Write 2-line quick takeaway'];
+      }
+      if (/(call|meeting|client|demo|present|pitch)/i.test(t)) {
+        return ['Write 3 bullet points to cover', 'Check files/links needed', 'Send quick agenda or reminder', 'Start call/meeting on time'];
+      }
+      return [
+        `Open what you need for "${title}" (2m)`,
+        'Spend 5 minutes on the smallest first step',
+        'Complete the main part',
+        'Quick review & mark done'
+      ];
+    }
+
+    async function generateBreakdownSteps(item) {
+      const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
       let steps = [];
       if (apiKey) {
-        showToast('AI breaking down task...');
+        showToast('AI generating breakdown preview...');
         const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
         const prompt = `Break this task into 3 to 5 tiny, concrete 5-minute actionable checklist steps (short, clear, no numbering). Return ONLY a JSON array of strings.\nTask: "${item.title}"${item.details ? `\nDetails: "${item.details}"` : ''}`;
         for (const model of models) {
@@ -7023,15 +7124,86 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
           } catch (e) {}
         }
       }
+      return steps.length ? steps : offlineStepsForTask(item.title);
+    }
 
+    function openBreakdownPreview(itemId, stepTexts) {
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item) return;
+      breakdownPreviewState = {
+        itemId,
+        steps: (stepTexts || []).map(text => ({ text, selected: true }))
+      };
+      const titleEl = document.getElementById('breakdown-preview-task-title');
+      if (titleEl) titleEl.textContent = `Task: ${item.title}`;
+      renderBreakdownPreviewList();
+      const modal = document.getElementById('breakdown-preview-modal');
+      if (modal) modal.classList.remove('hidden');
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeBreakdownPreview() {
+      const modal = document.getElementById('breakdown-preview-modal');
+      if (modal) modal.classList.add('hidden');
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      breakdownPreviewState = { itemId: null, steps: [] };
+    }
+
+    function renderBreakdownPreviewList() {
+      const list = document.getElementById('breakdown-preview-list');
+      if (!list) return;
+      const steps = breakdownPreviewState.steps || [];
       if (!steps.length) {
-        steps = offlineStepsFor(item.title);
+        list.innerHTML = `<div class="text-xs text-[#71717a] text-center py-4">No steps yet. Add one below or click Regenerate.</div>`;
+        return;
       }
+      list.innerHTML = steps.map((s, idx) => `
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-[#fafafa] border border-[#e5e5e5]">
+          <button type="button" onclick="breakdownPreviewState.steps[${idx}].selected = !breakdownPreviewState.steps[${idx}].selected; renderBreakdownPreviewList();" class="mono-check ${s.selected ? 'checked' : ''}"></button>
+          <input type="text" value="${escapeHTML(s.text)}" oninput="breakdownPreviewState.steps[${idx}].text = this.value" class="flex-1 px-2 py-1 text-xs bg-white border border-[#e5e5e5] rounded-lg text-[#303030] focus:outline-none focus:border-[#303030]" />
+          <button type="button" onclick="breakdownPreviewState.steps.splice(${idx}, 1); renderBreakdownPreviewList();" class="p-1 text-[#71717a] hover:text-rose-600" title="Remove step">
+            <iconify-icon icon="solar:close" width="13" height="13"></iconify-icon>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function addBreakdownPreviewStep() {
+      const inp = document.getElementById('breakdown-preview-new-step');
+      const val = (inp && inp.value || '').trim();
+      if (!val) return;
+      breakdownPreviewState.steps.push({ text: val, selected: true });
+      inp.value = '';
+      renderBreakdownPreviewList();
+    }
+
+    async function regenerateBreakdownPreview() {
+      const item = appState.items.find(i => i.id === breakdownPreviewState.itemId);
+      if (!item) return;
+      const btn = document.getElementById('btn-breakdown-regen');
+      if (btn) btn.disabled = true;
+      const steps = await generateBreakdownSteps(item);
+      breakdownPreviewState.steps = steps.map(text => ({ text, selected: true }));
+      renderBreakdownPreviewList();
+      if (btn) btn.disabled = false;
+    }
+
+    function confirmBreakdownPreview() {
+      const item = appState.items.find(i => i.id === breakdownPreviewState.itemId);
+      if (!item) {
+        closeBreakdownPreview();
+        return;
+      }
+      const chosen = (breakdownPreviewState.steps || [])
+        .filter(s => s.selected && String(s.text || '').trim())
+        .map(s => String(s.text).trim());
 
       if (!Array.isArray(item.subtasks)) item.subtasks = [];
       const existingLower = new Set(item.subtasks.map(s => String(s.text || '').trim().toLowerCase()));
       let added = 0;
-      steps.forEach(stepText => {
+      chosen.forEach(stepText => {
         if (!existingLower.has(stepText.toLowerCase())) {
           item.subtasks.push(makeSubtaskNode(stepText));
           added += 1;
@@ -7039,8 +7211,9 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
       });
 
       saveState(true);
+      closeBreakdownPreview();
       renderAll();
-      showToast(added ? `Added ${added} bite-sized step(s) to "${item.title}"` : 'Steps already exist on this task');
+      showToast(added ? `Added ${added} previewed step(s) to "${item.title}"` : 'No new steps added');
     }
 
     function renderAllTabList() {
@@ -8228,7 +8401,14 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
       gdriveTokenClient.requestAccessToken({ prompt: 'consent' });
     }
 
-    function disconnectGoogleDrive() {
+    async function disconnectGoogleDrive() {
+      const ok = await openConfirmModal({
+        title: 'Disconnect Google Drive?',
+        message: 'Automatic cloud backups will pause until you reconnect Google Drive.',
+        confirmText: 'Disconnect',
+        danger: true
+      });
+      if (!ok) return;
       if (gdriveAutoSaveTimer) {
         clearTimeout(gdriveAutoSaveTimer);
         gdriveAutoSaveTimer = null;
@@ -8380,10 +8560,17 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
       try { localStorage.setItem(GEMINI_KEY_STORAGE, val); } catch (e) {}
       updateGeminiKeyUI();
       if (typeof scheduleGoogleDriveAutoBackup === 'function') scheduleGoogleDriveAutoBackup();
-      showToast('Gemini AI Brain activated!');
+      showToast('Gemini API Key saved');
     }
 
-    function clearGeminiApiKey() {
+    async function clearGeminiApiKey() {
+      const ok = await openConfirmModal({
+        title: 'Clear Gemini API Key?',
+        message: 'Remove your saved Gemini API key and switch back to the Offline Engine?',
+        confirmText: 'Clear Key',
+        danger: true
+      });
+      if (!ok) return;
       try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (e) {}
       const inp = document.getElementById('gemini-api-key-input');
       if (inp) inp.value = '';
@@ -8567,6 +8754,10 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
         return;
       }
       if (e.key === 'Escape') {
+        if (confirmModalResolver) {
+          resolveConfirmModal(false);
+          return;
+        }
         closeShortcutsModal();
         return;
       }
