@@ -1099,6 +1099,45 @@
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.28); opacity: 0.65; }
     }
+
+    /* Live Voice Listening Mic Animations */
+    @keyframes micRippleRing {
+      0% { transform: scale(1); opacity: 0.65; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    @keyframes micActiveGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.35); transform: scale(1); }
+      50% { box-shadow: 0 0 0 5px rgba(225, 29, 72, 0.08); transform: scale(1.06); }
+    }
+    @keyframes micHeadListen {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-1px) scaleY(1.12); }
+    }
+    #btn-voice-mic.voice-listening {
+      position: relative;
+      background-color: #fff1f2 !important;
+      color: #e11d48 !important;
+      border: 1px solid #fecdd3 !important;
+      animation: micActiveGlow 1.35s var(--fluid-ease) infinite;
+      overflow: visible;
+    }
+    #btn-voice-mic.voice-listening::before,
+    #btn-voice-mic.voice-listening::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 0.5rem;
+      border: 1.5px solid #fb7185;
+      pointer-events: none;
+      animation: micRippleRing 1.5s var(--fluid-ease) infinite;
+    }
+    #btn-voice-mic.voice-listening::after {
+      animation-delay: 0.75s;
+    }
+    #btn-voice-mic.voice-listening iconify-icon .ic-mic-head {
+      animation: micHeadListen 0.65s var(--fluid-ease) infinite;
+      transform-origin: center;
+    }
     #quick-bucket-override-btn .rounded-full,
     #btn-header-sync-pill .rounded-full {
       animation: dotBreathe 2.8s ease-in-out infinite;
@@ -5229,7 +5268,8 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
           const taskTitle = isTimed ? entry.timed.title : String(entry.sub.text || '').replace(/^\d{1,2}:\d{2}\s*(?:AM|PM)\s*[—–-]\s*/i, '').trim();
           const taskTime = isTimed ? entry.timed.timeStr : (d.timeStr || '09:30');
           const taskStartDate = entry.sub.dateStr || targetDate;
-          const taskEndDate = entry.sub.endDateStr || d.flexEnd || taskStartDate;
+          const rawEndDate = entry.sub.endDateStr || taskStartDate;
+          const taskEndDate = rawEndDate < taskStartDate ? taskStartDate : rawEndDate;
           const taskEndTime = entry.sub.endTimeStr || '';
           const isMultiDay = taskEndDate && taskEndDate !== taskStartDate;
           const taskMultiTimes = Array.isArray(entry.sub.multiTimes) && entry.sub.multiTimes.length
@@ -5304,7 +5344,8 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
     function computeFlexibleTaskMatrix(item) {
       const today = getLocalDateISO(0);
       const start = item.flexStart || today;
-      const end = item.flexEnd || start;
+      const rawEnd = item.flexEnd || start;
+      const end = rawEnd < start ? start : rawEnd;
       const sMs = Date.parse(start + 'T00:00:00') || Date.now();
       const eMs = Math.max(sMs, Date.parse(end + 'T23:59:59') || sMs);
       const nMs = Date.now();
@@ -5381,8 +5422,10 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
     function formatFlexWindowBadge(item) {
       const labels = { today: 'Today', week: 'This Week', month: 'This Month', custom: 'Custom Window' };
       const prefix = labels[item.flexWindow] || 'Flexible';
-      if (item.flexStart === item.flexEnd) return `${prefix} (${formatDisplayDate(item.flexStart)})`;
-      return `${prefix}: ${formatDisplayDate(item.flexStart)} → ${formatDisplayDate(item.flexEnd)}`;
+      const start = item.flexStart || getLocalDateISO(0);
+      const end = (!item.flexEnd || item.flexEnd < start) ? start : item.flexEnd;
+      if (start === end) return `${prefix} (${formatDisplayDate(start)})`;
+      return `${prefix}: ${formatDisplayDate(start)} → ${formatDisplayDate(end)}`;
     }
 
     // ==========================================================================
@@ -6751,162 +6794,258 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
     // ==========================================================================
     // 8. VOICE RECOGNITION, FOCUS TIMER, ICS EXPORT & SYNC CODE
     // ==========================================================================
-    function toggleVoiceInput() {
+    let voiceRecInstance = null;
+    let isVoiceRecording = false;
+    let voiceBaseText = '';
+    let voiceFinalText = '';
+    let mediaRecorderInstance = null;
+    let mediaAudioChunks = [];
+    let mediaStreamRef = null;
+
+    function setVoiceButtonUI(active, isProcessing = false) {
+      const btn = document.getElementById('btn-voice-mic');
+      if (!btn) return;
+      if (isProcessing) {
+        btn.classList.remove('voice-listening');
+        btn.classList.add('text-amber-600', 'animate-pulse');
+        btn.classList.remove('text-[#71717a]');
+        btn.setAttribute('data-theme-tip', 'Gemini AI transcribing...');
+      } else if (active) {
+        btn.classList.add('voice-listening');
+        btn.classList.remove('text-[#71717a]', 'text-amber-600', 'animate-pulse');
+        btn.setAttribute('data-theme-tip', 'Tap to stop listening');
+      } else {
+        btn.classList.remove('voice-listening', 'text-amber-600', 'animate-pulse');
+        btn.classList.add('text-[#71717a]');
+        btn.setAttribute('data-theme-tip', 'Speak in Gujarati, Hindi, Gujlish, or English');
+      }
+    }
+
+    function stopVoiceInput() {
+      isVoiceRecording = false;
+      if (voiceRecInstance) {
+        try { voiceRecInstance.stop(); } catch (e) {}
+        voiceRecInstance = null;
+      }
+      if (mediaRecorderInstance && mediaRecorderInstance.state !== 'inactive') {
+        try { mediaRecorderInstance.stop(); } catch (e) {}
+      } else {
+        setVoiceButtonUI(false);
+      }
+    }
+
+    async function transcribeAudioWithGemini(audioBlob, mimeType) {
+      const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      if (!apiKey || !audioBlob || audioBlob.size < 400) return '';
+
+      const base64Audio = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const res = String(reader.result || '');
+          resolve(res.split(',')[1] || '');
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(audioBlob);
+      });
+      if (!base64Audio) return '';
+
+      const cleanMime = (mimeType || 'audio/webm').split(';')[0];
+      const prompt = `You are transcribing a personal task voice note spoken by a Gujarati user from India.
+The speaker speaks primarily in GUJLISH (Gujarati written in English/Roman letters mixed with English tech/work words), or sometimes Gujarati/Hindi/English.
+Common Gujlish words to recognize accurately: kale (tomorrow), aaje (today), tran (3), be (2), ek (1), char (4), pachhi/pachi (then), patavavana/patavava (finish), karvana/karvani (to do), che (is/are), na/ni/nu/no (of), ma (in), vage (o'clock), dashboard, ServiceNow, Salesforce, module, income, expense, salary, entry.
+Do NOT convert Gujarati/Gujlish words into Hindi words (e.g. write "tran" not "Pran", "patavavana che" not "Pata Hona chahie", "ServiceNow na" not "service Navnath").
+Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
+
+      const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+      for (const model of models) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: cleanMime, data: base64Audio } }
+                ]
+              }],
+              generationConfig: { temperature: 0.05 }
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const text = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+            if (text) return text;
+          } else {
+            const errTxt = await res.text().catch(() => '');
+            addLiveLog(`Gemini mic HTTP ${res.status} (${model}): ${errTxt.slice(0, 160)}`, 'error', 'VoiceAI');
+          }
+        } catch (err) {
+          addLiveLog(`Gemini mic error (${model}): ${err.message}`, 'error', 'VoiceAI');
+        }
+      }
+      return '';
+    }
+
+    async function toggleVoiceInput() {
+      // Tap to stop if already listening
+      if (isVoiceRecording) {
+        stopVoiceInput();
+        return;
+      }
+
+      const ta = document.getElementById('smart-input-textarea');
+      voiceBaseText = ta && ta.value.trim() ? ta.value.trim() + ' ' : '';
+      voiceFinalText = '';
+
+      const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      const hasMediaRecorder = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+
+      // Start live browser SpeechRecognition for instant on-screen typing
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const startLiveSpeechPreview = () => {
+        if (!SpeechRec) return;
+        const rec = new SpeechRec();
+        voiceRecInstance = rec;
+        rec.lang = appState.systemLang === 'gu' ? 'gu-IN' : (appState.systemLang === 'hi' ? 'hi-IN' : 'en-IN');
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.maxAlternatives = 3;
+        rec.onresult = (e) => {
+          let interim = '';
+          let finalized = '';
+          for (let i = 0; i < e.results.length; i++) {
+            const res = e.results[i];
+            const best = res[0] && res[0].transcript ? res[0].transcript : '';
+            if (res.isFinal) finalized += best + ' ';
+            else interim += best;
+          }
+          voiceFinalText = finalized.trim();
+          const combined = `${voiceBaseText}${voiceFinalText}${voiceFinalText && interim ? ' ' : ''}${interim}`.trimStart();
+          if (ta) {
+            ta.value = combined;
+            autoResizeSmartInput();
+            updateLivePreviewBadge();
+          }
+        };
+        rec.onerror = () => {};
+        try { rec.start(); } catch (e) {}
+      };
+
+      // Use Gemini AI Audio Transcription when API key is configured
+      if (apiKey && hasMediaRecorder) {
+        try {
+          mediaStreamRef = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const preferredMime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+            ? 'audio/webm;codecs=opus'
+            : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+          mediaAudioChunks = [];
+          const recorder = preferredMime
+            ? new MediaRecorder(mediaStreamRef, { mimeType: preferredMime })
+            : new MediaRecorder(mediaStreamRef);
+          mediaRecorderInstance = recorder;
+
+          recorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) mediaAudioChunks.push(ev.data);
+          };
+
+          recorder.onstop = async () => {
+            if (mediaStreamRef) {
+              mediaStreamRef.getTracks().forEach(t => t.stop());
+              mediaStreamRef = null;
+            }
+            const mimeType = recorder.mimeType || preferredMime || 'audio/webm';
+            const blob = new Blob(mediaAudioChunks, { type: mimeType });
+            mediaAudioChunks = [];
+            mediaRecorderInstance = null;
+
+            setVoiceButtonUI(false, true);
+            showToast('Gemini AI refining your voice...');
+            const aiText = await transcribeAudioWithGemini(blob, mimeType);
+            setVoiceButtonUI(false, false);
+
+            if (aiText && ta) {
+              ta.value = `${voiceBaseText}${aiText}`.trimStart();
+              autoResizeSmartInput();
+              updateLivePreviewBadge();
+              addLiveLog(`Voice transcribed with Gemini AI: ${aiText}`, 'info', 'VoiceAI');
+              showToast('Voice transcribed with Gemini AI');
+            } else {
+              addLiveLog('Gemini audio returned empty — kept live browser transcript', 'error', 'VoiceAI');
+              showToast('Gemini AI mic failed — check Settings → Live Logs');
+            }
+          };
+
+          recorder.start();
+          isVoiceRecording = true;
+          setVoiceButtonUI(true);
+          startLiveSpeechPreview();
+          showToast('AI Listening live... tap mic to stop');
+          return;
+        } catch (err) {
+          if (mediaStreamRef) {
+            mediaStreamRef.getTracks().forEach(t => t.stop());
+            mediaStreamRef = null;
+          }
+          addLiveLog(`Mic fallback to browser SpeechRec: ${err.message}`, 'info', 'VoiceAI');
+        }
+      }
+
+      // Offline / No-Key Fallback: standard live browser SpeechRecognition
       if (!SpeechRec) {
         showToast('Speech recognition is not supported in this browser');
         return;
       }
+
       const rec = new SpeechRec();
+      voiceRecInstance = rec;
       rec.lang = appState.systemLang === 'gu' ? 'gu-IN' : (appState.systemLang === 'hi' ? 'hi-IN' : 'en-IN');
-      rec.interimResults = false;
-      showToast('Listening... speak now');
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 3;
+
+      rec.onstart = () => {
+        isVoiceRecording = true;
+        setVoiceButtonUI(true);
+        showToast('Listening live... tap mic to stop');
+      };
+
       rec.onresult = (e) => {
-        const transcript = e.results[0][0].transcript;
-        const ta = document.getElementById('smart-input-textarea');
+        let interim = '';
+        let finalized = '';
+        for (let i = 0; i < e.results.length; i++) {
+          const res = e.results[i];
+          const best = res[0] && res[0].transcript ? res[0].transcript : '';
+          if (res.isFinal) finalized += best + ' ';
+          else interim += best;
+        }
+        voiceFinalText = finalized.trim();
+        const combined = `${voiceBaseText}${voiceFinalText}${voiceFinalText && interim ? ' ' : ''}${interim}`.trimStart();
         if (ta) {
-          ta.value = (ta.value ? ta.value + ' ' : '') + transcript;
+          ta.value = combined;
           autoResizeSmartInput();
           updateLivePreviewBadge();
         }
       };
-      rec.onerror = () => showToast('Could not capture voice — try again');
-      rec.start();
-    }
 
-    function startFocusTimer() {
-      startCountdownTimer(25 * 60, 'Focus:', '25-minute focus sprint complete!');
-    }
-
-    function startTwoMinStarter() {
-      startCountdownTimer(2 * 60, '2m Start:', '2 minutes done! Keep going or take a quick break.');
-    }
-
-    function startCountdownTimer(seconds, labelText, completeMsg) {
-      stopFocusTimer();
-      focusRemainingSec = seconds;
-      const pill = document.getElementById('focus-timer-pill');
-      const lbl = document.getElementById('focus-timer-label');
-      const txt = document.getElementById('focus-timer-text');
-      if (lbl) lbl.textContent = labelText;
-      if (txt) {
-        const m = String(Math.floor(seconds / 60)).padStart(2, '0');
-        const s = String(seconds % 60).padStart(2, '0');
-        txt.textContent = `${m}:${s}`;
-      }
-      if (pill) { pill.classList.remove('hidden'); pill.classList.add('inline-flex'); }
-      focusInterval = setInterval(() => {
-        focusRemainingSec -= 1;
-        const m = String(Math.floor(Math.max(0, focusRemainingSec) / 60)).padStart(2, '0');
-        const s = String(Math.max(0, focusRemainingSec) % 60).padStart(2, '0');
-        const tEl = document.getElementById('focus-timer-text');
-        if (tEl) tEl.textContent = `${m}:${s}`;
-        if (focusRemainingSec <= 0) {
-          stopFocusTimer();
-          showToast(completeMsg);
-        }
-      }, 1000);
-    }
-
-    function stopFocusTimer() {
-      if (focusInterval) clearInterval(focusInterval);
-      focusInterval = null;
-      const pill = document.getElementById('focus-timer-pill');
-      if (pill) { pill.classList.add('hidden'); pill.classList.remove('inline-flex'); }
-    }
-
-    function toggleMuteAlarms() {
-      appState.soundMuted = !appState.soundMuted;
-      saveState(false);
-      showToast(appState.soundMuted ? 'Reminder chime muted' : 'Reminder chime active');
-    }
-
-    function requestBrowserNotifications() {
-      if (!('Notification' in window)) {
-        showToast('Browser notifications unavailable');
-        return;
-      }
-      Notification.requestPermission().then(perm => {
-        showToast(perm === 'granted' ? 'Desktop & Lock-screen alerts enabled!' : 'Permission not granted');
-      });
-    }
-
-    function downloadSingleICS(id) {
-      const it = appState.items.find(i => i.id === id);
-      if (!it) return;
-      const dtStart = (it.dateStr || getLocalDateISO(0)).replace(/-/g, '') + 'T' + (it.timeStr || '09:30').replace(':', '') + '00';
-      const ics = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Sathi PA//EN',
-        'BEGIN:VEVENT',
-        `UID:${it.id}@sathipa`,
-        `DTSTART:${dtStart}`,
-        `SUMMARY:${it.title}`,
-        'BEGIN:VALARM',
-        'TRIGGER:-PT5M',
-        'ACTION:DISPLAY',
-        `DESCRIPTION:${it.title}`,
-        'END:VALARM',
-        'END:VEVENT',
-        'END:VCALENDAR'
-      ].join('\r\n');
-      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${it.title.replace(/[^a-zA-Z0-9_-]/g, '_')}.ics`;
-      a.click();
-      showToast('Downloaded .ics calendar alarm');
-    }
-
-    function exportAllScheduledICS() {
-      const first = appState.items.find(i => i.bucket === 'scheduled' && !i.completed && !i.deleted);
-      if (!first) { showToast('No scheduled tasks to export'); return; }
-      downloadSingleICS(first.id);
-    }
-
-    function copySyncCodeToClipboard() {
-      const payload = {
-        ...appState,
-        geminiApiKey: (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim()
+      rec.onerror = (e) => {
+        if (e && e.error === 'no-speech') return;
+        stopVoiceInput();
+        showToast(e && e.error === 'not-allowed' ? 'Microphone permission denied' : 'Could not capture voice — try again');
       };
-      const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-      const temp = document.createElement('input');
-      temp.value = code;
-      document.body.appendChild(temp);
-      temp.select();
-      try { document.execCommand('copy'); showToast('Copied Sync Code (with Gemini Key) to clipboard!'); } catch (e) {}
-      document.body.removeChild(temp);
-    }
 
-    function importSyncCode() {
-      const inp = document.getElementById('paste-sync-code-input');
-      const raw = (inp && inp.value || '').trim();
-      if (!raw) return;
-      try {
-        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
-        if (decoded && Array.isArray(decoded.items)) {
-          if (typeof decoded.geminiApiKey === 'string') {
-            if (decoded.geminiApiKey.trim()) {
-              localStorage.setItem(GEMINI_KEY_STORAGE, decoded.geminiApiKey.trim());
-            } else {
-              localStorage.removeItem(GEMINI_KEY_STORAGE);
-            }
-            const kInp = document.getElementById('gemini-api-key-input');
-            if (kInp) kInp.value = decoded.geminiApiKey.trim();
-            updateGeminiKeyUI();
-          }
-          delete decoded.geminiApiKey;
-          appState = { ...appState, ...decoded };
-          saveState(true);
-          applyWorkspaceLabels();
-          applyLocalizedSystemUI();
-          renderAll();
-          inp.value = '';
-          showToast('Synced workspace & Gemini AI Key from code!');
+      rec.onend = () => {
+        if (isVoiceRecording) {
+          stopVoiceInput();
         }
+      };
+
+      try {
+        rec.start();
       } catch (e) {
-        showToast('Invalid Sync Code');
+        stopVoiceInput();
+        showToast('Could not start microphone');
       }
     }
 
