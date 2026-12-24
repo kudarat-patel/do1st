@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DO1ST" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23f3f3f3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23303030' font-family='Calibri,Carlito,sans-serif' font-weight='700' font-size='96'%3ED%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22DO1ST%20%E2%80%94%20Your%20Virtual%20Dost%22%2C%22short_name%22%3A%22DO1ST%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23ffffff%22%2C%22theme_color%22%3A%22%23ffffff%22%2C%22orientation%22%3A%22portrait%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520192%2520192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2742%27%2520fill%3D%27%2523f3f3f3%27%2F%253E%253Ctext%2520x%3D%2750%2525%27%2520y%3D%2754%2525%27%2520dominant-baseline%3D%27middle%27%2520text-anchor%3D%27middle%27%2520fill%3D%27%2523303030%27%2520font-family%3D%27sans-serif%27%2520font-weight%3D%27700%27%2520font-size%3D%27100%27%253ED%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
   <title>DO1ST — Do 1st • Your Virtual Dost</title>
   <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='15' fill='%23f3f3f3' stroke='%23d4d4d8' stroke-width='2'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23303030' font-family='Calibri,Carlito,sans-serif' font-weight='700' font-size='34'%3ED%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -56,6 +63,19 @@
       color: #303030;
       margin: 0;
       -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      touch-action: manipulation;
+    }
+
+    /* Native App Safe-Area Support for Notches & Home Indicator */
+    header {
+      padding-top: env(safe-area-inset-top);
+      height: calc(3.5rem + env(safe-area-inset-top));
+    }
+    #app-sidebar {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
     }
 
     /* Monochrome Cards & Systemwide Section Hover Lift & Shadow */
@@ -1963,13 +1983,24 @@
         </button>
       </div>
 
-      <div id="duel-progress-label" class="text-[11px] font-bold text-[#52525b] text-center"></div>
-
-      <div id="duel-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-
-      <div class="flex items-center justify-between pt-2 border-t border-[#e5e5e5] text-[11px] text-[#71717a]">
-        <span>Pick the one with bigger consequence if skipped today.</span>
-        <button type="button" onclick="closeKnockoutDuelModal()" class="btn-mono px-3 py-1 text-xs">Cancel</button>
+  <!-- ==================== GOOGLE DRIVE CONNECT PROMPT MODAL (NEW DEVICE / NOT CONNECTED) ==================== -->
+  <div id="gdrive-prompt-modal" onclick="if(event.target===this) dismissGDrivePrompt();" class="hidden fixed inset-0 z-50 bg-neutral-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#e5e5e5] max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div class="space-y-1">
+          <h3 class="text-base font-bold text-[#303030]">Connect Google Drive</h3>
+          <p class="text-xs text-[#71717a] leading-relaxed">Sync all your tasks, checklists &amp; Gemini AI key automatically from your Google Drive backup.</p>
+        </div>
+        <button type="button" onclick="dismissGDrivePrompt()" class="btn-mono p-1.5 shrink-0" title="Later">
+          <iconify-icon icon="solar:close" width="15" height="15"></iconify-icon>
+        </button>
+      </div>
+      <div class="space-y-2">
+        <input type="text" id="gdrive-prompt-client-id" placeholder="Paste Google OAuth Client ID..." class="w-full px-3 py-2 text-xs bg-[#fafafa] border border-[#e5e5e5] rounded-lg focus:outline-none focus:border-[#303030]" />
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" onclick="dismissGDrivePrompt()" class="btn-mono px-3.5 py-2 text-xs">Not Now</button>
+        <button type="button" onclick="connectFromGDrivePrompt()" class="btn-mono-primary px-4 py-2 text-xs">Choose Google Account</button>
       </div>
     </div>
   </div>
@@ -6859,10 +6890,13 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
       const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
       for (const model of models) {
         const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
         try {
           const res = await fetch(apiUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
             body: JSON.stringify({
               contents: [{
                 parts: [
@@ -6873,6 +6907,7 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
               generationConfig: { temperature: 0.05 }
             })
           });
+          clearTimeout(timeoutId);
           if (res.ok) {
             const data = await res.json();
             const text = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
@@ -6882,7 +6917,8 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
             addLiveLog(`Gemini mic HTTP ${res.status} (${model}): ${errTxt.slice(0, 160)}`, 'error', 'VoiceAI');
           }
         } catch (err) {
-          addLiveLog(`Gemini mic error (${model}): ${err.message}`, 'error', 'VoiceAI');
+          clearTimeout(timeoutId);
+          addLiveLog(`Gemini mic error (${model}): ${err.name === 'AbortError' ? 'Timed out after 12s' : err.message}`, 'error', 'VoiceAI');
         }
       }
       return '';
@@ -7430,16 +7466,51 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
     // ==========================================================================
     // 8D. GOOGLE DRIVE AUTO-BACKUP (OAUTH 2.0 + DEBOUNCED AUTO-SAVE)
     // ==========================================================================
+    const DEFAULT_GDRIVE_CLIENT_ID = ''; // Optional: paste your OAuth Client ID here to pre-fill on every device
     const GDRIVE_CLIENT_ID_KEY = 'do1st_gdrive_client_id';
     const GDRIVE_TOKEN_KEY = 'do1st_gdrive_token';
     const GDRIVE_TOKEN_EXPIRY_KEY = 'do1st_gdrive_token_expiry';
     const GDRIVE_AUTO_CONNECT_KEY = 'do1st_gdrive_auto_connect';
+    const GDRIVE_PROMPT_DISMISSED_KEY = 'do1st_gdrive_prompt_dismissed';
     const GDRIVE_BACKUP_FILENAME = 'do1st_backup.json';
     const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
     let gdriveAccessToken = null;
     let gdriveTokenClient = null;
     let gdriveFileId = null;
     let gdriveAutoSaveTimer = null;
+
+    function openGDrivePromptModal() {
+      const modal = document.getElementById('gdrive-prompt-modal');
+      const pInp = document.getElementById('gdrive-prompt-client-id');
+      const savedId = (localStorage.getItem(GDRIVE_CLIENT_ID_KEY) || DEFAULT_GDRIVE_CLIENT_ID || '').trim();
+      if (pInp) {
+        pInp.value = savedId;
+        // Hide the input box if a Client ID is already pre-configured
+        pInp.classList.toggle('hidden', Boolean(DEFAULT_GDRIVE_CLIENT_ID));
+      }
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function dismissGDrivePrompt() {
+      const modal = document.getElementById('gdrive-prompt-modal');
+      if (modal) modal.classList.add('hidden');
+      try { sessionStorage.setItem(GDRIVE_PROMPT_DISMISSED_KEY, '1'); } catch (e) {}
+    }
+
+    function connectFromGDrivePrompt() {
+      const pInp = document.getElementById('gdrive-prompt-client-id');
+      const gInp = document.getElementById('gdrive-client-id-input');
+      const clientId = ((pInp && pInp.value) || DEFAULT_GDRIVE_CLIENT_ID || '').trim();
+      if (!clientId) {
+        showToast('Paste your Google OAuth Client ID first');
+        if (pInp) pInp.focus();
+        return;
+      }
+      if (gInp) gInp.value = clientId;
+      const modal = document.getElementById('gdrive-prompt-modal');
+      if (modal) modal.classList.add('hidden');
+      connectGoogleDrive();
+    }
 
     function persistGDriveToken(token, expiresInSec = 3600) {
       const expiryMs = Date.now() + (Math.max(60, Number(expiresInSec) || 3600) - 60) * 1000;
@@ -7465,14 +7536,22 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
       let autoOn = false;
       let savedToken = '';
       let savedExpiry = 0;
+      let dismissedThisSession = false;
       try {
-        clientId = (localStorage.getItem(GDRIVE_CLIENT_ID_KEY) || '').trim();
+        clientId = (localStorage.getItem(GDRIVE_CLIENT_ID_KEY) || DEFAULT_GDRIVE_CLIENT_ID || '').trim();
         autoOn = localStorage.getItem(GDRIVE_AUTO_CONNECT_KEY) === '1';
         savedToken = localStorage.getItem(GDRIVE_TOKEN_KEY) || '';
         savedExpiry = Number(localStorage.getItem(GDRIVE_TOKEN_EXPIRY_KEY) || '0');
+        dismissedThisSession = sessionStorage.getItem(GDRIVE_PROMPT_DISMISSED_KEY) === '1';
       } catch (e) {}
 
-      if (!clientId || !autoOn) return;
+      // If not connected on this device (new device or cleared storage), prompt user to connect
+      if (!clientId || (!autoOn && !savedToken)) {
+        if (!dismissedThisSession) {
+          setTimeout(() => openGDrivePromptModal(), 500);
+        }
+        return;
+      }
 
       // 1. Reuse still-valid saved token immediately
       if (savedToken && savedExpiry > Date.now()) {
@@ -7503,6 +7582,7 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
               } else {
                 clearPersistedGDriveToken(false);
                 updateGDriveUI('disconnected', 'Session expired — click Connect');
+                if (!dismissedThisSession) openGDrivePromptModal();
               }
             }
           });
@@ -7510,6 +7590,7 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
             gdriveTokenClient.requestAccessToken({ prompt: '' });
           } catch (e) {
             updateGDriveUI('disconnected', 'Click Connect to resume sync');
+            if (!dismissedThisSession) openGDrivePromptModal();
           }
         } else if (retries > 0) {
           setTimeout(() => trySilentRefresh(retries - 1), 600);
