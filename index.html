@@ -6822,13 +6822,61 @@ Return ONLY valid JSON with:
     }
 
     function copySyncCodeToClipboard() {
-      const code = btoa(unescape(encodeURIComponent(JSON.stringify(appState))));
+      const payload = {
+        ...appState,
+        geminiApiKey: (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim()
+      };
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
       const temp = document.createElement('input');
       temp.value = code;
       document.body.appendChild(temp);
       temp.select();
-      try { document.execCommand('copy'); showToast('Copied Sync Code to clipboard!'); } catch (e) {}
+      try { document.execCommand('copy'); showToast('Copied Sync Code (with Gemini Key) to clipboard!'); } catch (e) {}
       document.body.removeChild(temp);
+    }
+
+    function importSyncCode() {
+      const inp = document.getElementById('paste-sync-code-input');
+      const raw = (inp && inp.value || '').trim();
+      if (!raw) return;
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (decoded && Array.isArray(decoded.items)) {
+          if (typeof decoded.geminiApiKey === 'string') {
+            if (decoded.geminiApiKey.trim()) {
+              localStorage.setItem(GEMINI_KEY_STORAGE, decoded.geminiApiKey.trim());
+            } else {
+              localStorage.removeItem(GEMINI_KEY_STORAGE);
+            }
+            const kInp = document.getElementById('gemini-api-key-input');
+            if (kInp) kInp.value = decoded.geminiApiKey.trim();
+            updateGeminiKeyUI();
+          }
+          delete decoded.geminiApiKey;
+          appState = { ...appState, ...decoded };
+          saveState(true);
+          applyWorkspaceLabels();
+          applyLocalizedSystemUI();
+          renderAll();
+          inp.value = '';
+          showToast('Synced workspace & Gemini AI Key from code!');
+        }
+      } catch (e) {
+        showToast('Invalid Sync Code');
+      }
+    }
+
+    function exportWorkspaceJSON() {
+      const payload = {
+        ...appState,
+        geminiApiKey: (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `sathi_pa_backup_${getLocalDateISO(0)}.json`;
+      a.click();
+      showToast('Downloaded JSON backup (with Gemini Key)');
     }
 
     function importSyncCode() {
@@ -7171,12 +7219,23 @@ Return ONLY valid JSON with:
         try {
           const parsed = JSON.parse(e.target.result);
           if (parsed && Array.isArray(parsed.items)) {
+            if (typeof parsed.geminiApiKey === 'string') {
+              if (parsed.geminiApiKey.trim()) {
+                localStorage.setItem(GEMINI_KEY_STORAGE, parsed.geminiApiKey.trim());
+              } else {
+                localStorage.removeItem(GEMINI_KEY_STORAGE);
+              }
+              const kInp = document.getElementById('gemini-api-key-input');
+              if (kInp) kInp.value = parsed.geminiApiKey.trim();
+              updateGeminiKeyUI();
+            }
+            delete parsed.geminiApiKey;
             appState = { ...appState, ...parsed };
             saveState(true);
             applyWorkspaceLabels();
             applyLocalizedSystemUI();
             renderAll();
-            showToast('Restored workspace backup');
+            showToast('Restored workspace & Gemini AI Key backup');
           }
         } catch (err) {
           showToast('Invalid backup JSON');
@@ -7236,6 +7295,11 @@ Return ONLY valid JSON with:
       if (savedToken && savedExpiry > Date.now()) {
         gdriveAccessToken = savedToken;
         updateGDriveUI('connected', 'Auto-connected to Google Drive');
+        // Automatically pull latest backup if Gemini key or tasks are missing locally
+        const hasLocalKey = Boolean((localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim());
+        if (!hasLocalKey || appState.items.length === 0) {
+          restoreFromGoogleDrive();
+        }
         return;
       }
 
@@ -7249,6 +7313,10 @@ Return ONLY valid JSON with:
               if (resp && resp.access_token) {
                 persistGDriveToken(resp.access_token, resp.expires_in);
                 updateGDriveUI('connected', 'Auto-reconnected to Google Drive');
+                const hasLocalKey = Boolean((localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim());
+                if (!hasLocalKey || appState.items.length === 0) {
+                  restoreFromGoogleDrive();
+                }
               } else {
                 clearPersistedGDriveToken(false);
                 updateGDriveUI('disconnected', 'Session expired — click Connect');
@@ -7336,7 +7404,12 @@ Return ONLY valid JSON with:
             persistGDriveToken(resp.access_token, resp.expires_in);
             updateGDriveUI('connected', 'Connected to Google Drive');
             showToast('Google Drive Auto-Backup enabled!');
-            backupToGoogleDrive(false);
+            const hasLocalKey = Boolean((localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim());
+            if (!hasLocalKey || appState.items.length === 0) {
+              restoreFromGoogleDrive().then(() => backupToGoogleDrive(false));
+            } else {
+              backupToGoogleDrive(false);
+            }
           } else {
             updateGDriveUI('error', 'Authorization failed');
             showToast('Google Drive authorization failed');
