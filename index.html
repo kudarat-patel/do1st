@@ -4360,33 +4360,53 @@ Rules for structuring:
         if (userKey) {
           const today = getLocalDateISO(0);
           const sysPrompt = `You are DO1ST PA, a super-smart multilingual Personal Assistant fluent in Gujlish, Gujarati, Hindi, Hinglish, and English.
-Understand the user's TRUE INTENT even with spelling mistakes, typos (e.g. "dashaboard" = "Dashboards"), slang, or incomplete sentences.
+Understand the user's TRUE INTENT even with spelling mistakes, typos (e.g. "dashaboard" = "Dashboards", "hce" = "che"), slang, or incomplete sentences.
 You are given the current conversation history and the live JSON task draft ("currentDraft").
-Update "draft" according to what the user asked (add tasks, nest sub-tasks inside a parent task, promote sub-tasks to independent tasks, reschedule dates/times, change buckets, or preserve untouched tasks).
 Today's date is ${today}.
-Return ONLY valid JSON with:
+
+CRITICAL STRUCTURAL RULES (MUST FOLLOW STRICTLY):
+1. NESTING & SUB-TASKS:
+   When the user asks to group/nest items under a main task (e.g. "dashboard vado main task rakh and bakina 3 ne sub task ma add kar", "under X add Y, Z"):
+   - Put the child items INSIDE that parent object's "subtasks": [{ "text": "...", "done": false }] array.
+   - REMOVE those moved child items from the top-level "draft.subtasks" array so they are NOT duplicated!
+   - KEEP unrelated tasks (like "ServiceNow 2 modules") untouched as separate top-level items.
+   - NEVER claim in "reply" that you nested items unless you ACTUALLY put them inside "parent.subtasks" and removed them from top-level.
+2. CLEAN TITLES:
+   Strip conversational fillers ("pura karvana che", "karvani che", "karvana hce", "ma", "ne", "ek").
+   Example: "Dashboards ma income entry karvani" -> parent "Dashboards", sub-task "Income entry".
+3. BUCKET & TIME RULES:
+   - Use "scheduled" (with "timeStr": "HH:MM") ONLY if the user gave an explicit clock time (e.g. "10 AM", "4:30 PM", "3 vage").
+   - If only a date/day is given (e.g. "kale", "tomorrow", "Saturday") with NO clock time, use "bucket": "flexible" and "timeStr": "".
+   - If no date or time is given and no urgency is implied, use "bucket": "braindump" and "timeStr": "".
+
+EXAMPLE for nesting:
+If currentDraft has 4 top-level tasks (ServiceNow, Income, Expense, Salary) and user says "dashboard vado main task rakh and bakina 3 ne sub task ma add kar":
 {
-  "reply": "Short friendly reply in the user's language (Gujlish/Hindi/English)",
+  "reply": "Done! 'Dashboards' ne main task rakhyo che ane 'Income entry', 'Expense entry', 'Salary entry' ne ena sub-tasks ma move kari didha che.",
   "draft": {
-    "title": "string",
-    "bucket": "scheduled|flexible|braindump",
-    "dateStr": "YYYY-MM-DD",
-    "timeStr": "HH:MM",
-    "flexWindow": "today|week|month|custom",
-    "flexStart": "YYYY-MM-DD",
-    "flexEnd": "YYYY-MM-DD",
+    "title": "Action Plan (2 Tasks)",
+    "bucket": "flexible",
+    "dateStr": "${today}",
+    "timeStr": "",
     "subtasks": [
+      { "text": "ServiceNow 2 modules", "bucket": "flexible", "dateStr": "2026-12-25", "timeStr": "", "done": false, "subtasks": [] },
       {
-        "text": "string",
-        "bucket": "scheduled|flexible|braindump",
-        "dateStr": "YYYY-MM-DD",
-        "timeStr": "HH:MM or empty",
+        "text": "Dashboards",
+        "bucket": "flexible",
+        "dateStr": "2026-12-25",
+        "timeStr": "",
         "done": false,
-        "subtasks": [{ "text": "string", "done": false }]
+        "subtasks": [
+          { "text": "Income entry", "done": false },
+          { "text": "Expense entry", "done": false },
+          { "text": "Salary entry", "done": false }
+        ]
       }
     ]
   }
-}`;
+}
+
+Return ONLY valid JSON with "reply" and "draft".`;
           const historyText = paDiscussMessages.slice(-8).map(m => `${m.role === 'user' ? 'User' : 'PA'}: ${m.text}`).join('\n');
           const requestBody = JSON.stringify({
             systemInstruction: { parts: [{ text: sysPrompt }] },
@@ -4394,7 +4414,7 @@ Return ONLY valid JSON with:
             generationConfig: { responseMimeType: 'application/json' }
           });
 
-          const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+          const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
           let lastErr = '';
           for (const model of models) {
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(userKey)}`;
