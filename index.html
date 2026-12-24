@@ -3605,20 +3605,127 @@ Rules for structuring:
       renderPADiscussUI();
     }
 
-    function setSingleTaskBucket(parentIdx, bucket) {
-      if (!paDiscussDraft || !paDiscussDraft.subtasks || !paDiscussDraft.subtasks[parentIdx]) return;
-      const s = paDiscussDraft.subtasks[parentIdx];
-      s.bucket = bucket;
-      if (bucket === 'braindump') {
-        s.dateStr = '';
-        s.timeStr = '';
-        s.endDateStr = '';
-        s.endTimeStr = '';
-        s.text = String(s.text || '').replace(/^\d{1,2}:\d{2}\s*(?:AM|PM)\s*[—–-]\s*/i, '').trim();
-      } else if (bucket === 'scheduled' && !s.dateStr) {
-        s.dateStr = paDiscussDraft.dateStr || getLocalDateISO(0);
+    // ==========================================================================
+    // DRAG & DROP: Move Task -> Sub-task OR Promote Sub-task -> Independent Task
+    // ==========================================================================
+    let paDragPayload = null;
+
+    function handlePADragStartTask(event, idx) {
+      paDragPayload = { type: 'task', idx };
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', JSON.stringify(paDragPayload));
+      if (event.currentTarget) event.currentTarget.classList.add('opacity-50');
+    }
+
+    function handlePADragStartSubtask(event, parentIdx, childIdx) {
+      event.stopPropagation();
+      paDragPayload = { type: 'subtask', parentIdx, childIdx };
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', JSON.stringify(paDragPayload));
+      if (event.currentTarget) event.currentTarget.classList.add('opacity-50');
+    }
+
+    function handlePADragEnd(event) {
+      paDragPayload = null;
+      if (event.currentTarget) event.currentTarget.classList.remove('opacity-50');
+      document.querySelectorAll('.pa-drop-active').forEach(el => {
+        el.classList.remove('pa-drop-active', 'ring-2', 'ring-[#303030]', 'bg-[#f3f3f3]');
+      });
+    }
+
+    function handlePADragOver(event) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+      const el = event.currentTarget;
+      if (el && !el.classList.contains('pa-drop-active')) {
+        el.classList.add('pa-drop-active', 'ring-2', 'ring-[#303030]');
       }
+    }
+
+    function handlePADragLeave(event) {
+      const el = event.currentTarget;
+      if (el && (!event.relatedTarget || !el.contains(event.relatedTarget))) {
+        el.classList.remove('pa-drop-active', 'ring-2', 'ring-[#303030]');
+      }
+    }
+
+    function handlePADropOnTask(event, targetIdx) {
+      event.preventDefault();
+      event.stopPropagation();
+      const el = event.currentTarget;
+      if (el) el.classList.remove('pa-drop-active', 'ring-2', 'ring-[#303030]');
+      if (!paDiscussDraft || !Array.isArray(paDiscussDraft.subtasks)) return;
+
+      let payload = paDragPayload;
+      if (!payload) {
+        try { payload = JSON.parse(event.dataTransfer.getData('text/plain') || 'null'); } catch (e) {}
+      }
+      if (!payload) return;
+
+      const subs = paDiscussDraft.subtasks;
+      if (payload.type === 'task') {
+        const srcIdx = payload.idx;
+        if (srcIdx === targetIdx || !subs[srcIdx] || !subs[targetIdx]) return;
+        const moving = subs[srcIdx];
+        const target = subs[targetIdx];
+        if (!Array.isArray(target.subtasks)) target.subtasks = [];
+
+        const cleanTitle = String(moving.text || '').replace(/^\d{1,2}:\d{2}\s*(?:AM|PM)\s*[—–-]\s*/i, '').trim();
+        target.subtasks.push(makeSubtaskNode(cleanTitle));
+        // Preserve any nested children inside the moved task
+        if (Array.isArray(moving.subtasks) && moving.subtasks.length) {
+          moving.subtasks.forEach(ns => target.subtasks.push(ns));
+        }
+        subs.splice(srcIdx, 1);
+        paDiscussEditingSubIdx = null;
+        pushPADiscussHistory();
+        renderPADiscussUI();
+        showToast(`Moved "${cleanTitle}" inside "${String(target.text || '').replace(/^\d{1,2}:\d{2}\s*(?:AM|PM)\s*[—–-]\s*/i, '').trim()}"`);
+      } else if (payload.type === 'subtask') {
+        const { parentIdx, childIdx } = payload;
+        if (parentIdx === targetIdx || !subs[parentIdx] || !subs[targetIdx]) return;
+        const srcParent = subs[parentIdx];
+        if (!Array.isArray(srcParent.subtasks) || !srcParent.subtasks[childIdx]) return;
+        const [movedChild] = srcParent.subtasks.splice(childIdx, 1);
+        if (!Array.isArray(subs[targetIdx].subtasks)) subs[targetIdx].subtasks = [];
+        subs[targetIdx].subtasks.push(movedChild);
+        pushPADiscussHistory();
+        renderPADiscussUI();
+        showToast(`Moved sub-task "${movedChild.text}"`);
+      }
+      paDragPayload = null;
+    }
+
+    function handlePADropAsIndependentTask(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      const el = event.currentTarget;
+      if (el) el.classList.remove('pa-drop-active', 'ring-2', 'ring-[#303030]');
+      if (!paDiscussDraft || !Array.isArray(paDiscussDraft.subtasks)) return;
+
+      let payload = paDragPayload;
+      if (!payload) {
+        try { payload = JSON.parse(event.dataTransfer.getData('text/plain') || 'null'); } catch (e) {}
+      }
+      if (!payload || payload.type !== 'subtask') return;
+
+      const { parentIdx, childIdx } = payload;
+      const srcParent = paDiscussDraft.subtasks[parentIdx];
+      if (!srcParent || !Array.isArray(srcParent.subtasks) || !srcParent.subtasks[childIdx]) return;
+
+      const [movedChild] = srcParent.subtasks.splice(childIdx, 1);
+      const newTask = makeSubtaskNode(movedChild.text);
+      newTask.bucket = srcParent.bucket || paDiscussDraft.bucket || 'flexible';
+      newTask.dateStr = srcParent.dateStr || paDiscussDraft.dateStr || getLocalDateISO(0);
+      newTask.timeStr = '';
+      // Insert right after its former parent task
+      paDiscussDraft.subtasks.splice(parentIdx + 1, 0, newTask);
+
+      paDiscussEditingSubIdx = null;
+      pushPADiscussHistory();
       renderPADiscussUI();
+      showToast(`"${movedChild.text}" is now an independent task`);
+      paDragPayload = null;
     }
 
     function setDraftFlexDateMode(mode, allDatesCsv) {
@@ -4284,7 +4391,7 @@ Rules for structuring:
                   </li>`;
                 }
                 const children = Array.isArray(s.subtasks) && s.subtasks.length
-                  ? `<ul class="mt-1.5 pl-3 border-l border-[#e4e4e7] space-y-0.5 text-[10px] text-[#52525b]">${s.subtasks.map(c => `<li>• ${escapeHTML(c.text)}</li>`).join('')}</ul>`
+                  ? `<ul class="mt-1.5 pl-3 border-l border-[#e4e4e7] space-y-1 text-[10px] text-[#52525b]">${s.subtasks.map((c, cIdx) => `<li draggable="true" ondragstart="handlePADragStartSubtask(event, ${idx}, ${cIdx})" ondragend="handlePADragEnd(event)" class="flex items-center gap-1.5 px-1.5 py-0.5 rounded-md bg-[#fafafa] border border-transparent hover:border-[#d4d4d8] cursor-grab active:cursor-grabbing" title="Drag out to make independent task"><span class="text-[#a1a1aa] select-none leading-none">⋮⋮</span><span class="truncate">${escapeHTML(c.text)}</span></li>`).join('')}</ul>`
                   : '';
                 const tChip = (s.bucket === 'scheduled' || s.endDateStr) && s.timeStr
                   ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-[#f4f4f5] text-[10px] font-bold text-[#18181b] tabular-nums mr-1.5">${formatTime12h(s.timeStr)}</span>`
@@ -4295,16 +4402,20 @@ Rules for structuring:
                   : s.endDateStr
                     ? `<div class="text-[10px] text-[#71717a] mt-0.5 tabular-nums">${escapeHTML(formatDisplayDate(taskDateIso))} → ${escapeHTML(formatDisplayDate(s.endDateStr))}${s.cadenceLabel ? ` • ${escapeHTML(s.cadenceLabel)}` : ''}</div>`
                     : `<div class="text-[10px] text-[#71717a] mt-0.5 tabular-nums">${escapeHTML(formatDateDayFull(taskDateIso))}</div>`;
-                return `<li class="flex items-start justify-between gap-2 p-2 rounded-xl bg-white border border-[#e4e4e7] shadow-2xs"><div class="min-w-0 flex-1 text-[11px] leading-tight"><div class="flex items-center flex-wrap">${tChip}<strong class="text-[#18181b]">${escapeHTML(meta.cleanText)}</strong></div>${dateDayLabel}${children}</div><div class="flex items-center gap-1.5 shrink-0 mt-0.5">${getFlexRemainingPill(s)}${bucketBadge(s.bucket)}<button type="button" onclick="toggleSingleTaskEdit(${idx})" title="Edit this task" class="p-1 rounded-md text-[#71717a] hover:text-[#18181b] hover:bg-[#f4f4f5] transition"><iconify-icon icon="solar:edit-outline" width="12" height="12"></iconify-icon></button></div></li>`;
+                return `<li draggable="true" ondragstart="handlePADragStartTask(event, ${idx})" ondragend="handlePADragEnd(event)" ondragover="handlePADragOver(event)" ondragleave="handlePADragLeave(event)" ondrop="handlePADropOnTask(event, ${idx})" class="flex items-start justify-between gap-2 p-2 rounded-xl bg-white border border-[#e4e4e7] shadow-2xs cursor-grab active:cursor-grabbing transition" title="Drag onto another task to make it a sub-task"><div class="flex items-start gap-1.5 min-w-0 flex-1"><span class="text-[#a1a1aa] text-[11px] leading-none mt-1 select-none shrink-0">⋮⋮</span><div class="min-w-0 flex-1 text-[11px] leading-tight"><div class="flex items-center flex-wrap">${tChip}<strong class="text-[#18181b]">${escapeHTML(meta.cleanText)}</strong></div>${dateDayLabel}${children}</div></div><div class="flex items-center gap-1.5 shrink-0 mt-0.5">${getFlexRemainingPill(s)}${bucketBadge(s.bucket)}<button type="button" onclick="toggleSingleTaskEdit(${idx})" title="Edit this task" class="p-1 rounded-md text-[#71717a] hover:text-[#18181b] hover:bg-[#f4f4f5] transition"><iconify-icon icon="solar:edit-outline" width="12" height="12"></iconify-icon></button></div></li>`;
               }).join('')}</ul>`
             : `<div class="text-[11px] text-[#71717a] py-2">No sub-steps yet — tell PA or tap Edit to add.</div>`;
 
           const isMultiIndividual = (d.subtasks || []).length >= 2 && /^(Saturday|Sunday|Weekend|Today's|Action Plan)/i.test(String(d.title || '').trim());
+          const hasAnyNestedSub = (d.subtasks || []).some(s => Array.isArray(s.subtasks) && s.subtasks.length > 0);
+          const promoteDropZoneHTML = hasAnyNestedSub
+            ? `<div ondragover="handlePADragOver(event)" ondragleave="handlePADragLeave(event)" ondrop="handlePADropAsIndependentTask(event)" class="mt-2 py-2 px-3 rounded-xl border border-dashed border-[#d4d4d8] bg-white/70 text-center text-[10px] font-semibold text-[#71717a] transition">Drop a sub-task here to make it an independent task</div>`
+            : '';
 
           prevBox.innerHTML = `
             <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#ececee]">
               <span class="text-[10px] font-bold uppercase tracking-wider text-[#71717a]">${isMultiIndividual ? `Individual Tasks (${d.subtasks.length})` : 'Live Task Preview'}</span>
-              ${isMultiIndividual ? '' : `
+              ${isMultiIndividual ? `<span class="text-[10px] text-[#a1a1aa] font-medium">Drag ⋮⋮ to nest</span>` : `
               <div class="flex items-center gap-1.5">
                 <button type="button" onclick="togglePADiscussEditMode()" title="Edit title, labels, times, or sub-steps" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-[#f4f4f5] border border-[#e4e4e7] text-[10px] font-semibold text-[#18181b] transition">
                   <iconify-icon icon="solar:edit-outline" width="11" height="11"></iconify-icon>
@@ -4314,6 +4425,7 @@ Rules for structuring:
             </div>
             ${isMultiIndividual ? '' : `<div class="text-sm font-bold text-[#18181b]">${escapeHTML(d.title)}</div>`}
             ${subsHTML}
+            ${promoteDropZoneHTML}
           `;
         }
       }
@@ -4460,6 +4572,57 @@ Today is ${today}. This week: ${week.start} to ${week.end}. This month: ${month.
       const turnCount = paDiscussMessages.filter(m => m.role === 'pa').length;
       const d = paDiscussDraft;
       const subs = Array.isArray(d.subtasks) ? d.subtasks : [];
+
+      // 00. Follow-up nesting handler ("salary entry also in dashboard to under dashboard task add all 3 sub task")
+      if (subs.length >= 2 && /(under|inside|ni\s+andar|ma\s+add|also\s+in|sub\s*-?\s*tasks?|add\s+all\s+\d+)/i.test(lastUserMsg)) {
+        const targetMatch = lastUserMsg.match(/(?:under|inside|in)\s+([a-zA-Z0-9_-]+)/i);
+        const rawTargetKey = targetMatch ? targetMatch[1].toLowerCase().replace(/s$/, '') : '';
+        const parentIdx = subs.findIndex(s => rawTargetKey && String(s.text || '').toLowerCase().includes(rawTargetKey));
+        if (parentIdx >= 0) {
+          const parent = subs[parentIdx];
+          if (!Array.isArray(parent.subtasks)) parent.subtasks = [];
+
+          // If parent itself contains "X ma A and B ni entry", split into clean sub-tasks under parent
+          const pText = String(parent.text || '').trim();
+          const compoundMatch = pText.match(/^([a-zA-Z0-9_-]+s?)\s+(?:ma|mein|in)\s+(.+?)\s+(?:and|ane|&)\s+(.+)$/i);
+          if (compoundMatch) {
+            parent.text = cleanHumanPhrase(compoundMatch[1]);
+            const c1 = cleanHumanPhrase(compoundMatch[2]);
+            const c2 = cleanHumanPhrase(compoundMatch[3]);
+            if (c1) parent.subtasks.push(makeSubtaskNode(c1));
+            if (c2) parent.subtasks.push(makeSubtaskNode(c2));
+          }
+
+          // Move any other sibling task mentioned in the user's message under this parent
+          const msgTokens = lastUserMsg
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .split(/\s+/)
+            .filter(w => w.length >= 4 && !/^(also|under|inside|task|tasks|add|all|sub|subtask|subtasks|into|this|that|make|with|from)$/.test(w) && !w.startsWith(rawTargetKey));
+
+          const toMove = [];
+          for (let i = subs.length - 1; i >= 0; i--) {
+            if (i === parentIdx) continue;
+            const sLow = String(subs[i].text || '').toLowerCase();
+            if (msgTokens.some(tok => sLow.includes(tok))) {
+              toMove.unshift(subs.splice(i, 1)[0]);
+            }
+          }
+
+          toMove.forEach(m => {
+            const cleanM = String(m.text || '').replace(/^\d{1,2}:\d{2}\s*(?:AM|PM)\s*[—–-]\s*/i, '').trim();
+            parent.subtasks.push(makeSubtaskNode(cleanM));
+            if (Array.isArray(m.subtasks) && m.subtasks.length) {
+              m.subtasks.forEach(ns => parent.subtasks.push(ns));
+            }
+          });
+
+          if (/^Action Plan \(\d+ Tasks\)$/i.test(d.title)) {
+            d.title = `Action Plan (${subs.length} Tasks)`;
+          }
+          const subNames = parent.subtasks.map(c => c.text).join(', ');
+          return `Done! "${parent.text}" ni andar aa ${parent.subtasks.length} sub-tasks (${subNames}) add kari didha che. Ok lage to Confirm & Save dabavo!`;
+        }
+      }
 
       // 0A. Intent-based follow-up updater ("aa kam aaje nai kale 10 vage", "hair cut Sunday 11 AM", "aadhar brain dump ma nakho")
       if (subs.length >= 1 && turnCount >= 1) {
@@ -4655,16 +4818,16 @@ Today is ${today}. This week: ${week.start} to ${week.end}. This month: ${month.
         const userAskedToSuggest = /(nathi\s+samjatu|samjatu\s+nathi|nai\s+samj|khabar\s+nathi|nathi\s+khabar|khabar\s+padti\s+nathi|confus|tu\s+suggest|suggest\s+kar|tu\s+set|set\s+kari\s+aap|tu\s+bol|tame\s+kaho|priority|kai\s+sequence|kaya\s+time\s+(?:e|par)\s+karvu|kyare\s+karu)/i.test(lastUserMsg);
 
         const extractedSteps = coreReply
-          .split(/,|\s+(?:(?:and|ane|aur)\s+)?(?:tyar\s+)?pachhi\s+|\s+(?:(?:and|ane|aur)\s+)?(?:tyar\s+)?pachi\s+|\s+baki\s+(?:ek\s+task\s+)?|\s+(?:biju|also|and\s+ha|ha\s+ane|ane\s+ha)\s+|\s+(?:and|ane|aur)\s+/i)
+          .split(/,|\s+(?:(?:and|ane|aur)\s+)?(?:ena\s+|tyar\s+)?pachhi\s+|\s+(?:(?:and|ane|aur)\s+)?(?:ena\s+|tyar\s+)?pachi\s+|\s+baki\s+(?:ek\s+task\s+)?|\s+(?:biju|also|and\s+ha|ha\s+ane|ane\s+ha)\s+|\s+(?:and|ane|aur)\s+(?!expense\b)/i)
           .map(p => {
             let s = String(p || '').trim()
-              .replace(/^(?:pachhi|pachi|tyar\s+pachi|tyar\s+pachhi|and|ane|aur|baki|biju|also|ha|thi)\s+/i, '')
+              .replace(/^(?:ena\s+)?(?:pachhi|pachi|tyar\s+pachi|tyar\s+pachhi|and|ane|aur|baki|biju|also|ha|thi)\s+/i, '')
               .replace(/^ek\s+task\s+(?:ke\s+mare|che\s+ke\s+mare|je\s+che)?\s*/i, '')
               .replace(/^.*?\bje\s+che\s+/i, '')
               .replace(/\b(?:but|pan)\s+e\s+utavad\s+nathi\b/gi, '')
               .replace(/\b(?:pan\s+)?(?:kaya\s+time\s+e|e\s+nai\s+samjai\s+rahyu|nai\s+samjai\s+rahyu|nathi\s+samjatu|samjatu\s+nathi).*$/i, '')
-              .replace(/^(?:(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday|ravivar|somvar|mangalvar|budhvar|guruvar|shukravar|shanivar)(?:\s+etle\s+(?:kale|aaje|tomorrow|today))?\s+)?(?:(?:\d+(?:-\d+)?|thoda|ketlak|some|few)\s*(?:tasks?|kaam|kam)\s+(?:che\s+)?(?:jema\s+|ema\s+)?)/i, '')
-              .replace(/\b(meeting\s+che|ema|karvanu|karvana|karvani|kehvana|kehvanu|karvu|karu|karna|che|hai|pan\s+che|pan|bhi)\b/gi, '')
+              .replace(/^(?:(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday|ravivar|somvar|mangalvar|budhvar|guruvar|shukravar|shanivar)(?:\s+etle\s+(?:kale|aaje|tomorrow|today))?\s+)?(?:(?:\d+(?:-\d+)?|thoda|ketlak|kuch|some|few)\s*(?:tasks?|kaam|kam)\s+(?:che\s+)?(?:jema\s+|ema\s+)?)/i, '')
+              .replace(/\b(meeting\s+che|ema|karvanu|karvana|karvani|kehvana|kehvanu|karvu|karu|karna|pura|ena|che|hai|pan\s+che|pan|bhi)\b/gi, '')
               .replace(/\bpresnt\b/gi, 'present')
               .replace(/\bshoping\b/gi, 'shopping')
               .replace(/\bmoive\b/gi, 'movie')
@@ -4769,12 +4932,29 @@ Today is ${today}. This week: ${week.start} to ${week.end}. This month: ${month.
           if (/(saturday|shanivar)/i.test(lastUserMsg)) d.title = 'Saturday Tasks';
           else if (/(sunday|ravivar)/i.test(lastUserMsg)) d.title = 'Sunday Tasks';
           else if (/(weekend)/i.test(lastUserMsg)) d.title = 'Weekend Tasks';
-          else if (!d.title || d.title.length > 28 || /\b(pachi|pachhi|jema)\b/i.test(d.title)) {
+          else if (!d.title || d.title.length > 28 || /\b(pachi|pachhi|jema)\b/i.test(d.title) || /^Action Plan/i.test(d.title)) {
             d.title = d.dateStr === getLocalDateISO(0) ? "Today's Tasks" : `Action Plan (${dedupedSteps.length} Tasks)`;
           }
-          // Nest any "jya pahela X" / "jema pahela X" / "but X ma pehla Y" sub-steps directly inside their parent task
+          // Nest any "X ma pahela A (and pachi B)" sub-steps directly inside their parent task
           for (let i = 0; i < d.subtasks.length; i++) {
             const rawTxt = String(d.subtasks[i].text || '');
+            const maPahelaMatch = rawTxt.match(/^([a-zA-Z0-9\u0A80-\u0AFF\u0900-\u097F_-]+)\s+(?:ma|mein|in)\s+(?:pahela|pela|pehla|pehle|first)\s+(.+)$/i);
+            if (maPahelaMatch) {
+              const parentName = cleanHumanPhrase(maPahelaMatch[1]);
+              const firstChild = cleanHumanPhrase(maPahelaMatch[2]);
+              d.subtasks[i].text = parentName || d.subtasks[i].text;
+              d.subtasks[i].subtasks = d.subtasks[i].subtasks || [];
+              if (firstChild) d.subtasks[i].subtasks.push(makeSubtaskNode(firstChild));
+              if (i + 1 < d.subtasks.length && /\band\s+pachi\b|\bpachi\b/i.test(lastUserMsg)) {
+                const nextRaw = String(d.subtasks[i + 1].text || '').trim();
+                const looksLikeStep = /^(expense|income|entry|step|check|note|pay|send|update|gst|bill)/i.test(nextRaw) || /ni\s+entry$/i.test(nextRaw);
+                if (looksLikeStep) {
+                  d.subtasks[i].subtasks.push(makeSubtaskNode(cleanHumanPhrase(nextRaw)));
+                  d.subtasks.splice(i + 1, 1);
+                }
+              }
+              continue;
+            }
             const nestedMatch = rawTxt.match(/^(.+?)\s+(?:but|pan|jya|jema|ema|where)\s+(?:.+?\s+)?(?:pahela|pela|pehla|first)\s+(.+)$/i);
             if (nestedMatch) {
               const parentClean = cleanHumanPhrase(nestedMatch[1].replace(/\b(mare|mate|javanu|javu|che)\b/gi, ''));
@@ -4788,6 +4968,10 @@ Today is ${today}. This week: ${week.start} to ${week.end}. This month: ${month.
                 d.subtasks.splice(i + 1, 1);
               }
             }
+          }
+          // Keep Action Plan count synced after nesting sub-steps
+          if (/^Action Plan \(\d+ Tasks\)$/i.test(d.title)) {
+            d.title = `Action Plan (${d.subtasks.length} Tasks)`;
           }
           const whenText = d.bucket === 'scheduled'
             ? `${formatDisplayDate(d.dateStr)} • ${formatTime12h(d.timeStr)}`
