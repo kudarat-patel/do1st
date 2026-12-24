@@ -7189,12 +7189,83 @@ Return ONLY valid JSON with:
     // 8D. GOOGLE DRIVE AUTO-BACKUP (OAUTH 2.0 + DEBOUNCED AUTO-SAVE)
     // ==========================================================================
     const GDRIVE_CLIENT_ID_KEY = 'do1st_gdrive_client_id';
+    const GDRIVE_TOKEN_KEY = 'do1st_gdrive_token';
+    const GDRIVE_TOKEN_EXPIRY_KEY = 'do1st_gdrive_token_expiry';
+    const GDRIVE_AUTO_CONNECT_KEY = 'do1st_gdrive_auto_connect';
     const GDRIVE_BACKUP_FILENAME = 'do1st_backup.json';
     const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
     let gdriveAccessToken = null;
     let gdriveTokenClient = null;
     let gdriveFileId = null;
     let gdriveAutoSaveTimer = null;
+
+    function persistGDriveToken(token, expiresInSec = 3600) {
+      const expiryMs = Date.now() + (Math.max(60, Number(expiresInSec) || 3600) - 60) * 1000;
+      gdriveAccessToken = token;
+      try {
+        localStorage.setItem(GDRIVE_TOKEN_KEY, token);
+        localStorage.setItem(GDRIVE_TOKEN_EXPIRY_KEY, String(expiryMs));
+        localStorage.setItem(GDRIVE_AUTO_CONNECT_KEY, '1');
+      } catch (e) {}
+    }
+
+    function clearPersistedGDriveToken(disableAuto = false) {
+      gdriveAccessToken = null;
+      try {
+        localStorage.removeItem(GDRIVE_TOKEN_KEY);
+        localStorage.removeItem(GDRIVE_TOKEN_EXPIRY_KEY);
+        if (disableAuto) localStorage.removeItem(GDRIVE_AUTO_CONNECT_KEY);
+      } catch (e) {}
+    }
+
+    function attemptGDriveAutoConnect() {
+      let clientId = '';
+      let autoOn = false;
+      let savedToken = '';
+      let savedExpiry = 0;
+      try {
+        clientId = (localStorage.getItem(GDRIVE_CLIENT_ID_KEY) || '').trim();
+        autoOn = localStorage.getItem(GDRIVE_AUTO_CONNECT_KEY) === '1';
+        savedToken = localStorage.getItem(GDRIVE_TOKEN_KEY) || '';
+        savedExpiry = Number(localStorage.getItem(GDRIVE_TOKEN_EXPIRY_KEY) || '0');
+      } catch (e) {}
+
+      if (!clientId || !autoOn) return;
+
+      // 1. Reuse still-valid saved token immediately
+      if (savedToken && savedExpiry > Date.now()) {
+        gdriveAccessToken = savedToken;
+        updateGDriveUI('connected', 'Auto-connected to Google Drive');
+        return;
+      }
+
+      // 2. Otherwise silently refresh token once Google Identity script loads
+      const trySilentRefresh = (retries = 10) => {
+        if (window.google && google.accounts && google.accounts.oauth2) {
+          gdriveTokenClient = google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: GDRIVE_SCOPE,
+            callback: (resp) => {
+              if (resp && resp.access_token) {
+                persistGDriveToken(resp.access_token, resp.expires_in);
+                updateGDriveUI('connected', 'Auto-reconnected to Google Drive');
+              } else {
+                clearPersistedGDriveToken(false);
+                updateGDriveUI('disconnected', 'Session expired — click Connect');
+              }
+            }
+          });
+          try {
+            gdriveTokenClient.requestAccessToken({ prompt: '' });
+          } catch (e) {
+            updateGDriveUI('disconnected', 'Click Connect to resume sync');
+          }
+        } else if (retries > 0) {
+          setTimeout(() => trySilentRefresh(retries - 1), 600);
+        }
+      };
+      trySilentRefresh();
+    }
 
     function updateGDriveUI(state = 'disconnected', note = '') {
       const badge = document.getElementById('gdrive-status-badge');
@@ -7262,7 +7333,7 @@ Return ONLY valid JSON with:
         scope: GDRIVE_SCOPE,
         callback: (resp) => {
           if (resp && resp.access_token) {
-            gdriveAccessToken = resp.access_token;
+            persistGDriveToken(resp.access_token, resp.expires_in);
             updateGDriveUI('connected', 'Connected to Google Drive');
             showToast('Google Drive Auto-Backup enabled!');
             backupToGoogleDrive(false);
@@ -7283,7 +7354,7 @@ Return ONLY valid JSON with:
       if (gdriveAccessToken && window.google && google.accounts && google.accounts.oauth2) {
         try { google.accounts.oauth2.revoke(gdriveAccessToken); } catch (e) {}
       }
-      gdriveAccessToken = null;
+      clearPersistedGDriveToken(true);
       gdriveFileId = null;
       updateGDriveUI('disconnected', 'Disconnected');
       showToast('Disconnected from Google Drive');
@@ -7532,6 +7603,7 @@ Return ONLY valid JSON with:
         const gInp = document.getElementById('gdrive-client-id-input');
         if (savedClientId && gInp) gInp.value = savedClientId;
       } catch (e) {}
+      attemptGDriveAutoConnect();
 
       try {
         const savedGeminiKey = localStorage.getItem(GEMINI_KEY_STORAGE);
