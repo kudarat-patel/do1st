@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <style>
     :root {
@@ -1643,6 +1644,40 @@
       </div>
     </div>
 
+    <!-- 2B. Google Drive Auto-Backup (Every Change) -->
+    <div class="mono-card p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold text-[#303030]">2B. Google Drive Auto-Backup</h3>
+          <p class="text-xs text-[#71717a] mt-0.5">Automatically saves every change to <code class="px-1 py-0.5 rounded bg-[#f3f3f3] border border-[#e5e5e5] text-[10px]">do1st_backup.json</code> in your private Google Drive (2s debounce)</p>
+        </div>
+        <span id="gdrive-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#f3f3f3] border border-[#e5e5e5] text-[11px] font-bold text-[#52525b]">
+          <span class="w-2 h-2 rounded-full bg-[#a1a1aa]"></span>
+          <span>Not Connected</span>
+        </span>
+      </div>
+
+      <div class="flex flex-wrap sm:flex-nowrap gap-2">
+        <input type="text" id="gdrive-client-id-input" placeholder="Paste Google OAuth Client ID (e.g. 123456-abc.apps.googleusercontent.com)" class="flex-1 px-3 py-1.5 text-xs bg-white border border-[#e5e5e5] rounded-lg focus:outline-none focus:border-[#303030]" />
+        <button type="button" id="btn-gdrive-connect" onclick="connectGoogleDrive()" class="btn-mono-primary px-3.5 py-1.5 text-xs whitespace-nowrap">Connect Google Drive</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btn-gdrive-backup" onclick="backupToGoogleDrive(true)" disabled class="btn-mono px-3 py-1.5 text-xs">
+          <iconify-icon icon="solar:upload" width="14" height="14"></iconify-icon>
+          <span>Backup Now</span>
+        </button>
+        <button type="button" id="btn-gdrive-restore" onclick="restoreFromGoogleDrive()" disabled class="btn-mono px-3 py-1.5 text-xs">
+          <iconify-icon icon="solar:download" width="14" height="14"></iconify-icon>
+          <span>Restore from Drive</span>
+        </button>
+        <button type="button" id="btn-gdrive-disconnect" onclick="disconnectGoogleDrive()" class="hidden btn-mono px-3 py-1.5 text-xs text-rose-600">
+          <span>Disconnect</span>
+        </button>
+        <span id="gdrive-last-sync-text" class="ml-auto text-[10px] font-semibold text-[#71717a] tabular-nums"></span>
+      </div>
+    </div>
+
     <!-- 3. Automated 10,000-Scenario Parser Stress-Test Runner -->
     <div class="mono-card p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2166,6 +2201,9 @@
         if (historyStack.length > 40) historyStack.shift();
         historyIndex = historyStack.length - 1;
         updateUndoRedoUI();
+      }
+      if (typeof scheduleGoogleDriveAutoBackup === 'function') {
+        scheduleGoogleDriveAutoBackup();
       }
     }
 
@@ -7045,6 +7083,200 @@ Today is ${today}. This week: ${week.start} to ${week.end}. This month: ${month.
     }
 
     // ==========================================================================
+    // 8D. GOOGLE DRIVE AUTO-BACKUP (OAUTH 2.0 + DEBOUNCED AUTO-SAVE)
+    // ==========================================================================
+    const GDRIVE_CLIENT_ID_KEY = 'do1st_gdrive_client_id';
+    const GDRIVE_BACKUP_FILENAME = 'do1st_backup.json';
+    const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+    let gdriveAccessToken = null;
+    let gdriveTokenClient = null;
+    let gdriveFileId = null;
+    let gdriveAutoSaveTimer = null;
+
+    function updateGDriveUI(state = 'disconnected', note = '') {
+      const badge = document.getElementById('gdrive-status-badge');
+      const btnBackup = document.getElementById('btn-gdrive-backup');
+      const btnRestore = document.getElementById('btn-gdrive-restore');
+      const btnDisconnect = document.getElementById('btn-gdrive-disconnect');
+      const btnConnect = document.getElementById('btn-gdrive-connect');
+      const syncText = document.getElementById('gdrive-last-sync-text');
+
+      const connected = Boolean(gdriveAccessToken);
+      if (btnBackup) btnBackup.disabled = !connected;
+      if (btnRestore) btnRestore.disabled = !connected;
+      if (btnDisconnect) btnDisconnect.classList.toggle('hidden', !connected);
+      if (btnConnect) btnConnect.textContent = connected ? 'Reconnect' : 'Connect Google Drive';
+
+      if (badge) {
+        if (state === 'syncing') {
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span class="text-amber-800">Syncing...</span>`;
+        } else if (state === 'connected') {
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span class="text-emerald-700">Auto-Sync On</span>`;
+        } else if (state === 'error') {
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span><span class="text-rose-700">Sync Error</span>`;
+        } else {
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#a1a1aa]"></span><span class="text-[#52525b]">Not Connected</span>`;
+        }
+      }
+      if (syncText && note) syncText.textContent = note;
+    }
+
+    function connectGoogleDrive() {
+      const inp = document.getElementById('gdrive-client-id-input');
+      const clientId = (inp && inp.value || '').trim();
+      if (!clientId) {
+        showToast('Paste your Google OAuth Client ID first');
+        if (inp) inp.focus();
+        return;
+      }
+      try { localStorage.setItem(GDRIVE_CLIENT_ID_KEY, clientId); } catch (e) {}
+
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        showToast('Google Identity script still loading — try again in a second');
+        return;
+      }
+
+      gdriveTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: GDRIVE_SCOPE,
+        callback: (resp) => {
+          if (resp && resp.access_token) {
+            gdriveAccessToken = resp.access_token;
+            updateGDriveUI('connected', 'Connected to Google Drive');
+            showToast('Google Drive Auto-Backup enabled!');
+            backupToGoogleDrive(false);
+          } else {
+            updateGDriveUI('error', 'Authorization failed');
+            showToast('Google Drive authorization failed');
+          }
+        }
+      });
+      gdriveTokenClient.requestAccessToken({ prompt: 'consent' });
+    }
+
+    function disconnectGoogleDrive() {
+      if (gdriveAutoSaveTimer) {
+        clearTimeout(gdriveAutoSaveTimer);
+        gdriveAutoSaveTimer = null;
+      }
+      if (gdriveAccessToken && window.google && google.accounts && google.accounts.oauth2) {
+        try { google.accounts.oauth2.revoke(gdriveAccessToken); } catch (e) {}
+      }
+      gdriveAccessToken = null;
+      gdriveFileId = null;
+      updateGDriveUI('disconnected', 'Disconnected');
+      showToast('Disconnected from Google Drive');
+    }
+
+    function scheduleGoogleDriveAutoBackup() {
+      if (!gdriveAccessToken) return;
+      if (gdriveAutoSaveTimer) clearTimeout(gdriveAutoSaveTimer);
+      gdriveAutoSaveTimer = setTimeout(() => {
+        backupToGoogleDrive(false);
+      }, 2000);
+    }
+
+    async function findGDriveBackupFileId() {
+      if (gdriveFileId) return gdriveFileId;
+      const q = encodeURIComponent(`name='${GDRIVE_BACKUP_FILENAME}' and trashed=false`);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&spaces=drive`, {
+        headers: { Authorization: `Bearer ${gdriveAccessToken}` }
+      });
+      if (!res.ok) throw new Error('Failed to search Google Drive');
+      const data = await res.json();
+      if (data.files && data.files.length > 0) {
+        gdriveFileId = data.files[0].id;
+        return gdriveFileId;
+      }
+      return null;
+    }
+
+    async function backupToGoogleDrive(manual = false) {
+      if (!gdriveAccessToken) {
+        if (manual) showToast('Connect Google Drive first');
+        return;
+      }
+      updateGDriveUI('syncing', 'Saving to Drive...');
+      try {
+        const existingId = await findGDriveBackupFileId();
+        const jsonBody = JSON.stringify(appState, null, 2);
+        let res;
+        if (existingId) {
+          res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${existingId}?uploadType=media`, {
+            method: 'PATCH',
+            headers: {
+              Authorization: `Bearer ${gdriveAccessToken}`,
+              'Content-Type': 'application/json'
+            },
+            body: jsonBody
+          });
+        } else {
+          const metadata = { name: GDRIVE_BACKUP_FILENAME, mimeType: 'application/json' };
+          const boundary = 'do1st_gdrive_boundary_' + Date.now();
+          const body =
+            `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+            `--${boundary}\r\nContent-Type: application/json\r\n\r\n${jsonBody}\r\n` +
+            `--${boundary}--`;
+          res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${gdriveAccessToken}`,
+              'Content-Type': `multipart/related; boundary=${boundary}`
+            },
+            body
+          });
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const out = await res.json();
+        if (out && out.id) gdriveFileId = out.id;
+        const nowStr = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        updateGDriveUI('connected', `Last saved ${nowStr}`);
+        if (manual) showToast('Backed up to Google Drive!');
+      } catch (err) {
+        addLiveLog(`Google Drive backup error: ${err.message}`, 'error', 'GDrive');
+        updateGDriveUI('error', 'Backup failed');
+        if (manual) showToast('Google Drive backup failed');
+      }
+    }
+
+    async function restoreFromGoogleDrive() {
+      if (!gdriveAccessToken) {
+        showToast('Connect Google Drive first');
+        return;
+      }
+      updateGDriveUI('syncing', 'Restoring from Drive...');
+      try {
+        const existingId = await findGDriveBackupFileId();
+        if (!existingId) {
+          updateGDriveUI('connected', 'No backup file found');
+          showToast(`No ${GDRIVE_BACKUP_FILENAME} found in Drive`);
+          return;
+        }
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${existingId}?alt=media`, {
+          headers: { Authorization: `Bearer ${gdriveAccessToken}` }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const parsed = await res.json();
+        if (parsed && Array.isArray(parsed.items)) {
+          appState = { ...appState, ...parsed };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+          applyWorkspaceLabels();
+          applyLocalizedSystemUI();
+          renderAll();
+          const nowStr = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+          updateGDriveUI('connected', `Restored ${nowStr}`);
+          showToast('Restored workspace from Google Drive!');
+        } else {
+          throw new Error('Invalid backup format');
+        }
+      } catch (err) {
+        addLiveLog(`Google Drive restore error: ${err.message}`, 'error', 'GDrive');
+        updateGDriveUI('error', 'Restore failed');
+        showToast('Failed to restore from Google Drive');
+      }
+    }
+
+    // ==========================================================================
     // 9. INITIALIZATION & TWO-TONE SOLAR LINEAR ICON ENGINE
     // ==========================================================================
     function initApp() {
@@ -7128,6 +7360,12 @@ Today is ${today}. This week: ${week.start} to ${week.end}. This month: ${month.
       } catch (e) {}
       addLiveLog('Workspace initialized', 'info', 'System');
       updateUndoRedoUI();
+
+      try {
+        const savedClientId = localStorage.getItem(GDRIVE_CLIENT_ID_KEY);
+        const gInp = document.getElementById('gdrive-client-id-input');
+        if (savedClientId && gInp) gInp.value = savedClientId;
+      } catch (e) {}
 
       applyWorkspaceLabels();
       applyLocalizedSystemUI();
