@@ -22,12 +22,358 @@
     :root {
       --fluid-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --fluid-spring: cubic-bezier(0.16, 1, 0.3, 1);
+      --ios-font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Carlito', 'Segoe UI', Arial, sans-serif;
+      --ios-glass-blur: blur(28px) saturate(190%);
+      --ios-radius-card: 1.35rem;
+      --ios-radius-menu: 1.25rem;
+      --ios-radius-pill: 9999px;
     }
 
-    /* Bin / trash icons stay clean monochrome two-tone */
-    iconify-icon[icon="solar:delete-outline"] {
-      color: #71717a;
-      transition: color 0.18s ease;
+    * {
+      box-sizing: border-box;
+      font-family: var(--ios-font);
+    }
+    /* ==================== iOS 27 OLED & CHECKBOX POLISH ==================== */
+    html.theme-dark body,
+    html.theme-dark #main-content-shell {
+      background-color: #000000 !important;
+      background-image: none !important;
+      color: #ffffff !important;
+    }
+    html.theme-dark header,
+    html.theme-dark #app-sidebar,
+    html.theme-dark #mobile-top-nav {
+      background-color: rgba(12, 12, 14, 0.78) !important;
+      backdrop-filter: var(--ios-glass-blur) !important;
+      -webkit-backdrop-filter: var(--ios-glass-blur) !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.theme-dark .mono-card {
+      background: #141416 !important;
+      border: none !important;
+      border-radius: var(--ios-radius-card) !important;
+      box-shadow: none !important;
+    }
+    html.theme-dark .mono-card:hover,
+    html.theme-dark .section-lift:hover {
+      background: #1c1c1e !important;
+      transform: translate3d(0, -1px, 0) !important;
+    }
+    /* Native iOS Reminders circular ring checkbox */
+    .mono-check {
+      width: 22px !important;
+      height: 22px !important;
+      min-width: 22px !important;
+      min-height: 22px !important;
+      border-radius: 9999px !important;
+      border: 1.75px solid rgba(118, 118, 128, 0.42) !important;
+      background-color: transparent !important;
+      transition: transform 0.2s var(--fluid-spring), background-color 0.18s ease, border-color 0.18s ease !important;
+    }
+    .mono-check:active {
+      transform: scale(0.84) !important;
+    }
+    .mono-check.checked {
+      background-color: #1c1c1e !important;
+      border-color: #1c1c1e !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E") !important;
+    }
+    html.theme-dark .mono-check {
+      border-color: rgba(255, 255, 255, 0.38) !important;
+      background-color: transparent !important;
+    }
+    html.theme-dark .mono-check.checked {
+      background-color: #ffffff !important;
+      border-color: #ffffff !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E") !important;
+    }
+    /* Crisp SF-style rounded icon strokes + tactile press */
+    iconify-icon svg {
+      stroke-width: 1.85 !important;
+      stroke-linecap: round !important;
+      stroke-linejoin: round !important;
+    }
+    button:active:not(:disabled) {
+      transform: scale(0.955) !important;
+    }
+    /* iOS 27 Glass Menus & Segmented Toggle Animation */
+    #all-filter-more-menu,
+    #all-sort-menu,
+    #sched-filter-menu,
+    #sched-sort-menu,
+    #flex-filter-menu,
+    #flex-sort-menu,
+    #dump-filter-menu,
+    #dump-sort-menu {
+      border-radius: var(--ios-radius-menu) !important;
+      transform-origin: top right;
+      animation: iosMenuSpring 0.24s var(--fluid-spring) both !important;
+    }
+    @keyframes iosMenuSpring {
+      from { opacity: 0; transform: scale(0.92) translateY(-6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    /* ==================== SYSTEM-WIDE LIQUID GLASS ANIMATIONS ==================== */
+    @keyframes liquidGlassSheen {
+      0% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+      35% { opacity: 0.35; }
+      100% { transform: translateX(180%) skewX(-18deg); opacity: 0; }
+    }
+    @keyframes liquidGlassFloatIn {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0) scale(0.985);
+        backdrop-filter: blur(12px) saturate(140%);
+        -webkit-backdrop-filter: blur(12px) saturate(140%);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        backdrop-filter: blur(28px) saturate(190%);
+        -webkit-backdrop-filter: blur(28px) saturate(190%);
+      }
+    }
+    @keyframes liquidGlassPress {
+      0% { transform: scale(1); }
+      50% { transform: scale(0.968); }
+      100% { transform: scale(0.982); }
+    }
+
+    /* Glass specular sheen sweep on buttons, header capsules & toolbar pills */
+    .btn-mono,
+    .btn-mono-primary,
+    #header-undo-redo-group,
+    #btn-header-sync-pill,
+    #btn-header-wrapup,
+    #btn-all-filter-more,
+    #btn-sched-filter,
+    #btn-flex-filter,
+    #btn-dump-filter,
+    #all-sort-menu-wrap,
+    #sched-sort-wrap,
+    #flex-sort-wrap,
+    #dump-sort-wrap,
+    [aria-label="View mode"],
+    .sidebar-nav-item {
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform 0.34s var(--fluid-ease),
+        background-color 0.28s var(--fluid-ease),
+        border-color 0.28s var(--fluid-ease),
+        box-shadow 0.34s var(--fluid-ease),
+        backdrop-filter 0.34s var(--fluid-ease) !important;
+    }
+
+    .btn-mono::after,
+    .btn-mono-primary::after,
+    #btn-header-sync-pill::after,
+    #btn-header-wrapup::after,
+    #btn-all-filter-more::after,
+    #btn-sched-filter::after,
+    #btn-flex-filter::after,
+    #btn-dump-filter::after,
+    .sidebar-nav-item.active::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 55%;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.14) 50%,
+        transparent 100%
+      );
+      transform: translateX(-140%) skewX(-18deg);
+      opacity: 0;
+    }
+    html.theme-dark .btn-mono::after,
+    html.theme-dark .btn-mono-primary::after,
+    html.theme-dark #btn-header-sync-pill::after,
+    html.theme-dark #btn-header-wrapup::after,
+    html.theme-dark #btn-all-filter-more::after,
+    html.theme-dark #btn-sched-filter::after,
+    html.theme-dark #btn-flex-filter::after,
+    html.theme-dark #btn-dump-filter::after,
+    html.theme-dark .sidebar-nav-item.active::after {
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.06) 50%,
+        transparent 100%
+      );
+    }
+
+    .btn-mono:not(:disabled):hover::after,
+    .btn-mono-primary:not(:disabled):hover::after,
+    #btn-header-sync-pill:hover::after,
+    #btn-header-wrapup:hover::after,
+    #btn-all-filter-more:hover::after,
+    #btn-sched-filter:hover::after,
+    #btn-flex-filter:hover::after,
+    #btn-dump-filter:hover::after,
+    .sidebar-nav-item.active:hover::after {
+      animation: liquidGlassSheen 1.15s var(--fluid-ease) forwards;
+    }
+
+    .btn-mono:not(:disabled):active,
+    .btn-mono-primary:not(:disabled):active,
+    #btn-header-sync-pill:active,
+    #btn-header-wrapup:active,
+    .sidebar-nav-item:active {
+      animation: liquidGlassPress 0.28s var(--fluid-ease) forwards;
+    }
+    @keyframes liquidGlassFloatIn {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(0.975);
+        backdrop-filter: blur(8px) saturate(120%);
+        -webkit-backdrop-filter: blur(8px) saturate(120%);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        backdrop-filter: blur(28px) saturate(190%);
+        -webkit-backdrop-filter: blur(28px) saturate(190%);
+      }
+    }
+    @keyframes liquidGlassPress {
+      0% { transform: scale(1); }
+      45% { transform: scale(0.945); }
+      100% { transform: scale(0.965); }
+    }
+
+    /* Glass specular sheen sweep on buttons, header capsules & toolbar pills */
+    .btn-mono,
+    .btn-mono-primary,
+    #header-undo-redo-group,
+    #btn-header-sync-pill,
+    #btn-header-wrapup,
+    #btn-all-filter-more,
+    #btn-sched-filter,
+    #btn-flex-filter,
+    #btn-dump-filter,
+    #all-sort-menu-wrap,
+    #sched-sort-wrap,
+    #flex-sort-wrap,
+    #dump-sort-wrap,
+    [aria-label="View mode"],
+    .sidebar-nav-item {
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform 0.24s var(--fluid-spring),
+        background-color 0.2s var(--fluid-ease),
+        border-color 0.2s var(--fluid-ease),
+        box-shadow 0.24s var(--fluid-ease),
+        backdrop-filter 0.24s var(--fluid-ease) !important;
+    }
+
+    .btn-mono::after,
+    .btn-mono-primary::after,
+    #btn-header-sync-pill::after,
+    #btn-header-wrapup::after,
+    #btn-all-filter-more::after,
+    #btn-sched-filter::after,
+    #btn-flex-filter::after,
+    #btn-dump-filter::after,
+    .sidebar-nav-item.active::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 55%;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.28) 50%,
+        transparent 100%
+      );
+      transform: translateX(-140%) skewX(-18deg);
+      opacity: 0;
+    }
+    html.theme-dark .btn-mono::after,
+    html.theme-dark .btn-mono-primary::after,
+    html.theme-dark #btn-header-sync-pill::after,
+    html.theme-dark #btn-header-wrapup::after,
+    html.theme-dark #btn-all-filter-more::after,
+    html.theme-dark #btn-sched-filter::after,
+    html.theme-dark #btn-flex-filter::after,
+    html.theme-dark #btn-dump-filter::after,
+    html.theme-dark .sidebar-nav-item.active::after {
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.14) 50%,
+        transparent 100%
+      );
+    }
+
+    .btn-mono:not(:disabled):hover::after,
+    .btn-mono-primary:not(:disabled):hover::after,
+    #btn-header-sync-pill:hover::after,
+    #btn-header-wrapup:hover::after,
+    #btn-all-filter-more:hover::after,
+    #btn-sched-filter:hover::after,
+    #btn-flex-filter:hover::after,
+    #btn-dump-filter:hover::after,
+    .sidebar-nav-item.active:hover::after {
+      animation: liquidGlassSheen 0.65s var(--fluid-ease) forwards;
+    }
+
+    .btn-mono:not(:disabled):active,
+    .btn-mono-primary:not(:disabled):active,
+    #btn-header-sync-pill:active,
+    #btn-header-wrapup:active,
+    .sidebar-nav-item:active {
+      animation: liquidGlassPress 0.18s var(--fluid-spring) forwards;
+    }
+
+    /* Fluid glass entrance for modals, bottom dock & cards */
+    #wrapup-modal:not(.hidden) > div,
+    #duel-modal:not(.hidden) > div,
+    #live-voice-modal:not(.hidden) > div,
+    #shortcuts-modal:not(.hidden) > div,
+    #breakdown-preview-modal:not(.hidden) > div,
+    #confirm-modal:not(.hidden) > div,
+    #gdrive-prompt-modal:not(.hidden) > div {
+      animation: liquidGlassFloatIn 0.3s var(--fluid-spring) both !important;
+    }
+
+    #bottom-smart-bar > div > div {
+      transition: transform 0.26s var(--fluid-spring), box-shadow 0.26s var(--fluid-ease), background-color 0.22s ease !important;
+    }
+    #bottom-smart-bar > div > div:focus-within {
+      transform: translate3d(0, -2px, 0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn-mono::after,
+      .btn-mono-primary::after,
+      #btn-header-sync-pill::after,
+      #btn-header-wrapup::after,
+      #btn-all-filter-more::after,
+      #btn-sched-filter::after,
+      #btn-flex-filter::after,
+      #btn-dump-filter::after,
+      .sidebar-nav-item.active::after {
+        animation: none !important;
+        display: none !important;
+      }
+      #wrapup-modal:not(.hidden) > div,
+      #duel-modal:not(.hidden) > div,
+      #live-voice-modal:not(.hidden) > div,
+      #shortcuts-modal:not(.hidden) > div,
+      #breakdown-preview-modal:not(.hidden) > div,
+      #confirm-modal:not(.hidden) > div,
+      #gdrive-prompt-modal:not(.hidden) > div {
+        animation: none !important;
+      }
+    }
+    /* ==================== END SYSTEM-WIDE LIQUID GLASS ANIMATIONS ==================== */
+    [aria-label="View mode"] > button {
+      transition: background-color 0.2s var(--fluid-spring), color 0.18s ease, transform 0.16s var(--fluid-spring) !important;
     }
     button:not(:disabled):hover iconify-icon[icon="solar:delete-outline"],
     button:not(:disabled):active iconify-icon[icon="solar:delete-outline"],
@@ -57,8 +403,13 @@
     }
 
     body {
-      background-color: #ffffff;
-      color: #303030;
+      background-color: #f2f2f7;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(199, 210, 254, 0.35) 0px, transparent 50%),
+        radial-gradient(at 90% 15%, rgba(254, 215, 170, 0.25) 0px, transparent 48%),
+        radial-gradient(at 50% 95%, rgba(186, 230, 253, 0.30) 0px, transparent 52%);
+      background-attachment: fixed;
+      color: #1c1c1e;
       margin: 0;
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
@@ -66,10 +417,653 @@
       touch-action: manipulation;
     }
 
-    /* Native App Safe-Area Support for Notches & Home Indicator */
+    /* ==================== iOS 27 LIQUID GLASS DESIGN SYSTEM ==================== */
     header {
-      padding-top: env(safe-area-inset-top);
-      height: calc(3.5rem + env(safe-area-inset-top));
+      background-color: rgba(255, 255, 255, 0.84) !important;
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+      box-shadow: none;
+    }
+
+    #app-sidebar {
+      background-color: rgba(255, 255, 255, 0.65) !important;
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-right: 1px solid rgba(0, 0, 0, 0.06) !important;
+      box-shadow: none;
+    }
+
+    #mobile-top-nav {
+      background-color: rgba(255, 255, 255, 0.68) !important;
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+    }
+
+    .mono-card {
+      background: rgba(255, 255, 255, 0.78) !important;
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(0, 0, 0, 0.06) !important;
+      border-radius: 1.25rem !important;
+      box-shadow: 0 4px 20px -6px rgba(0, 0, 0, 0.06);
+      transform: translateZ(0);
+      backface-visibility: hidden;
+      transition: transform 0.22s var(--fluid-ease), box-shadow 0.24s var(--fluid-ease), background-color 0.2s ease;
+    }
+
+    .mono-card:hover,
+    .section-lift:hover {
+      transform: translate3d(0, -1px, 0);
+      background: rgba(255, 255, 255, 0.9) !important;
+      border-color: rgba(0, 0, 0, 0.06) !important;
+      box-shadow: 0 8px 26px -8px rgba(0, 0, 0, 0.09);
+    }
+
+    .sub-section-lift {
+      background-color: rgba(255, 255, 255, 0.68) !important;
+      backdrop-filter: blur(18px) saturate(175%);
+      -webkit-backdrop-filter: blur(18px) saturate(175%);
+      border: 1px solid rgba(0, 0, 0, 0.06) !important;
+      border-radius: 1.1rem !important;
+      box-shadow: none;
+    }
+
+    .btn-mono {
+      background-color: rgba(118, 118, 128, 0.12);
+      border: none !important;
+      color: #1c1c1e;
+      border-radius: 9999px !important;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.14s var(--fluid-spring);
+    }
+
+    .btn-mono:hover:not(:disabled) {
+      background-color: rgba(118, 118, 128, 0.2);
+    }
+
+    .btn-mono-primary {
+      background-color: rgba(28, 28, 30, 0.12);
+      border: none !important;
+      color: #1c1c1e;
+      border-radius: 9999px !important;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.14s var(--fluid-spring);
+    }
+
+    .btn-mono-primary:hover:not(:disabled) {
+      background-color: rgba(28, 28, 30, 0.2);
+    }
+
+    .btn-mono:hover:not(:disabled) {
+      background-color: rgba(118, 118, 128, 0.15);
+      border-color: transparent;
+    }
+
+    .btn-mono-primary {
+      background-color: rgba(118, 118, 128, 0.18);
+      border: 1px solid transparent;
+      color: #1c1c1e;
+      border-radius: 9999px !important;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      transition: background-color 0.16s ease, transform 0.14s var(--fluid-spring);
+    }
+
+    .btn-mono-primary:hover:not(:disabled) {
+      background-color: rgba(118, 118, 128, 0.26);
+      border-color: transparent;
+    }
+
+    .btn-mono:focus,
+    .btn-mono:focus-visible,
+    .btn-mono-primary:focus,
+    .btn-mono-primary:focus-visible,
+    .btn-mono:active,
+    .btn-mono-primary:active {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    .btn-mono:active:not(:disabled),
+    .btn-mono-primary:active:not(:disabled) {
+      transform: scale(0.965);
+    }
+
+    .btn-mono:disabled,
+    .btn-mono-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Unified Header iOS Liquid Glass Capsules (Undo/Redo, Local Sync, Wrap-Up) */
+    #header-undo-redo-group,
+    #btn-header-sync-pill,
+    #btn-header-wrapup {
+      border-radius: 9999px !important;
+      background-color: rgba(118, 118, 128, 0.08) !important;
+      border: 1px solid rgba(0, 0, 0, 0.06) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.025) !important;
+      color: #2c2c2e !important;
+    }
+    #btn-header-sync-pill:hover,
+    #btn-header-wrapup:hover {
+      background-color: rgba(118, 118, 128, 0.14) !important;
+    }
+    html.theme-dark #header-undo-redo-group,
+    html.theme-dark #btn-header-sync-pill,
+    html.theme-dark #btn-header-wrapup {
+      background-color: rgba(255, 255, 255, 0.07) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+      color: #e5e5ea !important;
+    }
+    html.theme-dark #btn-header-sync-pill:hover,
+    html.theme-dark #btn-header-wrapup:hover {
+      background-color: rgba(255, 255, 255, 0.12) !important;
+    }
+    html.theme-dark #header-undo-redo-group.divide-x > :not([hidden]) ~ :not([hidden]) {
+      border-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    #header-undo-redo-group.divide-x > :not([hidden]) ~ :not([hidden]) {
+      border-color: rgba(0, 0, 0, 0.06) !important;
+    }
+
+    /* Floating Liquid Glass Bottom Composer */
+    #bottom-smart-bar {
+      background: linear-gradient(to top, rgba(242, 242, 247, 0.88), rgba(242, 242, 247, 0.35), transparent) !important;
+    }
+    #bottom-smart-bar > div > div {
+      background: rgba(255, 255, 255, 0.82) !important;
+      backdrop-filter: blur(28px) saturate(200%);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      border: 1px solid rgba(0, 0, 0, 0.08) !important;
+      border-radius: 1.5rem !important;
+      box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.12) !important;
+    }
+
+    /* Floating Glass Modals */
+    #wrapup-modal > div,
+    #duel-modal > div,
+    #live-voice-modal > div,
+    #shortcuts-modal > div,
+    #breakdown-preview-modal > div,
+    #confirm-modal > div,
+    #gdrive-prompt-modal > div {
+      background: rgba(255, 255, 255, 0.9) !important;
+      backdrop-filter: blur(30px) saturate(200%);
+      -webkit-backdrop-filter: blur(30px) saturate(200%);
+      border: 1px solid rgba(0, 0, 0, 0.08) !important;
+      border-radius: 1.65rem !important;
+      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.2) !important;
+    }
+
+    /* Sidebar Active Pill */
+    .sidebar-nav-item {
+      border-radius: 0.9rem !important;
+    }
+    .sidebar-nav-item.active {
+      background: rgba(118, 118, 128, 0.12) !important;
+      border-color: transparent !important;
+      color: #1c1c1e;
+      box-shadow: none;
+    }
+
+    /* Desktop Outer Wrapper Clean Surface */
+    @media (min-width: 640px) {
+      #view-workspace > .sm\:rounded-2xl {
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+      }
+    }
+
+    /* Smooth Pill Search Input */
+    header .rounded-lg.border {
+      border-radius: 9999px !important;
+      background-color: rgba(118, 118, 128, 0.1) !important;
+      border-color: transparent !important;
+    }
+    header .rounded-lg.border:focus-within {
+      background-color: rgba(255, 255, 255, 0.95) !important;
+      border-color: transparent !important;
+      box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* ==================== FULL iOS 27 / APPLE REMINDERS UNIFIED OVERRIDES ==================== */
+    /* 1. Soft Pill Inputs, Selects & Textareas Everywhere */
+    input[type="text"],
+    input[type="password"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea:not(#smart-input-textarea) {
+      border-radius: 0.9rem !important;
+      border: none !important;
+      background-color: rgba(118, 118, 128, 0.11) !important;
+      color: #1c1c1e !important;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    input[type="date"]:focus,
+    input[type="time"]:focus,
+    select:focus,
+    textarea:not(#smart-input-textarea):focus {
+      outline: none !important;
+      background-color: rgba(118, 118, 128, 0.18) !important;
+      box-shadow: none !important;
+    }
+    html.theme-dark input[type="text"],
+    html.theme-dark input[type="password"],
+    html.theme-dark input[type="date"],
+    html.theme-dark input[type="time"],
+    html.theme-dark select,
+    html.theme-dark textarea:not(#smart-input-textarea) {
+      background-color: rgba(255, 255, 255, 0.11) !important;
+      color: #ffffff !important;
+      border: none !important;
+    }
+    html.theme-dark input[type="text"]:focus,
+    html.theme-dark input[type="password"]:focus,
+    html.theme-dark input[type="date"]:focus,
+    html.theme-dark input[type="time"]:focus,
+    html.theme-dark select:focus,
+    html.theme-dark textarea:not(#smart-input-textarea):focus {
+      background-color: rgba(255, 255, 255, 0.18) !important;
+    }
+
+    /* 2. Floating Glass Filter / Sort / View Segmented Controls */
+    #panel-all > div:first-child,
+    #panel-scheduled > div:first-child,
+    #panel-flexible > div:first-child,
+    #panel-braindump > div:first-child {
+      background-color: transparent !important;
+      border: none !important;
+      padding-left: 0.875rem !important;
+      padding-right: 0.875rem !important;
+    }
+    @media (min-width: 640px) {
+      #panel-all > div:first-child,
+      #panel-scheduled > div:first-child,
+      #panel-flexible > div:first-child,
+      #panel-braindump > div:first-child {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+      }
+    }
+    #btn-all-filter-more,
+    #btn-sched-filter,
+    #btn-flex-filter,
+    #btn-dump-filter,
+    #all-sort-menu-wrap,
+    #sched-sort-wrap,
+    #flex-sort-wrap,
+    #dump-sort-wrap {
+      border-radius: 9999px !important;
+      border: 1px solid rgba(0, 0, 0, 0.06) !important;
+      background-color: rgba(118, 118, 128, 0.08) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.025) !important;
+      overflow: hidden;
+    }
+    /* Keep inner split buttons transparent so the capsule reads as one smooth surface */
+    #all-sort-menu-wrap > button,
+    #sched-sort-wrap > button,
+    #flex-sort-wrap > button,
+    #dump-sort-wrap > button {
+      background-color: transparent !important;
+      border-color: rgba(0, 0, 0, 0.06) !important;
+    }
+    #all-sort-menu-wrap > button:hover,
+    #sched-sort-wrap > button:hover,
+    #flex-sort-wrap > button:hover,
+    #dump-sort-wrap > button:hover,
+    #btn-all-filter-more:hover,
+    #btn-sched-filter:hover,
+    #btn-flex-filter:hover,
+    #btn-dump-filter:hover {
+      background-color: rgba(118, 118, 128, 0.12) !important;
+    }
+    html.theme-dark #btn-all-filter-more,
+    html.theme-dark #btn-sched-filter,
+    html.theme-dark #btn-flex-filter,
+    html.theme-dark #btn-dump-filter,
+    html.theme-dark #all-sort-menu-wrap,
+    html.theme-dark #sched-sort-wrap,
+    html.theme-dark #flex-sort-wrap,
+    html.theme-dark #dump-sort-wrap {
+      background-color: rgba(18, 18, 22, 0.72) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+      color: #e5e5ea !important;
+    }
+    html.theme-dark #all-sort-menu-wrap > button,
+    html.theme-dark #sched-sort-wrap > button,
+    html.theme-dark #flex-sort-wrap > button,
+    html.theme-dark #dump-sort-wrap > button {
+      background-color: transparent !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+      color: #e5e5ea !important;
+    }
+    html.theme-dark #all-sort-menu-wrap > button:hover,
+    html.theme-dark #sched-sort-wrap > button:hover,
+    html.theme-dark #flex-sort-wrap > button:hover,
+    html.theme-dark #dump-sort-wrap > button:hover,
+    html.theme-dark #btn-all-filter-more:hover,
+    html.theme-dark #btn-sched-filter:hover,
+    html.theme-dark #btn-flex-filter:hover,
+    html.theme-dark #btn-dump-filter:hover {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    /* Segmented List/Grid Toggle */
+    [aria-label="View mode"] {
+      border-radius: 9999px !important;
+      border: 1px solid rgba(0, 0, 0, 0.06) !important;
+      background-color: rgba(118, 118, 128, 0.08) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.025) !important;
+      padding: 2px !important;
+    }
+    [aria-label="View mode"] > button {
+      border-radius: 9999px !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+    }
+    [aria-label="View mode"] > button.bg-white {
+      background-color: rgba(255, 255, 255, 0.9) !important;
+      color: #1c1c1e !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+    }
+    html.theme-dark [aria-label="View mode"] {
+      background-color: rgba(18, 18, 22, 0.72) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+    }
+    html.theme-dark [aria-label="View mode"] > button {
+      color: #a1a1aa !important;
+    }
+    html.theme-dark [aria-label="View mode"] > button.bg-white {
+      background-color: rgba(255, 255, 255, 0.11) !important;
+      color: #f5f5f7 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+    }
+    html.theme-dark #all-sort-menu-wrap > button,
+    html.theme-dark #sched-sort-wrap > button,
+    html.theme-dark #flex-sort-wrap > button,
+    html.theme-dark #dump-sort-wrap > button {
+      background-color: transparent !important;
+      border-color: rgba(255, 255, 255, 0.09) !important;
+      color: #e5e5ea !important;
+    }
+    html.theme-dark #all-sort-menu-wrap > button:hover,
+    html.theme-dark #sched-sort-wrap > button:hover,
+    html.theme-dark #flex-sort-wrap > button:hover,
+    html.theme-dark #dump-sort-wrap > button:hover,
+    html.theme-dark #btn-all-filter-more:hover,
+    html.theme-dark #btn-sched-filter:hover,
+    html.theme-dark #btn-flex-filter:hover,
+    html.theme-dark #btn-dump-filter:hover {
+      background-color: rgba(255, 255, 255, 0.12) !important;
+    }
+    /* Segmented List/Grid Toggle */
+    [aria-label="View mode"] {
+      border-radius: 9999px !important;
+      border: 1px solid rgba(0, 0, 0, 0.06) !important;
+      background-color: rgba(118, 118, 128, 0.08) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.025) !important;
+      padding: 2px !important;
+    }
+    [aria-label="View mode"] > button {
+      border-radius: 9999px !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+    }
+    [aria-label="View mode"] > button.bg-white {
+      background-color: rgba(255, 255, 255, 0.9) !important;
+      color: #1c1c1e !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+    }
+    html.theme-dark [aria-label="View mode"] {
+      background-color: rgba(255, 255, 255, 0.07) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+    }
+    html.theme-dark [aria-label="View mode"] > button {
+      color: #a1a1aa !important;
+    }
+    html.theme-dark [aria-label="View mode"] > button.bg-white {
+      background-color: rgba(255, 255, 255, 0.16) !important;
+      color: #f5f5f7 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    }
+    html.theme-dark #btn-all-filter-more,
+    html.theme-dark #btn-sched-filter,
+    html.theme-dark #btn-flex-filter,
+    html.theme-dark #btn-dump-filter,
+    html.theme-dark #all-sort-menu-wrap,
+    html.theme-dark #sched-sort-wrap,
+    html.theme-dark #flex-sort-wrap,
+    html.theme-dark #dump-sort-wrap {
+      background-color: rgba(255, 255, 255, 0.12) !important;
+      color: #ffffff !important;
+    }
+    /* Segmented List/Grid Toggle */
+    [aria-label="View mode"] {
+      border-radius: 9999px !important;
+      border: none !important;
+      background-color: rgba(118, 118, 128, 0.12) !important;
+      padding: 2px !important;
+    }
+    [aria-label="View mode"] > button {
+      border-radius: 9999px !important;
+    }
+    html.theme-dark [aria-label="View mode"] {
+      background-color: rgba(255, 255, 255, 0.12) !important;
+    }
+    html.theme-dark [aria-label="View mode"] > button.bg-white {
+      background-color: rgba(255, 255, 255, 0.22) !important;
+      color: #ffffff !important;
+    }
+
+    /* 3. Floating Glass Dropdown Menus */
+    #all-filter-more-menu,
+    #all-sort-menu,
+    #sched-filter-menu,
+    #sched-sort-menu,
+    #flex-filter-menu,
+    #flex-sort-menu,
+    #dump-filter-menu,
+    #dump-sort-menu {
+      border-radius: 1.15rem !important;
+      border: none !important;
+      background-color: rgba(255, 255, 255, 0.92) !important;
+      backdrop-filter: blur(28px) saturate(200%) !important;
+      -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+      box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.18) !important;
+      padding: 0.35rem !important;
+    }
+    html.theme-dark #all-filter-more-menu,
+    html.theme-dark #all-sort-menu,
+    html.theme-dark #sched-filter-menu,
+    html.theme-dark #sched-sort-menu,
+    html.theme-dark #flex-filter-menu,
+    html.theme-dark #flex-sort-menu,
+    html.theme-dark #dump-filter-menu,
+    html.theme-dark #dump-sort-menu {
+      background-color: rgba(28, 28, 30, 0.94) !important;
+      box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.7) !important;
+    }
+
+    /* 4. Bottom Floating Composer Action Pills (Mic / Live / Discuss / Add) */
+    #btn-voice-mic,
+    #btn-live-voice,
+    #btn-smart-discuss,
+    button[onclick="handleSmartSubmit()"] {
+      border-radius: 9999px !important;
+      border: none !important;
+      background-color: rgba(118, 118, 128, 0.12) !important;
+      box-shadow: none !important;
+    }
+    button[onclick="handleSmartSubmit()"] {
+      background-color: rgba(28, 28, 30, 0.9) !important;
+      color: #ffffff !important;
+    }
+    html.theme-dark #btn-voice-mic,
+    html.theme-dark #btn-live-voice,
+    html.theme-dark #btn-smart-discuss {
+      background-color: rgba(255, 255, 255, 0.13) !important;
+      color: #ffffff !important;
+    }
+    html.theme-dark button[onclick="handleSmartSubmit()"] {
+      background-color: rgba(255, 255, 255, 0.24) !important;
+      color: #ffffff !important;
+    }
+    #bottom-smart-bar > div > div {
+      border-radius: 1.75rem !important;
+      border: none !important;
+    }
+    #bottom-smart-bar .border-t,
+    #bottom-smart-bar .border-b,
+    #bottom-smart-bar .border-r {
+      border-color: rgba(118, 118, 128, 0.12) !important;
+    }
+
+    /* 5. Sidebar & Mobile Nav Capsule Polish */
+    .sidebar-nav-item {
+      border-radius: 9999px !important;
+      border: none !important;
+    }
+    .nav-tab-item {
+      padding: 0.55rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #71717a;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    /* Remove harsh outer border on toast notifications */
+    #toast-container > div {
+      border-radius: 9999px !important;
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      background-color: rgba(28, 28, 30, 0.9) !important;
+      color: #ffffff !important;
+    }
+    html.theme-dark #toast-container > div {
+      background-color: rgba(44, 44, 46, 0.94) !important;
+      color: #ffffff !important;
+    }
+    /* ==================== END FULL iOS 27 OVERRIDES ==================== */
+        radial-gradient(at 50% 92%, rgba(14, 165, 233, 0.14) 0px, transparent 52%) !important;
+      background-attachment: fixed !important;
+      color: #fffff0 !important;
+    }
+    html.theme-dark header {
+      background-color: rgba(20, 20, 24, 0.62) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+    html.theme-dark #app-sidebar {
+      background-color: rgba(20, 20, 24, 0.58) !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.09) !important;
+    }
+    html.theme-dark #mobile-top-nav {
+      background-color: rgba(20, 20, 24, 0.58) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
+    }
+    html.theme-dark .mono-card {
+      background: linear-gradient(180deg, rgba(36, 36, 42, 0.68) 0%, rgba(24, 24, 28, 0.56) 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 10px 30px -10px rgba(0, 0, 0, 0.5) !important;
+    }
+    html.theme-dark .mono-card:hover,
+    html.theme-dark .section-lift:hover {
+      border-color: rgba(255, 255, 255, 0.22) !important;
+    }
+    html.theme-dark .sub-section-lift {
+      background-color: rgba(32, 32, 38, 0.6) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    html.theme-dark #bottom-smart-bar {
+      background: linear-gradient(to top, rgba(11, 11, 15, 0.9), rgba(11, 11, 15, 0.4), transparent) !important;
+    }
+    html.theme-dark #bottom-smart-bar > div > div {
+      background: rgba(28, 28, 34, 0.72) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 20px 48px -12px rgba(0, 0, 0, 0.65) !important;
+    }
+    html.theme-dark #wrapup-modal > div,
+    html.theme-dark #duel-modal > div,
+    html.theme-dark #live-voice-modal > div,
+    html.theme-dark #shortcuts-modal > div,
+    html.theme-dark #breakdown-preview-modal > div,
+    html.theme-dark #confirm-modal > div,
+    html.theme-dark #gdrive-prompt-modal > div {
+      background: rgba(28, 28, 34, 0.82) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 24px 64px -12px rgba(0, 0, 0, 0.75) !important;
+    }
+    html.theme-dark .btn-mono {
+      background-color: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.1);
+      color: #f5f5e6;
+      box-shadow: none;
+    }
+    html.theme-dark .btn-mono:hover:not(:disabled) {
+      background-color: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    html.theme-dark .btn-mono-primary {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.11) 100%) !important;
+      border-color: rgba(255, 255, 255, 0.16) !important;
+      color: #fffff0 !important;
+      box-shadow: none !important;
+    }
+    html.theme-dark .btn-mono-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.15) 100%) !important;
+      border-color: rgba(255, 255, 255, 0.16) !important;
+      color: #ffffff !important;
+    }
+    html.theme-dark .sidebar-nav-item.active {
+      background: rgba(255, 255, 255, 0.12) !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+    @media (min-width: 640px) {
+      html.theme-dark #view-workspace > .sm\:rounded-2xl {
+        background: rgba(255, 255, 255, 0.03) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+    }
+    html.theme-dark header .rounded-lg.border {
+      background-color: rgba(255, 255, 255, 0.09) !important;
+      border-color: transparent !important;
     }
     #app-sidebar {
       padding-top: env(safe-area-inset-top);
@@ -119,7 +1113,36 @@
       background-color: #ffffff;
       border: 1px solid #e5e5e5;
       color: #303030;
-      border-radius: 0.5rem;
+      border-radius: 9999px !important;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.16s var(--fluid-spring);
+    }
+
+    .btn-mono:hover:not(:disabled) {
+      background-color: #fafafa;
+      border-color: #e5e5e5;
+    }
+
+    .btn-mono:active:not(:disabled),
+    .btn-mono-primary:active:not(:disabled) {
+      transform: scale(0.965);
+    }
+
+    .btn-mono:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-mono-primary {
+      background-color: #f3f3f3;
+      border: 1px solid #e5e5e5;
+      color: #303030;
+      border-radius: 9999px !important;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
@@ -162,22 +1185,18 @@
       background-color: #e7e7e7;
       border-color: #d4d4d8;
     }
-
-    /* Horizontal Navigation Tab Bar (Exact Invoice Generator Parity) */
-    .nav-tab-item {
-      height: 2.5rem;
-      padding: 0 0.65rem;
-      font-size: 0.75rem;
-      font-weight: 500;
-      color: #71717a;
-      border-bottom: 2px solid transparent;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      cursor: pointer;
-      transition: color 0.2s var(--fluid-ease), border-color 0.2s var(--fluid-ease);
+    /* Keep iOS 27 Light Mode primary button text crisp white on dark glass */
+    html:not(.theme-dark) .btn-mono-primary {
+      background: linear-gradient(180deg, rgba(235, 235, 240, 0.92) 0%, rgba(218, 218, 224, 0.86) 100%) !important;
+      border: 1px solid rgba(0, 0, 0, 0.12) !important;
+      color: #1c1c1e !important;
+      border-radius: 9999px !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px -2px rgba(0, 0, 0, 0.08) !important;
+    }
+    html:not(.theme-dark) .btn-mono-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, rgba(226, 226, 232, 0.96) 0%, rgba(208, 208, 216, 0.92) 100%) !important;
+      border-color: rgba(0, 0, 0, 0.12) !important;
+      color: #1c1c1e !important;
     }
 
     .nav-tab-item:hover {
@@ -1294,7 +2313,8 @@
     html.theme-dark #main-content-shell,
     html.theme-dark .mono-card,
     html.theme-dark .bg-white,
-    html.theme-dark .bg-white\/95 {
+    html.theme-dark .bg-white\/95,
+    html.theme-dark .sm\:bg-white {
       background-color: #141416 !important;
       color: #fffff0 !important;
     }
@@ -1315,6 +2335,7 @@
       background-color: #27272a !important;
     }
     html.theme-dark .border-\[\#e5e5e5\],
+    html.theme-dark .sm\:border-\[\#e5e5e5\],
     html.theme-dark .border-\[\#e4e4e7\],
     html.theme-dark .border-\[\#ececee\],
     html.theme-dark .border-\[\#f3f3f3\],
@@ -1345,8 +2366,12 @@
     }
     html.theme-dark .btn-mono {
       background-color: #1e1e22;
-      border-color: #35353c;
+      border-color: #2c2c32;
       color: #f5f5e6;
+    }
+    html.theme-dark .btn-mono:hover:not(:disabled) {
+      background-color: #28282e;
+      border-color: #2c2c32;
     }
     html.theme-dark .btn-mono:hover:not(:disabled) {
       background-color: #252529;
@@ -1573,26 +2598,23 @@
           <kbd class="hidden md:inline-flex items-center justify-center h-5 px-1.5 rounded border border-[#e5e5e5] bg-white text-[10px] font-semibold text-[#71717a] shrink-0">Ctrl K</kbd>
         </div>
 
-        <!-- Right Controls: Divided Undo/Redo/Mute + Sync Status Pill + Wrap-Up -->
+        <!-- Right Controls: Divided Undo/Redo + Sync Status Pill + Wrap-Up -->
         <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          <div class="inline-flex items-center h-8 sm:h-9 rounded-lg border border-[#e5e5e5] bg-white divide-x divide-[#e5e5e5] overflow-hidden">
+          <div id="header-undo-redo-group" class="inline-flex items-center h-8 sm:h-9 rounded-full border border-[#e5e5e5] bg-white divide-x divide-[#e5e5e5] overflow-hidden">
             <button type="button" id="btn-undo" onclick="undoAction()" disabled title="Undo (Ctrl+Z)" class="w-8 sm:w-9 h-full inline-flex items-center justify-center text-[#303030] hover:bg-[#fafafa] disabled:opacity-35 transition">
               <iconify-icon icon="solar:undo" width="16" height="16"></iconify-icon>
             </button>
             <button type="button" id="btn-redo" onclick="redoAction()" disabled title="Redo (Ctrl+Y)" class="w-8 sm:w-9 h-full inline-flex items-center justify-center text-[#303030] hover:bg-[#fafafa] disabled:opacity-35 transition">
               <iconify-icon icon="solar:redo" width="16" height="16"></iconify-icon>
             </button>
-            <button type="button" onclick="toggleMuteAlarms()" id="btn-mute-toggle" title="Toggle reminder chime sound" class="w-8 sm:w-9 h-full inline-flex items-center justify-center text-[#303030] hover:bg-[#fafafa] transition">
-              <iconify-icon id="icon-sound-state" icon="solar:bell-outline" width="16" height="16"></iconify-icon>
-            </button>
           </div>
 
-          <button type="button" onclick="switchMainView(activeMainView === 'settings' ? 'workspace' : 'settings')" id="btn-header-sync-pill" class="h-8 sm:h-9 btn-mono px-2 sm:px-3 text-xs shrink-0" title="Local Sync & Settings">
+          <button type="button" onclick="switchMainView(activeMainView === 'settings' ? 'workspace' : 'settings')" id="btn-header-sync-pill" class="h-8 sm:h-9 btn-mono rounded-full px-2.5 sm:px-3.5 text-xs shrink-0" title="Local Sync & Settings">
             <span class="w-2 h-2 rounded-full bg-[#a1a1aa] shrink-0"></span>
             <span id="header-sync-label" class="hidden sm:inline">Local Sync</span>
           </button>
 
-          <button type="button" onclick="openEveningWrapUpModal()" id="btn-header-wrapup" title="Evening 60-Second Wrap-Up: Clear your mind & pick 1 focus for tomorrow" class="h-8 sm:h-9 btn-mono px-2 sm:px-3 text-xs shrink-0">
+          <button type="button" onclick="openEveningWrapUpModal()" id="btn-header-wrapup" title="Evening 60-Second Wrap-Up: Clear your mind & pick 1 focus for tomorrow" class="h-8 sm:h-9 btn-mono rounded-full px-2.5 sm:px-3.5 text-xs shrink-0">
             <iconify-icon icon="solar:moon-outline" width="16" height="16"></iconify-icon>
             <span class="hidden sm:inline">Wrap-Up</span>
           </button>
@@ -1629,10 +2651,10 @@
     </nav>
 
   <!-- ==================== MAIN VIEW 1: WORKSPACE ==================== -->
-  <main id="view-workspace" class="flex-1 max-w-5xl w-full mx-auto px-2.5 sm:px-5 pt-2.5 sm:pt-4 pb-28 sm:pb-32 space-y-3 sm:space-y-4 overflow-x-hidden">
+  <main id="view-workspace" class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 pt-3 sm:pt-4 pb-24 sm:pb-32 space-y-3 sm:space-y-4 overflow-x-hidden">
 
-    <!-- Master Border Container: What's Next • DO1ST + All Active Items + Cards -->
-    <div class="rounded-xl sm:rounded-2xl border border-[#e5e5e5] bg-white p-2.5 sm:p-4 space-y-3">
+    <!-- Master Border Container (Desktop only — removes box-in-a-box clutter on mobile) -->
+    <div class="sm:rounded-2xl sm:border sm:border-[#e5e5e5] sm:bg-white sm:p-4 space-y-3">
 
     <!-- Proactive "What's Next?" Virtual PA Card -->
     <section id="pa-card" class="mono-card p-3.5 sm:p-4 space-y-2.5">
@@ -1899,6 +2921,16 @@
         <button type="button" id="theme-mode-dark" onclick="setThemeMode('dark')" class="btn-mono py-2 px-3 text-xs">Dark</button>
         <button type="button" id="theme-mode-system" onclick="setThemeMode('system')" class="btn-mono-primary py-2 px-3 text-xs">System Default</button>
       </div>
+      <div class="pt-3 border-t border-[#e5e5e5] flex items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold text-[#303030]">Reminder Sound &amp; Chime</div>
+          <div class="text-[11px] text-[#71717a]">Play soft chime &amp; spoken summary alerts</div>
+        </div>
+        <button type="button" onclick="toggleMuteAlarms()" id="btn-mute-toggle" title="Toggle reminder chime sound" class="btn-mono px-3 py-1.5 text-xs shrink-0">
+          <iconify-icon id="icon-sound-state" icon="solar:bell-outline" width="15" height="15"></iconify-icon>
+          <span id="label-sound-state">Sound On</span>
+        </button>
+      </div>
     </div>
 
     <!-- 1. Language Preference -->
@@ -2132,9 +3164,9 @@
         </div>
 
         <!-- Unified Bottom Composer (Try Chips + Input Row) -->
-        <div class="px-3 sm:px-3.5 py-2.5 bg-white space-y-2">
-          <!-- Localized Quick Example Chips + Live Detection Badge (Single adaptive row) -->
-          <div class="flex items-center justify-between gap-2 min-w-0">
+        <div class="px-3 sm:px-3.5 py-2 sm:py-2.5 bg-white space-y-0 sm:space-y-2">
+          <!-- Localized Quick Example Chips + Live Detection Badge (Hidden on mobile to keep composer sleek) -->
+          <div class="hidden sm:flex items-center justify-between gap-2 min-w-0">
             <div id="example-chips-row" class="flex items-center gap-1.5 text-[11px] overflow-x-auto flex-nowrap min-w-0 flex-1 pb-0.5"></div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" id="quick-bucket-override-btn" onclick="cycleQuickBucketOverride()" title="Click to lock target category or leave on Auto-Detect" class="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-md bg-[#fafafa] hover:bg-[#f3f3f3] border border-[#e5e5e5] text-[10px] font-semibold text-[#52525b] hover:text-[#303030] transition whitespace-nowrap">
@@ -2146,7 +3178,7 @@
           </div>
 
           <!-- Clean Single-Line Input Row (Unified Action Cluster) -->
-          <div class="flex items-center gap-2 pt-1.5 border-t border-[#f3f3f3]">
+          <div class="flex items-center gap-2 sm:pt-1.5 sm:border-t sm:border-[#f3f3f3]">
             <textarea id="smart-input-textarea" rows="1"
               oninput="autoResizeSmartInput(); updateLivePreviewBadge();"
               onkeydown="handleSmartInputKeydown(event)"
@@ -6997,11 +8029,12 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
       } else if (item.bucket === 'flexible') {
         bucketLabelHTML = `<span class="px-2 py-0.5 rounded-md bg-[#f3f3f3] border border-[#d4d4d8] text-[#303030] text-[10px] font-bold">Flexible</span>`;
         const m = computeFlexibleTaskMatrix(item);
-        metaHTML = `<span class="px-2 py-0.5 rounded-md bg-[#f3f3f3] border border-[#e5e5e5] text-[10px] font-bold text-[#303030]">${escapeHTML(formatFlexWindowBadge(item))}</span><span class="px-2 py-0.5 rounded-md bg-white border border-[#e5e5e5] text-[10px] font-semibold text-[#52525b]">${escapeHTML(m.paceLabel)}</span>`;
+        // Hide redundant date badge on mobile since the Flexible Matrix right below already shows the exact window
+        metaHTML = `<span class="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-[#f3f3f3] border border-[#e5e5e5] text-[10px] font-bold text-[#303030]">${escapeHTML(formatFlexWindowBadge(item))}</span><span class="px-2 py-0.5 rounded-md bg-white border border-[#e5e5e5] text-[10px] font-semibold text-[#52525b]">${escapeHTML(m.paceLabel)}</span>`;
         const cadSummary = formatFlexCadenceSummary(item);
         matrixHTML = `
-          <div class="mt-2.5 px-3.5 py-3 rounded-xl bg-[#fafafa] border border-[#e5e5e5] space-y-2.5">
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-[10px]">
+          <div class="mt-2 px-3 py-2.5 rounded-xl bg-[#fafafa] border border-[#e5e5e5] space-y-2">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[10px]">
               <div class="min-w-0">
                 <div class="text-[#71717a] font-semibold tracking-wide">WINDOW</div>
                 <div class="font-bold text-[#303030] tabular-nums mt-0.5">${escapeHTML(m.startLabel)} → ${escapeHTML(m.endLabel)}</div>
@@ -7050,9 +8083,9 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
                 </div>
               </div>
               <div class="flex items-center justify-end gap-1.5 shrink-0">
-                <button type="button" onclick="breakDownTaskWithAI('${item.id}')" class="btn-mono w-8 h-8" title="Break Down into 3–5 tiny 5-min steps (AI)"><iconify-icon icon="solar:sparkles-outline" width="15" height="15"></iconify-icon></button>
-                ${item.bucket === 'scheduled' ? `<button type="button" onclick="downloadSingleICS('${item.id}')" class="btn-mono w-8 h-8" title="Export .ics alarm"><iconify-icon icon="solar:download" width="15" height="15"></iconify-icon></button>` : ''}
-                <button type="button" onclick="deleteItem('${item.id}')" class="btn-mono w-8 h-8 hover:text-rose-600 hover:bg-rose-50" title="Move to Bin"><iconify-icon icon="solar:delete-outline" width="15" height="15"></iconify-icon></button>
+                <button type="button" onclick="breakDownTaskWithAI('${item.id}')" class="btn-mono w-8 h-8 rounded-full" title="Break Down into 3–5 tiny 5-min steps (AI)"><iconify-icon icon="solar:sparkles-outline" width="15" height="15"></iconify-icon></button>
+                ${item.bucket === 'scheduled' ? `<button type="button" onclick="downloadSingleICS('${item.id}')" class="btn-mono w-8 h-8 rounded-full" title="Export .ics alarm"><iconify-icon icon="solar:download" width="15" height="15"></iconify-icon></button>` : ''}
+                <button type="button" onclick="deleteItem('${item.id}')" class="btn-mono w-8 h-8 rounded-full hover:text-rose-500" title="Move to Bin"><iconify-icon icon="solar:delete-outline" width="15" height="15"></iconify-icon></button>
               </div>
             </div>
             ${item.details ? `<p class="text-xs text-[#52525b] pl-7 whitespace-pre-wrap break-words">${escapeHTML(item.details)}</p>` : ''}
@@ -8067,8 +9100,12 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
     function toggleMuteAlarms() {
       appState.soundMuted = !appState.soundMuted;
       const icon = document.getElementById('icon-sound-state');
+      const lbl = document.getElementById('label-sound-state');
       if (icon) {
         icon.setAttribute('icon', appState.soundMuted ? 'solar:close' : 'solar:bell-outline');
+      }
+      if (lbl) {
+        lbl.textContent = appState.soundMuted ? 'Muted' : 'Sound On';
       }
       saveState(false);
       showToast(appState.soundMuted ? 'Reminder chimes & voice muted' : 'Reminder chimes & voice enabled');
@@ -8643,6 +9680,10 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
       applyWorkspaceLabels();
       applyLocalizedSystemUI();
       updateGeminiKeyUI();
+      const sIcon = document.getElementById('icon-sound-state');
+      const sLbl = document.getElementById('label-sound-state');
+      if (sIcon) sIcon.setAttribute('icon', appState.soundMuted ? 'solar:close' : 'solar:bell-outline');
+      if (sLbl) sLbl.textContent = appState.soundMuted ? 'Muted' : 'Sound On';
       renderAll();
 
       try {
