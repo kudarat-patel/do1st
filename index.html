@@ -539,29 +539,68 @@
       border-color: rgba(118, 118, 128, 0.12) !important;
     }
 
-    /* 5. Sidebar & Mobile Nav Capsule Polish */
-    .sidebar-nav-item {
-      border-radius: 9999px !important;
-      border: none !important;
+    /* Unified Bottom Composer Redesign (Light & Dark Liquid Glass) */
+    #bottom-smart-bar .composer-dock {
+      border-radius: 1.5rem !important;
+      background: rgba(255, 255, 255, 0.88) !important;
+      backdrop-filter: var(--ios-glass-blur) !important;
+      -webkit-backdrop-filter: var(--ios-glass-blur) !important;
+      border: 1px solid rgba(0, 0, 0, 0.08) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 14px 36px -12px rgba(0, 0, 0, 0.12) !important;
     }
-    .nav-tab-item {
-      padding: 0.55rem 0.75rem;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #71717a;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      white-space: nowrap;
-      border-bottom: 2px solid transparent;
-      transition: color 0.15s ease, border-color 0.15s ease;
+    html.theme-dark #bottom-smart-bar .composer-dock {
+      background: rgba(22, 22, 26, 0.84) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 18px 44px -14px rgba(0, 0, 0, 0.72) !important;
     }
-    /* Remove harsh outer border on toast notifications */
-    #toast-container > div {
+    #bottom-smart-bar .composer-chips-row {
+      position: relative;
+      mask-image: linear-gradient(to right, #000 0%, #000 92%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, #000 0%, #000 92%, transparent 100%);
+    }
+    #bottom-smart-bar .composer-divider {
+      border-color: rgba(0, 0, 0, 0.06) !important;
+    }
+    html.theme-dark #bottom-smart-bar .composer-divider {
+      border-color: rgba(255, 255, 255, 0.07) !important;
+    }
+    #bottom-smart-bar #quick-bucket-override-btn {
       border-radius: 9999px !important;
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      background-color: rgba(28, 28, 30, 0.9) !important;
+      background: rgba(118, 118, 128, 0.09) !important;
+      border: 1px solid rgba(0, 0, 0, 0.06) !important;
+      color: #303030 !important;
+    }
+    html.theme-dark #bottom-smart-bar #quick-bucket-override-btn {
+      background: rgba(255, 255, 255, 0.07) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      color: #e5e5ea !important;
+    }
+    #bottom-smart-bar #btn-voice-mic,
+    #bottom-smart-bar #btn-live-voice,
+    #bottom-smart-bar #btn-smart-discuss {
+      background: rgba(118, 118, 128, 0.09) !important;
+      border: 1px solid rgba(0, 0, 0, 0.06) !important;
+      color: #303030 !important;
+    }
+    html.theme-dark #bottom-smart-bar #btn-voice-mic,
+    html.theme-dark #bottom-smart-bar #btn-live-voice,
+    html.theme-dark #bottom-smart-bar #btn-smart-discuss {
+      background: rgba(255, 255, 255, 0.07) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      color: #f5f5f7 !important;
+    }
+    #bottom-smart-bar button[onclick="handleSmartSubmit()"] {
+      background: #1c1c1e !important;
+      border: 1px solid rgba(0, 0, 0, 0.14) !important;
+      color: #ffffff !important;
+    }
+    html.theme-dark #bottom-smart-bar button[onclick="handleSmartSubmit()"] {
+      background: rgba(255, 255, 255, 0.16) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
       color: #ffffff !important;
     }
     html.theme-dark #toast-container > div {
@@ -669,6 +708,69 @@
       }
       #sidebar-backdrop {
         top: calc(3.5rem + env(safe-area-inset-top));
+      }
+    }
+
+    /* Native iOS Mobile Typography & Icon Scale (< 640px) */
+    @media (max-width: 639px) {
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        font-size: 16px;
+      }
+      header #global-search-input {
+        font-size: 15px !important;
+      }
+      #mobile-top-nav .nav-tab-item {
+        padding: 0.65rem 0.85rem;
+        font-size: 0.88rem;
+        gap: 0.45rem;
+      }
+      #mobile-top-nav .nav-tab-item iconify-icon {
+        width: 18px !important;
+        height: 18px !important;
+      }
+      #pa-card .text-\[15px\] {
+        font-size: 1rem !important;
+        line-height: 1.35 !important;
+      }
+      #pa-card .text-xs {
+        font-size: 0.82rem !important;
+      }
+      #pa-card .btn-mono,
+      #pa-card .btn-mono-primary {
+        font-size: 0.82rem !important;
+        padding-top: 0.35rem !important;
+        padding-bottom: 0.35rem !important;
+      }
+      .mono-card h3 {
+        font-size: 1.03rem !important;
+        line-height: 1.35 !important;
+      }
+      .mono-card .text-xs {
+        font-size: 0.84rem !important;
+      }
+      .mono-card .text-\[11px\] {
+        font-size: 0.8rem !important;
+      }
+      .mono-card .btn-mono.w-8.h-8 {
+        width: 2.25rem !important;
+        height: 2.25rem !important;
+      }
+      .mono-card .btn-mono.w-8.h-8 iconify-icon {
+        width: 18px !important;
+        height: 18px !important;
+      }
+      #bottom-smart-bar #smart-input-textarea {
+        font-size: 16px !important;
+      }
+      #bottom-smart-bar .h-9 {
+        height: 2.5rem !important;
+      }
+      #bottom-smart-bar iconify-icon {
+        width: 20px !important;
+        height: 20px !important;
       }
     }
 
@@ -1934,7 +2036,27 @@
     html.theme-dark .border-\[\#f3f3f3\],
     html.theme-dark .border-\[\#d4d4d8\],
     html.theme-dark .divide-\[\#e5e5e5\] > :not([hidden]) ~ :not([hidden]) {
-      border-color: #323238 !important;
+      border-color: rgba(255, 255, 255, 0.11) !important;
+    }
+    html.theme-dark .border-\[\#e5e5e5\]\/80,
+    html.theme-dark .mono-card .border-t,
+    html.theme-dark .mono-card .border-b {
+      border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+    html.theme-dark .mono-card,
+    html.theme-dark header,
+    html.theme-dark #app-sidebar {
+      border-color: rgba(255, 255, 255, 0.11) !important;
+    }
+    html.theme-dark .mono-card:hover,
+    html.theme-dark .section-lift:hover,
+    html.theme-dark .sub-section-lift:hover {
+      border-color: rgba(255, 255, 255, 0.15) !important;
+    }
+    html.theme-dark .border-\[\#e5e5e5\]\/80,
+    html.theme-dark .mono-card .border-t,
+    html.theme-dark .mono-card .border-b {
+      border-color: rgba(255, 255, 255, 0.05) !important;
     }
     html.theme-dark .mono-card,
     html.theme-dark header,
@@ -2251,8 +2373,8 @@
   <!-- ==================== MAIN VIEW 1: WORKSPACE ==================== -->
   <main id="view-workspace" class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 pt-3 sm:pt-4 pb-36 sm:pb-44 space-y-3 sm:space-y-4 overflow-x-hidden">
 
-    <!-- Master Border Container (Desktop only — removes box-in-a-box clutter on mobile) -->
-    <div class="sm:rounded-2xl sm:border sm:border-[#e5e5e5] sm:bg-white sm:p-4 space-y-3">
+    <!-- Master Border Container removed for a cleaner floating canvas -->
+    <div class="space-y-3">
 
     <!-- Proactive "What's Next?" Virtual PA Card -->
     <section id="pa-card" class="mono-card p-3.5 sm:p-4 space-y-2.5">
@@ -2344,8 +2466,6 @@
 
       <div id="all-items-list" class="space-y-1.5"></div>
     </section>
-
-    </div>
 
     <!-- Scheduled Tasks Panel -->
     <section id="panel-scheduled" class="hidden space-y-3">
@@ -2708,7 +2828,7 @@
   <div id="bottom-smart-bar" class="fixed bottom-0 inset-x-0 md:left-64 z-30 pointer-events-none bg-gradient-to-t from-white via-white/95 to-transparent pt-2">
     <div class="max-w-5xl mx-auto px-2.5 sm:px-5 pb-[max(0.65rem,env(safe-area-inset-bottom))] pointer-events-auto">
       <!-- Single Unified Panel (Discussion Drawer + Chips + Typing Bar) -->
-      <div class="bg-white rounded-xl border border-[#e4e4e7] shadow-[0_12px_36px_-12px_rgba(0,0,0,0.14)] overflow-hidden flex flex-col">
+      <div class="composer-dock bg-white rounded-xl border border-[#e4e4e7] shadow-[0_12px_36px_-12px_rgba(0,0,0,0.14)] overflow-hidden flex flex-col">
         <!-- Expandable Inline DO1ST PA Discussion Drawer -->
         <div id="pa-discuss-modal" class="hidden bg-white border-b border-[#ececee] flex flex-col max-h-[72vh] transition-[max-height] duration-300 ease-out">
           <!-- Minimal Studio Header Bar -->
@@ -2762,45 +2882,45 @@
         </div>
 
         <!-- Unified Bottom Composer (Try Chips + Input Row) -->
-        <div class="px-3 sm:px-3.5 py-2 sm:py-2.5 bg-white space-y-0 sm:space-y-2">
+        <div class="px-3.5 sm:px-4 py-2.5 sm:py-3 bg-transparent space-y-0 sm:space-y-2.5">
           <!-- Localized Quick Example Chips + Live Detection Badge (Hidden on mobile to keep composer sleek) -->
-          <div class="hidden sm:flex items-center justify-between gap-2 min-w-0">
-            <div id="example-chips-row" class="flex items-center gap-1.5 text-[11px] overflow-x-auto flex-nowrap min-w-0 flex-1 pb-0.5"></div>
+          <div class="hidden sm:flex items-center justify-between gap-3 min-w-0">
+            <div id="example-chips-row" class="composer-chips-row flex items-center gap-1.5 text-[11px] overflow-x-auto flex-nowrap min-w-0 flex-1 pr-3 pb-0.5"></div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" id="quick-bucket-override-btn" onclick="cycleQuickBucketOverride()" title="Click to lock target category or leave on Auto-Detect" class="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-md bg-[#fafafa] hover:bg-[#f3f3f3] border border-[#e5e5e5] text-[10px] font-semibold text-[#52525b] hover:text-[#303030] transition whitespace-nowrap">
+              <button type="button" id="quick-bucket-override-btn" onclick="cycleQuickBucketOverride()" title="Click to lock target category or leave on Auto-Detect" class="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-[#fafafa] hover:bg-[#f3f3f3] border border-[#e5e5e5] text-[11px] font-semibold text-[#52525b] hover:text-[#303030] transition whitespace-nowrap">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 Auto-Detect
               </button>
-              <span id="live-preview-badge" class="hidden px-2.5 py-0.5 rounded-md bg-white border border-[#e4e4e7] text-[10px] font-semibold text-[#52525b] whitespace-nowrap"></span>
+              <span id="live-preview-badge" class="hidden px-2.5 py-0.5 rounded-full bg-white border border-[#e4e4e7] text-[10px] font-semibold text-[#52525b] whitespace-nowrap"></span>
             </div>
           </div>
 
           <!-- Clean Single-Line Input Row (Unified Action Cluster) -->
-          <div class="flex items-center gap-2 sm:pt-1.5 sm:border-t sm:border-[#f3f3f3]">
+          <div class="flex items-center gap-2 sm:pt-2 sm:border-t composer-divider">
             <textarea id="smart-input-textarea" rows="1"
               oninput="autoResizeSmartInput(); updateLivePreviewBadge();"
               onkeydown="handleSmartInputKeydown(event)"
               placeholder="So, What's next?"
-              class="flex-1 min-w-0 bg-transparent text-[15px] text-[#303030] placeholder-[#71717a] resize-none focus:outline-none leading-snug max-h-28 py-1 px-1"></textarea>
+              class="flex-1 min-w-0 bg-transparent text-[15px] text-[#303030] placeholder-[#71717a] resize-none focus:outline-none leading-snug max-h-28 py-1.5 px-1.5"></textarea>
 
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" id="btn-voice-mic" onclick="toggleVoiceInput()" title="Speak in Gujarati, Hindi, Gujlish, or English" class="h-9 w-9 rounded-lg inline-flex items-center justify-center text-[#71717a] hover:text-[#303030] hover:bg-[#f3f3f3] transition shrink-0">
+              <button type="button" id="btn-voice-mic" onclick="toggleVoiceInput()" title="Speak in Gujarati, Hindi, Gujlish, or English" class="h-9 w-9 rounded-full inline-flex items-center justify-center text-[#71717a] hover:text-[#303030] transition shrink-0">
                 <iconify-icon icon="solar:microphone-outline" width="18" height="18"></iconify-icon>
               </button>
 
-              <button type="button" id="btn-live-voice" onclick="openLiveVoiceModal()" title="Start Real-Time Live Voice Conversation with DO1ST PA" class="h-9 px-2.5 rounded-lg border border-[#e5e5e5] bg-white hover:bg-[#fafafa] hover:border-[#d4d4d8] text-[#303030] text-xs font-semibold leading-none inline-flex items-center justify-center gap-1.5 shadow-2xs transition shrink-0">
+              <button type="button" id="btn-live-voice" onclick="openLiveVoiceModal()" title="Start Real-Time Live Voice Conversation with DO1ST PA" class="h-9 px-3 rounded-full text-xs font-semibold leading-none inline-flex items-center justify-center gap-1.5 transition shrink-0">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                 <span class="hidden sm:inline leading-none">Live</span>
               </button>
 
-              <span class="h-4 w-px bg-[#e5e5e5] mx-0.5"></span>
+              <span class="h-4 w-px bg-black/10 dark:bg-white/10 mx-0.5"></span>
 
-              <button type="button" onclick="openPADiscussModal()" id="btn-smart-discuss" title="Default: Discuss this task with DO1ST PA before saving" class="h-9 px-3 rounded-lg border border-[#e5e5e5] bg-white hover:bg-[#fafafa] hover:border-[#d4d4d8] text-[#303030] text-xs font-semibold leading-none inline-flex items-center justify-center gap-1.5 shadow-2xs transition shrink-0">
-                <iconify-icon icon="solar:sparkles-outline" width="15" height="15" class="shrink-0 text-[#52525b]"></iconify-icon>
+              <button type="button" onclick="openPADiscussModal()" id="btn-smart-discuss" title="Default: Discuss this task with DO1ST PA before saving" class="h-9 px-3.5 rounded-full text-xs font-semibold leading-none inline-flex items-center justify-center gap-1.5 transition shrink-0">
+                <iconify-icon icon="solar:sparkles-outline" width="15" height="15" class="shrink-0"></iconify-icon>
                 <span id="btn-smart-discuss-label" class="hidden sm:inline leading-none">Discuss</span>
               </button>
 
-              <button type="button" onclick="handleSmartSubmit()" title="Secondary: Add reminder directly without discussing" class="h-9 px-3.5 rounded-lg border border-[#d4d4d8] bg-[#f3f3f3] hover:bg-[#e7e7e7] text-[#303030] text-xs font-bold leading-none inline-flex items-center justify-center gap-1 shadow-2xs transition shrink-0">
+              <button type="button" onclick="handleSmartSubmit()" title="Secondary: Add reminder directly without discussing" class="h-9 px-4 rounded-full text-xs font-bold leading-none inline-flex items-center justify-center gap-1.5 transition shrink-0">
                 <iconify-icon icon="solar:add-circle-outline" width="15" height="15" class="shrink-0 text-white"></iconify-icon>
                 <span class="hidden sm:inline leading-none">Add</span>
               </button>
@@ -7688,7 +7808,9 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
             </div>
             ${item.details ? `<p class="text-xs text-[#52525b] pl-7 whitespace-pre-wrap break-words">${escapeHTML(item.details)}</p>` : ''}
             ${matrixHTML}
-            ${renderSubtasksHTML(item)}
+            <div class="mt-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.07]">
+              ${renderSubtasksHTML(item)}
+            </div>
           </div>
         </article>
       `;
