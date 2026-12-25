@@ -195,7 +195,8 @@
       position: absolute;
       inset: 0;
       width: 55%;
-      pointer-events: none;
+      pointer-events: none !important;
+      z-index: 0;
       background: linear-gradient(
         90deg,
         transparent 0%,
@@ -278,452 +279,48 @@
     [aria-label="View mode"],
     .sidebar-nav-item {
       position: relative;
+      transition:
+        transform 0.34s var(--fluid-ease),
+        background-color 0.28s var(--fluid-ease),
+        border-color 0.28s var(--fluid-ease),
+        box-shadow 0.34s var(--fluid-ease),
+        backdrop-filter 0.34s var(--fluid-ease) !important;
+    }
+
+    .btn-mono,
+    .btn-mono-primary,
+    #btn-header-sync-pill,
+    #btn-header-wrapup,
+    #btn-all-filter-more,
+    #btn-sched-filter,
+    #btn-flex-filter,
+    #btn-dump-filter,
+    .sidebar-nav-item {
       overflow: hidden;
+    }
+    /* Glass specular sheen sweep on buttons, header capsules & toolbar pills */
+    .btn-mono,
+    .btn-mono-primary,
+    #header-undo-redo-group,
+    #btn-header-sync-pill,
+    #btn-header-wrapup,
+    #btn-all-filter-more,
+    #btn-sched-filter,
+    #btn-flex-filter,
+    #btn-dump-filter,
+    #all-sort-menu-wrap,
+    #sched-sort-wrap,
+    #flex-sort-wrap,
+    #dump-sort-wrap,
+    [aria-label="View mode"],
+    .sidebar-nav-item {
+      position: relative;
       transition:
         transform 0.24s var(--fluid-spring),
         background-color 0.2s var(--fluid-ease),
         border-color 0.2s var(--fluid-ease),
         box-shadow 0.24s var(--fluid-ease),
         backdrop-filter 0.24s var(--fluid-ease) !important;
-    }
-
-    .btn-mono::after,
-    .btn-mono-primary::after,
-    #btn-header-sync-pill::after,
-    #btn-header-wrapup::after,
-    #btn-all-filter-more::after,
-    #btn-sched-filter::after,
-    #btn-flex-filter::after,
-    #btn-dump-filter::after,
-    .sidebar-nav-item.active::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      width: 55%;
-      pointer-events: none;
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(255, 255, 255, 0.28) 50%,
-        transparent 100%
-      );
-      transform: translateX(-140%) skewX(-18deg);
-      opacity: 0;
-    }
-    html.theme-dark .btn-mono::after,
-    html.theme-dark .btn-mono-primary::after,
-    html.theme-dark #btn-header-sync-pill::after,
-    html.theme-dark #btn-header-wrapup::after,
-    html.theme-dark #btn-all-filter-more::after,
-    html.theme-dark #btn-sched-filter::after,
-    html.theme-dark #btn-flex-filter::after,
-    html.theme-dark #btn-dump-filter::after,
-    html.theme-dark .sidebar-nav-item.active::after {
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(255, 255, 255, 0.14) 50%,
-        transparent 100%
-      );
-    }
-
-    .btn-mono:not(:disabled):hover::after,
-    .btn-mono-primary:not(:disabled):hover::after,
-    #btn-header-sync-pill:hover::after,
-    #btn-header-wrapup:hover::after,
-    #btn-all-filter-more:hover::after,
-    #btn-sched-filter:hover::after,
-    #btn-flex-filter:hover::after,
-    #btn-dump-filter:hover::after,
-    .sidebar-nav-item.active:hover::after {
-      animation: liquidGlassSheen 0.65s var(--fluid-ease) forwards;
-    }
-
-    .btn-mono:not(:disabled):active,
-    .btn-mono-primary:not(:disabled):active,
-    #btn-header-sync-pill:active,
-    #btn-header-wrapup:active,
-    .sidebar-nav-item:active {
-      animation: liquidGlassPress 0.18s var(--fluid-spring) forwards;
-    }
-
-    /* Fluid glass entrance for modals, bottom dock & cards */
-    #wrapup-modal:not(.hidden) > div,
-    #duel-modal:not(.hidden) > div,
-    #live-voice-modal:not(.hidden) > div,
-    #shortcuts-modal:not(.hidden) > div,
-    #breakdown-preview-modal:not(.hidden) > div,
-    #confirm-modal:not(.hidden) > div,
-    #gdrive-prompt-modal:not(.hidden) > div {
-      animation: liquidGlassFloatIn 0.3s var(--fluid-spring) both !important;
-    }
-
-    #bottom-smart-bar > div > div {
-      transition: transform 0.26s var(--fluid-spring), box-shadow 0.26s var(--fluid-ease), background-color 0.22s ease !important;
-    }
-    #bottom-smart-bar > div > div:focus-within {
-      transform: translate3d(0, -2px, 0);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .btn-mono::after,
-      .btn-mono-primary::after,
-      #btn-header-sync-pill::after,
-      #btn-header-wrapup::after,
-      #btn-all-filter-more::after,
-      #btn-sched-filter::after,
-      #btn-flex-filter::after,
-      #btn-dump-filter::after,
-      .sidebar-nav-item.active::after {
-        animation: none !important;
-        display: none !important;
-      }
-      #wrapup-modal:not(.hidden) > div,
-      #duel-modal:not(.hidden) > div,
-      #live-voice-modal:not(.hidden) > div,
-      #shortcuts-modal:not(.hidden) > div,
-      #breakdown-preview-modal:not(.hidden) > div,
-      #confirm-modal:not(.hidden) > div,
-      #gdrive-prompt-modal:not(.hidden) > div {
-        animation: none !important;
-      }
-    }
-    /* ==================== END SYSTEM-WIDE LIQUID GLASS ANIMATIONS ==================== */
-    [aria-label="View mode"] > button {
-      transition: background-color 0.2s var(--fluid-spring), color 0.18s ease, transform 0.16s var(--fluid-spring) !important;
-    }
-    button:not(:disabled):hover iconify-icon[icon="solar:delete-outline"],
-    button:not(:disabled):active iconify-icon[icon="solar:delete-outline"],
-    .sidebar-nav-item.active iconify-icon[icon="solar:delete-outline"],
-    iconify-icon[icon="solar:delete-outline"]:hover {
-      color: #303030;
-    }
-
-    /* Two-tone secondary layer helper (keeps all icons monochrome) */
-    .sidebar-nav-item,
-    button:not(:disabled) {
-      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.16s var(--fluid-spring);
-    }
-
-    iconify-icon svg .ic-snake-inner,
-    iconify-icon svg [fill="currentColor"] {
-      transition: stroke 0.18s ease, fill 0.18s ease, opacity 0.18s ease;
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: 'Calibri', 'Carlito', 'Segoe UI', Arial, sans-serif;
-    }
-
-    html {
-      scrollbar-gutter: stable;
-    }
-
-    body {
-      background-color: #f2f2f7;
-      background-image:
-        radial-gradient(at 10% 10%, rgba(199, 210, 254, 0.35) 0px, transparent 50%),
-        radial-gradient(at 90% 15%, rgba(254, 215, 170, 0.25) 0px, transparent 48%),
-        radial-gradient(at 50% 95%, rgba(186, 230, 253, 0.30) 0px, transparent 52%);
-      background-attachment: fixed;
-      color: #1c1c1e;
-      margin: 0;
-      -webkit-font-smoothing: antialiased;
-      -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: none;
-      touch-action: manipulation;
-    }
-
-    /* ==================== iOS 27 LIQUID GLASS DESIGN SYSTEM ==================== */
-    header {
-      background-color: rgba(255, 255, 255, 0.84) !important;
-      backdrop-filter: blur(26px) saturate(190%);
-      -webkit-backdrop-filter: blur(26px) saturate(190%);
-      border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
-      box-shadow: none;
-    }
-
-    #app-sidebar {
-      background-color: rgba(255, 255, 255, 0.65) !important;
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
-      border-right: 1px solid rgba(0, 0, 0, 0.06) !important;
-      box-shadow: none;
-    }
-
-    #mobile-top-nav {
-      background-color: rgba(255, 255, 255, 0.68) !important;
-      backdrop-filter: blur(22px) saturate(185%);
-      -webkit-backdrop-filter: blur(22px) saturate(185%);
-      border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
-    }
-
-    .mono-card {
-      background: rgba(255, 255, 255, 0.78) !important;
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      border: 1px solid rgba(0, 0, 0, 0.06) !important;
-      border-radius: 1.25rem !important;
-      box-shadow: 0 4px 20px -6px rgba(0, 0, 0, 0.06);
-      transform: translateZ(0);
-      backface-visibility: hidden;
-      transition: transform 0.22s var(--fluid-ease), box-shadow 0.24s var(--fluid-ease), background-color 0.2s ease;
-    }
-
-    .mono-card:hover,
-    .section-lift:hover {
-      transform: translate3d(0, -1px, 0);
-      background: rgba(255, 255, 255, 0.9) !important;
-      border-color: rgba(0, 0, 0, 0.06) !important;
-      box-shadow: 0 8px 26px -8px rgba(0, 0, 0, 0.09);
-    }
-
-    .sub-section-lift {
-      background-color: rgba(255, 255, 255, 0.68) !important;
-      backdrop-filter: blur(18px) saturate(175%);
-      -webkit-backdrop-filter: blur(18px) saturate(175%);
-      border: 1px solid rgba(0, 0, 0, 0.06) !important;
-      border-radius: 1.1rem !important;
-      box-shadow: none;
-    }
-
-    .btn-mono {
-      background-color: rgba(118, 118, 128, 0.12);
-      border: none !important;
-      color: #1c1c1e;
-      border-radius: 9999px !important;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.35rem;
-      cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.14s var(--fluid-spring);
-    }
-
-    .btn-mono:hover:not(:disabled) {
-      background-color: rgba(118, 118, 128, 0.2);
-    }
-
-    .btn-mono-primary {
-      background-color: rgba(28, 28, 30, 0.12);
-      border: none !important;
-      color: #1c1c1e;
-      border-radius: 9999px !important;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.35rem;
-      cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.14s var(--fluid-spring);
-    }
-
-    .btn-mono-primary:hover:not(:disabled) {
-      background-color: rgba(28, 28, 30, 0.2);
-    }
-
-    .btn-mono:hover:not(:disabled) {
-      background-color: rgba(118, 118, 128, 0.15);
-      border-color: transparent;
-    }
-
-    .btn-mono-primary {
-      background-color: rgba(118, 118, 128, 0.18);
-      border: 1px solid transparent;
-      color: #1c1c1e;
-      border-radius: 9999px !important;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.35rem;
-      cursor: pointer;
-      transition: background-color 0.16s ease, transform 0.14s var(--fluid-spring);
-    }
-
-    .btn-mono-primary:hover:not(:disabled) {
-      background-color: rgba(118, 118, 128, 0.26);
-      border-color: transparent;
-    }
-
-    .btn-mono:focus,
-    .btn-mono:focus-visible,
-    .btn-mono-primary:focus,
-    .btn-mono-primary:focus-visible,
-    .btn-mono:active,
-    .btn-mono-primary:active {
-      outline: none !important;
-      box-shadow: none !important;
-    }
-
-    .btn-mono:active:not(:disabled),
-    .btn-mono-primary:active:not(:disabled) {
-      transform: scale(0.965);
-    }
-
-    .btn-mono:disabled,
-    .btn-mono-primary:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    /* Unified Header iOS Liquid Glass Capsules (Undo/Redo, Local Sync, Wrap-Up) */
-    #header-undo-redo-group,
-    #btn-header-sync-pill,
-    #btn-header-wrapup {
-      border-radius: 9999px !important;
-      background-color: rgba(118, 118, 128, 0.08) !important;
-      border: 1px solid rgba(0, 0, 0, 0.06) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.025) !important;
-      color: #2c2c2e !important;
-    }
-    #btn-header-sync-pill:hover,
-    #btn-header-wrapup:hover {
-      background-color: rgba(118, 118, 128, 0.14) !important;
-    }
-    html.theme-dark #header-undo-redo-group,
-    html.theme-dark #btn-header-sync-pill,
-    html.theme-dark #btn-header-wrapup {
-      background-color: rgba(255, 255, 255, 0.07) !important;
-      border: 1px solid rgba(255, 255, 255, 0.09) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 6px rgba(0, 0, 0, 0.25) !important;
-      color: #e5e5ea !important;
-    }
-    html.theme-dark #btn-header-sync-pill:hover,
-    html.theme-dark #btn-header-wrapup:hover {
-      background-color: rgba(255, 255, 255, 0.12) !important;
-    }
-    html.theme-dark #header-undo-redo-group.divide-x > :not([hidden]) ~ :not([hidden]) {
-      border-color: rgba(255, 255, 255, 0.09) !important;
-    }
-    #header-undo-redo-group.divide-x > :not([hidden]) ~ :not([hidden]) {
-      border-color: rgba(0, 0, 0, 0.06) !important;
-    }
-
-    /* Floating Liquid Glass Bottom Composer */
-    #bottom-smart-bar {
-      background: linear-gradient(to top, rgba(242, 242, 247, 0.88), rgba(242, 242, 247, 0.35), transparent) !important;
-    }
-    #bottom-smart-bar > div > div {
-      background: rgba(255, 255, 255, 0.82) !important;
-      backdrop-filter: blur(28px) saturate(200%);
-      -webkit-backdrop-filter: blur(28px) saturate(200%);
-      border: 1px solid rgba(0, 0, 0, 0.08) !important;
-      border-radius: 1.5rem !important;
-      box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.12) !important;
-    }
-
-    /* Floating Glass Modals */
-    #wrapup-modal > div,
-    #duel-modal > div,
-    #live-voice-modal > div,
-    #shortcuts-modal > div,
-    #breakdown-preview-modal > div,
-    #confirm-modal > div,
-    #gdrive-prompt-modal > div {
-      background: rgba(255, 255, 255, 0.9) !important;
-      backdrop-filter: blur(30px) saturate(200%);
-      -webkit-backdrop-filter: blur(30px) saturate(200%);
-      border: 1px solid rgba(0, 0, 0, 0.08) !important;
-      border-radius: 1.65rem !important;
-      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.2) !important;
-    }
-
-    /* Sidebar Active Pill */
-    .sidebar-nav-item {
-      border-radius: 0.9rem !important;
-    }
-    .sidebar-nav-item.active {
-      background: rgba(118, 118, 128, 0.12) !important;
-      border-color: transparent !important;
-      color: #1c1c1e;
-      box-shadow: none;
-    }
-
-    /* Desktop Outer Wrapper Clean Surface */
-    @media (min-width: 640px) {
-      #view-workspace > .sm\:rounded-2xl {
-        background: transparent !important;
-        border: none !important;
-        padding: 0 !important;
-        box-shadow: none !important;
-      }
-    }
-
-    /* Smooth Pill Search Input */
-    header .rounded-lg.border {
-      border-radius: 9999px !important;
-      background-color: rgba(118, 118, 128, 0.1) !important;
-      border-color: transparent !important;
-    }
-    header .rounded-lg.border:focus-within {
-      background-color: rgba(255, 255, 255, 0.95) !important;
-      border-color: transparent !important;
-      box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.08);
-    }
-
-    /* ==================== FULL iOS 27 / APPLE REMINDERS UNIFIED OVERRIDES ==================== */
-    /* 1. Soft Pill Inputs, Selects & Textareas Everywhere */
-    input[type="text"],
-    input[type="password"],
-    input[type="date"],
-    input[type="time"],
-    select,
-    textarea:not(#smart-input-textarea) {
-      border-radius: 0.9rem !important;
-      border: none !important;
-      background-color: rgba(118, 118, 128, 0.11) !important;
-      color: #1c1c1e !important;
-      transition: background-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    input[type="text"]:focus,
-    input[type="password"]:focus,
-    input[type="date"]:focus,
-    input[type="time"]:focus,
-    select:focus,
-    textarea:not(#smart-input-textarea):focus {
-      outline: none !important;
-      background-color: rgba(118, 118, 128, 0.18) !important;
-      box-shadow: none !important;
-    }
-    html.theme-dark input[type="text"],
-    html.theme-dark input[type="password"],
-    html.theme-dark input[type="date"],
-    html.theme-dark input[type="time"],
-    html.theme-dark select,
-    html.theme-dark textarea:not(#smart-input-textarea) {
-      background-color: rgba(255, 255, 255, 0.11) !important;
-      color: #ffffff !important;
-      border: none !important;
-    }
-    html.theme-dark input[type="text"]:focus,
-    html.theme-dark input[type="password"]:focus,
-    html.theme-dark input[type="date"]:focus,
-    html.theme-dark input[type="time"]:focus,
-    html.theme-dark select:focus,
-    html.theme-dark textarea:not(#smart-input-textarea):focus {
-      background-color: rgba(255, 255, 255, 0.18) !important;
-    }
-
-    /* 2. Floating Glass Filter / Sort / View Segmented Controls */
-    #panel-all > div:first-child,
-    #panel-scheduled > div:first-child,
-    #panel-flexible > div:first-child,
-    #panel-braindump > div:first-child {
-      background-color: transparent !important;
-      border: none !important;
-      padding-left: 0.875rem !important;
-      padding-right: 0.875rem !important;
-    }
-    @media (min-width: 640px) {
-      #panel-all > div:first-child,
-      #panel-scheduled > div:first-child,
-      #panel-flexible > div:first-child,
-      #panel-braindump > div:first-child {
-        padding-left: 1rem !important;
-        padding-right: 1rem !important;
-      }
     }
     #btn-all-filter-more,
     #btn-sched-filter,
@@ -737,25 +334,7 @@
       border: 1px solid rgba(0, 0, 0, 0.06) !important;
       background-color: rgba(118, 118, 128, 0.08) !important;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.025) !important;
-      overflow: hidden;
-    }
-    /* Keep inner split buttons transparent so the capsule reads as one smooth surface */
-    #all-sort-menu-wrap > button,
-    #sched-sort-wrap > button,
-    #flex-sort-wrap > button,
-    #dump-sort-wrap > button {
-      background-color: transparent !important;
-      border-color: rgba(0, 0, 0, 0.06) !important;
-    }
-    #all-sort-menu-wrap > button:hover,
-    #sched-sort-wrap > button:hover,
-    #flex-sort-wrap > button:hover,
-    #dump-sort-wrap > button:hover,
-    #btn-all-filter-more:hover,
-    #btn-sched-filter:hover,
-    #btn-flex-filter:hover,
-    #btn-dump-filter:hover {
-      background-color: rgba(118, 118, 128, 0.12) !important;
+      overflow: visible !important;
     }
     html.theme-dark #btn-all-filter-more,
     html.theme-dark #btn-sched-filter,
@@ -990,10 +569,6 @@
       color: #ffffff !important;
     }
     /* ==================== END FULL iOS 27 OVERRIDES ==================== */
-        radial-gradient(at 50% 92%, rgba(14, 165, 233, 0.14) 0px, transparent 52%) !important;
-      background-attachment: fixed !important;
-      color: #fffff0 !important;
-    }
     html.theme-dark header {
       background-color: rgba(20, 20, 24, 0.62) !important;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
@@ -2724,7 +2299,7 @@
               <span id="all-filter-more-label" class="font-bold text-[#303030] hidden sm:inline">All</span>
               <iconify-icon icon="solar:expand-more" width="12" height="12" class="text-[#71717a] hidden sm:inline"></iconify-icon>
             </button>
-            <div id="all-filter-more-menu" class="hidden absolute left-0 sm:left-auto sm:right-0 top-full mt-1.5 w-44 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
+            <div id="all-filter-more-menu" class="hidden absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
               <button type="button" onclick="setAllTabFilter('all'); closeAllFilterMoreMenu();" id="all-filter-all" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition">All</button>
               <button type="button" onclick="setAllTabFilter('scheduled'); closeAllFilterMoreMenu();" id="all-filter-scheduled" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Scheduled</button>
               <button type="button" onclick="setAllTabFilter('flexible'); closeAllFilterMoreMenu();" id="all-filter-flexible" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Flexible</button>
@@ -2745,7 +2320,7 @@
             <button type="button" onclick="toggleAllTabSortDir()" id="btn-all-sort-dir" title="Toggle Ascending / Descending" class="h-full px-2 text-xs font-bold text-[#303030] hover:bg-[#fafafa] rounded-r-lg inline-flex items-center justify-center tabular-nums transition">
               <span>↑</span>
             </button>
-            <div id="all-sort-menu" class="hidden absolute left-0 sm:left-auto sm:right-0 top-full mt-1.5 w-52 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
+            <div id="all-sort-menu" class="hidden absolute right-0 top-full mt-1.5 w-52 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
               <button type="button" onclick="setAllTabSort('dueTime'); closeAllSortMenu();" id="all-sort-opt-dueTime" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Due Date / Time</button>
               <button type="button" onclick="setAllTabSort('bucket'); closeAllSortMenu();" id="all-sort-opt-bucket" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Category (Scheduled → Dump)</button>
               <button type="button" onclick="setAllTabSort('alpha'); closeAllSortMenu();" id="all-sort-opt-alpha" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Alphabetical (A–Z)</button>
@@ -2787,7 +2362,7 @@
               <span id="sched-filter-label" class="font-bold text-[#303030] hidden sm:inline">All</span>
               <iconify-icon icon="solar:expand-more" width="12" height="12" class="text-[#71717a] hidden sm:inline"></iconify-icon>
             </button>
-            <div id="sched-filter-menu" class="hidden absolute left-0 sm:left-auto sm:right-0 top-full mt-1.5 w-40 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
+            <div id="sched-filter-menu" class="hidden absolute right-0 top-full mt-1.5 w-40 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
               <button type="button" onclick="setSchedFilter('all')" id="sched-filter-all" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition">All</button>
               <button type="button" onclick="setSchedFilter('today')" id="sched-filter-today" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Today</button>
               <button type="button" onclick="setSchedFilter('upcoming')" id="sched-filter-upcoming" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Upcoming</button>
@@ -2802,7 +2377,7 @@
               <iconify-icon icon="solar:expand-more" width="12" height="12" class="text-[#71717a]"></iconify-icon>
             </button>
             <button type="button" onclick="toggleSchedSortDir()" id="btn-sched-sort-dir" class="h-full px-2 text-xs font-bold text-[#303030] hover:bg-[#fafafa] rounded-r-lg inline-flex items-center justify-center tabular-nums transition"><span>↑</span></button>
-            <div id="sched-sort-menu" class="hidden absolute left-0 sm:left-auto sm:right-0 top-full mt-1.5 w-44 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
+            <div id="sched-sort-menu" class="hidden absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
               <button type="button" onclick="setSchedSort('dueTime')" id="sched-sort-dueTime" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition">Date / Time</button>
               <button type="button" onclick="setSchedSort('alpha')" id="sched-sort-alpha" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Alphabetical (A–Z)</button>
               <button type="button" onclick="setSchedSort('recent')" id="sched-sort-recent" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Recently Added</button>
@@ -2837,7 +2412,7 @@
               <span id="flex-filter-label" class="font-bold text-[#303030] hidden sm:inline">All</span>
               <iconify-icon icon="solar:expand-more" width="12" height="12" class="text-[#71717a] hidden sm:inline"></iconify-icon>
             </button>
-            <div id="flex-filter-menu" class="hidden absolute left-0 sm:left-auto sm:right-0 top-full mt-1.5 w-40 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
+            <div id="flex-filter-menu" class="hidden absolute right-0 top-full mt-1.5 w-40 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
               <button type="button" onclick="setFlexFilter('all')" id="flex-filter-all" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition">All</button>
               <button type="button" onclick="setFlexFilter('today')" id="flex-filter-today" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Today</button>
               <button type="button" onclick="setFlexFilter('week')" id="flex-filter-week" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">This Week</button>
@@ -2853,7 +2428,7 @@
               <iconify-icon icon="solar:expand-more" width="12" height="12" class="text-[#71717a]"></iconify-icon>
             </button>
             <button type="button" onclick="toggleFlexSortDir()" id="btn-flex-sort-dir" class="h-full px-2 text-xs font-bold text-[#303030] hover:bg-[#fafafa] rounded-r-lg inline-flex items-center justify-center tabular-nums transition"><span>↑</span></button>
-            <div id="flex-sort-menu" class="hidden absolute left-0 sm:left-auto sm:right-0 top-full mt-1.5 w-44 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
+            <div id="flex-sort-menu" class="hidden absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
               <button type="button" onclick="setFlexSort('endDate')" id="flex-sort-endDate" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition">End Date</button>
               <button type="button" onclick="setFlexSort('alpha')" id="flex-sort-alpha" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Alphabetical (A–Z)</button>
               <button type="button" onclick="setFlexSort('recent')" id="flex-sort-recent" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Recently Added</button>
@@ -2888,7 +2463,7 @@
               <span id="dump-filter-label" class="font-bold text-[#303030] hidden sm:inline">All</span>
               <iconify-icon icon="solar:expand-more" width="12" height="12" class="text-[#71717a] hidden sm:inline"></iconify-icon>
             </button>
-            <div id="dump-filter-menu" class="hidden absolute left-0 sm:left-auto sm:right-0 top-full mt-1.5 w-40 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
+            <div id="dump-filter-menu" class="hidden absolute right-0 top-full mt-1.5 w-40 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
               <button type="button" onclick="setDumpFilter('all')" id="dump-filter-all" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition">All</button>
               <button type="button" onclick="setDumpFilter('checklist')" id="dump-filter-checklist" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">With Checklists</button>
               <button type="button" onclick="setDumpFilter('notes')" id="dump-filter-notes" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Notes Only</button>
@@ -2902,7 +2477,7 @@
               <iconify-icon icon="solar:expand-more" width="12" height="12" class="text-[#71717a]"></iconify-icon>
             </button>
             <button type="button" onclick="toggleDumpSortDir()" id="btn-dump-sort-dir" class="h-full px-2 text-xs font-bold text-[#303030] hover:bg-[#fafafa] rounded-r-lg inline-flex items-center justify-center tabular-nums transition"><span>↑</span></button>
-            <div id="dump-sort-menu" class="hidden absolute left-0 sm:left-auto sm:right-0 top-full mt-1.5 w-44 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
+            <div id="dump-sort-menu" class="hidden absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
               <button type="button" onclick="setDumpSort('recent')" id="dump-sort-recent" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition">Recently Added</button>
               <button type="button" onclick="setDumpSort('alpha')" id="dump-sort-alpha" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Alphabetical (A–Z)</button>
             </div>
@@ -3226,7 +2801,7 @@
               </button>
 
               <button type="button" onclick="handleSmartSubmit()" title="Secondary: Add reminder directly without discussing" class="h-9 px-3.5 rounded-lg border border-[#d4d4d8] bg-[#f3f3f3] hover:bg-[#e7e7e7] text-[#303030] text-xs font-bold leading-none inline-flex items-center justify-center gap-1 shadow-2xs transition shrink-0">
-                <iconify-icon icon="solar:add-circle-outline" width="15" height="15" class="shrink-0 text-[#303030]"></iconify-icon>
+                <iconify-icon icon="solar:add-circle-outline" width="15" height="15" class="shrink-0 text-white"></iconify-icon>
                 <span class="hidden sm:inline leading-none">Add</span>
               </button>
             </div>
@@ -5475,7 +5050,7 @@ Rules for structuring:
       };
       paDiscussEditMode = false;
       renderPADiscussUI();
-      const inp = document.getElementById('pa-discuss-reply-input');
+      const inp = document.getElementById('smart-input-textarea');
       if (inp) inp.focus();
     }
 
@@ -6064,7 +5639,7 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
       } finally {
         paDiscussBusy = false;
         renderPADiscussUI();
-        const inp = document.getElementById('pa-discuss-reply-input');
+        const inp = document.getElementById('smart-input-textarea');
         if (inp) inp.focus();
       }
     }
@@ -9191,6 +8766,57 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
       }
     }
 
+    function shiftItemMinutes(itemId, deltaMins = 30) {
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item || item.bucket !== 'scheduled') return;
+      const [hStr, mStr] = (item.timeStr || '09:30').split(':');
+      const base = new Date(`${item.dateStr || getLocalDateISO(0)}T${String(hStr).padStart(2, '0')}:${String(mStr).padStart(2, '0')}:00`);
+      if (isNaN(base.getTime())) return;
+      base.setMinutes(base.getMinutes() + Number(deltaMins || 30));
+      item.dateStr = formatLocalISOFromMs(base.getTime());
+      item.timeStr = `${String(base.getHours()).padStart(2, '0')}:${String(base.getMinutes()).padStart(2, '0')}`;
+      saveState(true);
+      renderAll();
+      showToast(`Shifted "${item.title}" to ${formatDisplayDate(item.dateStr)} • ${formatTime12h(item.timeStr)}`);
+    }
+
+    function downloadSingleICS(itemId) {
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item) return;
+      const dateIso = (item.dateStr || getLocalDateISO(0)).replace(/-/g, '');
+      const timeRaw = (item.timeStr || '09:30').replace(':', '');
+      const dtStart = `${dateIso}T${timeRaw}00`;
+      const [hStr, mStr] = (item.timeStr || '09:30').split(':');
+      const endDt = new Date(`${item.dateStr || getLocalDateISO(0)}T${String(hStr).padStart(2, '0')}:${String(mStr).padStart(2, '0')}:00`);
+      endDt.setMinutes(endDt.getMinutes() + 30);
+      const dtEnd = `${formatLocalISOFromMs(endDt.getTime()).replace(/-/g, '')}T${String(endDt.getHours()).padStart(2, '0')}${String(endDt.getMinutes()).padStart(2, '0')}00`;
+      const esc = (s) => String(s || '').replace(/[\r\n]+/g, ' ').replace(/[,;]/g, '\\$&');
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//DO1ST//Task Alarm//EN',
+        'BEGIN:VEVENT',
+        `UID:${item.id}@do1st.app`,
+        `DTSTART:${dtStart}`,
+        `DTEND:${dtEnd}`,
+        `SUMMARY:${esc(item.title)}`,
+        `DESCRIPTION:${esc(item.details || 'Scheduled in DO1ST')}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT5M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:Reminder: ${esc(item.title)}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(item.title || 'reminder').replace(/[^a-z0-9]+/gi, '_').slice(0, 40)}.ics`;
+      a.click();
+      showToast(`Downloaded .ics alarm for "${item.title}"`);
+    }
+
     function copySyncCodeToClipboard() {
       try {
         const payload = {
@@ -9928,6 +9554,38 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
     let liveOutputAudioCtx = null;
     let liveCurrentInputText = '';
     let liveCurrentOutputText = '';
+
+    function decodeBase64Bytes(base64Str) {
+      const bin = atob(base64Str || '');
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    function createPCMBlob(float32Data) {
+      const int16 = new Int16Array(float32Data.length);
+      for (let i = 0; i < float32Data.length; i++) {
+        const s = Math.max(-1, Math.min(1, float32Data[i]));
+        int16[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+      }
+      const bytes = new Uint8Array(int16.buffer);
+      let bin = '';
+      for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
+      return { data: btoa(bin), mimeType: 'audio/pcm;rate=16000' };
+    }
+
+    async function decodeRawPCMAudio(uint8Bytes, audioCtx, sampleRate = 24000, numChannels = 1) {
+      const int16 = new Int16Array(uint8Bytes.buffer, uint8Bytes.byteOffset, Math.floor(uint8Bytes.byteLength / 2));
+      const frameCount = Math.floor(int16.length / numChannels);
+      const buffer = audioCtx.createBuffer(numChannels, frameCount, sampleRate);
+      for (let ch = 0; ch < numChannels; ch++) {
+        const channelData = buffer.getChannelData(ch);
+        for (let i = 0; i < frameCount; i++) {
+          channelData[i] = int16[i * numChannels + ch] / 32768.0;
+        }
+      }
+      return buffer;
+    }
 
     function appendLiveTranscript(role, text) {
       const box = document.getElementById('live-voice-transcript');
