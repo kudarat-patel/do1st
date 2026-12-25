@@ -23,10 +23,78 @@
       --fluid-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --fluid-spring: cubic-bezier(0.16, 1, 0.3, 1);
       --ios-font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Carlito', 'Segoe UI', Arial, sans-serif;
-      --ios-glass-blur: blur(28px) saturate(190%);
-      --ios-radius-card: 1.35rem;
+      --ios-glass-blur: blur(34px) saturate(210%);
+      --ios-radius-card: 1.4rem;
       --ios-radius-menu: 1.25rem;
       --ios-radius-pill: 9999px;
+      --glass-rim-light: inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 0 0 0.5px rgba(255, 255, 255, 0.55);
+      --glass-rim-dark: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: var(--ios-font);
+    }
+
+    /* Live Ambient Mesh so Liquid Glass refracts real color & depth */
+    body {
+      position: relative;
+      background-color: #f4f5f8;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: -15%;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(45% 45% at 18% 15%, rgba(125, 211, 252, 0.22) 0%, transparent 70%),
+        radial-gradient(40% 40% at 82% 20%, rgba(196, 181, 253, 0.2) 0%, transparent 70%),
+        radial-gradient(50% 45% at 55% 85%, rgba(167, 243, 208, 0.18) 0%, transparent 72%);
+      filter: blur(55px);
+      animation: ambientMeshDrift 22s ease-in-out infinite alternate;
+    }
+    @keyframes ambientMeshDrift {
+      0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+      100% { transform: translate3d(2%, 2%, 0) scale(1.06); }
+    }
+    html.theme-dark body::before {
+      background:
+        radial-gradient(45% 45% at 18% 12%, rgba(56, 189, 248, 0.14) 0%, transparent 70%),
+        radial-gradient(40% 40% at 84% 22%, rgba(139, 92, 246, 0.14) 0%, transparent 70%),
+        radial-gradient(50% 45% at 50% 88%, rgba(16, 185, 129, 0.1) 0%, transparent 72%);
+      filter: blur(65px);
+    }
+    /* ==================== iOS 27 OLED & CHECKBOX POLISH ==================== */
+    html.theme-dark body,
+    html.theme-dark #main-content-shell {
+      background-color: #09090d !important;
+      background-image: none !important;
+      color: #f5f5f7 !important;
+    }
+    html.theme-dark header,
+    html.theme-dark #app-sidebar,
+    html.theme-dark #mobile-top-nav {
+      background-color: rgba(18, 18, 22, 0.62) !important;
+      backdrop-filter: var(--ios-glass-blur) !important;
+      -webkit-backdrop-filter: var(--ios-glass-blur) !important;
+      border-color: rgba(255, 255, 255, 0.1) !important;
+      box-shadow: var(--glass-rim-dark) !important;
+    }
+    html.theme-dark .mono-card {
+      background: linear-gradient(180deg, rgba(32, 32, 38, 0.66) 0%, rgba(22, 22, 26, 0.56) 100%) !important;
+      backdrop-filter: var(--ios-glass-blur) !important;
+      -webkit-backdrop-filter: var(--ios-glass-blur) !important;
+      border: 1px solid rgba(255, 255, 255, 0.11) !important;
+      border-radius: var(--ios-radius-card) !important;
+      box-shadow: var(--glass-rim-dark), 0 12px 32px -12px rgba(0, 0, 0, 0.55) !important;
+    }
+    html.theme-dark .mono-card:hover,
+    html.theme-dark .section-lift:hover {
+      background: linear-gradient(180deg, rgba(38, 38, 45, 0.74) 0%, rgba(26, 26, 32, 0.64) 100%) !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      transform: translate3d(0, -1.5px, 0) !important;
     }
 
     * {
@@ -103,6 +171,66 @@
       background-color: #ffffff !important;
       border-color: #ffffff !important;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E") !important;
+    }
+
+    /* ==================== iOS LIQUID GLASS HEADER & SEARCH BAR ==================== */
+    header {
+      background: rgba(255, 255, 255, 0.72) !important;
+      backdrop-filter: var(--ios-glass-blur) !important;
+      -webkit-backdrop-filter: var(--ios-glass-blur) !important;
+      border-bottom: none !important;
+      box-shadow: none !important;
+    }
+    html.theme-dark header {
+      background: rgba(14, 14, 18, 0.72) !important;
+      border-bottom: none !important;
+      box-shadow: none !important;
+    }
+    header .ios-search-pill {
+      border-radius: 9999px !important;
+      background: rgba(118, 118, 128, 0.12) !important;
+      border: 1px solid rgba(0, 0, 0, 0.05) !important;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+      padding-left: 0.9rem !important;
+      padding-right: 0.75rem !important;
+    }
+    header .ios-search-pill:focus-within {
+      background: rgba(255, 255, 255, 0.95) !important;
+      border-color: rgba(0, 0, 0, 0.12) !important;
+      box-shadow: 0 4px 16px -6px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    }
+    html.theme-dark header .ios-search-pill {
+      background: rgba(118, 118, 128, 0.22) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    }
+    html.theme-dark header .ios-search-pill:focus-within {
+      background: rgba(44, 44, 48, 0.9) !important;
+      border-color: rgba(255, 255, 255, 0.2) !important;
+      box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    }
+    header #header-undo-redo-group,
+    header #btn-header-sync-pill,
+    header #btn-header-wrapup {
+      border-radius: 9999px !important;
+      background: rgba(118, 118, 128, 0.1) !important;
+      border: 1px solid rgba(0, 0, 0, 0.06) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+    }
+    html.theme-dark header #header-undo-redo-group,
+    html.theme-dark header #btn-header-sync-pill,
+    html.theme-dark header #btn-header-wrapup {
+      background: rgba(118, 118, 128, 0.22) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+      color: #f5f5f7 !important;
+    }
+    html.theme-dark header #header-undo-redo-group {
+      border-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    html.theme-dark header #header-undo-redo-group > button {
+      color: #f5f5f7 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
     }
     /* Crisp SF-style rounded icon strokes + tactile press */
     iconify-icon svg {
@@ -614,6 +742,281 @@
       background-color: rgba(44, 44, 46, 0.94) !important;
       color: #ffffff !important;
     }
+
+    /* ==================== DISCUSSION MODE LIQUID GLASS REDESIGN ==================== */
+    #pa-discuss-modal {
+      background: rgba(255, 255, 255, 0.92) !important;
+      backdrop-filter: blur(18px) saturate(160%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+      contain: layout style;
+    }
+    html.theme-dark #pa-discuss-modal {
+      background: rgba(18, 18, 22, 0.92) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    #pa-discuss-modal .discuss-header {
+      background: rgba(255, 255, 255, 0.72) !important;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+    }
+    html.theme-dark #pa-discuss-modal .discuss-header {
+      background: rgba(255, 255, 255, 0.03) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+    }
+    #pa-discuss-modal .discuss-chat-pane {
+      background: transparent !important;
+      border-color: rgba(0, 0, 0, 0.06) !important;
+      contain: layout style;
+    }
+    html.theme-dark #pa-discuss-modal .discuss-chat-pane {
+      background: rgba(0, 0, 0, 0.14) !important;
+      border-color: rgba(255, 255, 255, 0.07) !important;
+    }
+    #pa-discuss-modal .discuss-quick-bar {
+      background: rgba(255, 255, 255, 0.45) !important;
+      border-top: 1px solid rgba(0, 0, 0, 0.06) !important;
+    }
+    html.theme-dark #pa-discuss-modal .discuss-quick-bar {
+      background: rgba(255, 255, 255, 0.02) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+    }
+    #pa-discuss-modal .discuss-draft-pane {
+      background: transparent !important;
+    }
+    #pa-discuss-preview {
+      border-radius: 1.25rem !important;
+      background: rgba(255, 255, 255, 0.58) !important;
+      border: 1px solid rgba(0, 0, 0, 0.06) !important;
+      box-shadow: var(--glass-rim-light) !important;
+    }
+    html.theme-dark #pa-discuss-preview {
+      background: rgba(255, 255, 255, 0.035) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      box-shadow: var(--glass-rim-dark) !important;
+    }
+    #pa-discuss-preview input[type="text"],
+    #pa-discuss-preview input[type="date"],
+    #pa-discuss-preview input[type="time"] {
+      border-radius: 0.7rem !important;
+      background: rgba(255, 255, 255, 0.8) !important;
+      border: 1px solid rgba(0, 0, 0, 0.08) !important;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease !important;
+    }
+    html.theme-dark #pa-discuss-preview input[type="text"],
+    html.theme-dark #pa-discuss-preview input[type="date"],
+    html.theme-dark #pa-discuss-preview input[type="time"] {
+      background: rgba(255, 255, 255, 0.055) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      color: #f5f5f7 !important;
+    }
+    #pa-discuss-preview input[type="text"]:focus,
+    #pa-discuss-preview input[type="date"]:focus,
+    #pa-discuss-preview input[type="time"]:focus {
+      border-color: rgba(255, 255, 255, 0.28) !important;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06) !important;
+    }
+    html.theme-dark #pa-discuss-preview::-webkit-scrollbar-thumb,
+    html.theme-dark #pa-discuss-messages::-webkit-scrollbar-thumb {
+      background-color: rgba(255, 255, 255, 0.16) !important;
+    }
+    html.theme-dark #pa-discuss-preview::-webkit-scrollbar-thumb:hover,
+    html.theme-dark #pa-discuss-messages::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(255, 255, 255, 0.28) !important;
+    }
+    #pa-discuss-preview .discuss-matrix-card {
+      border-radius: 1rem !important;
+      background: rgba(255, 255, 255, 0.65) !important;
+      border: 1px solid rgba(0, 0, 0, 0.06) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+    }
+    html.theme-dark #pa-discuss-preview .discuss-matrix-card {
+      background: rgba(255, 255, 255, 0.03) !important;
+      border: 1px solid rgba(255, 255, 255, 0.07) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    }
+    #pa-discuss-preview .discuss-seg {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 9999px;
+      background: rgba(118, 118, 128, 0.1);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    html.theme-dark #pa-discuss-preview .discuss-seg {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    #pa-discuss-preview .discuss-seg > button {
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    #pa-discuss-preview .discuss-seg > button.btn-mono-primary {
+      background: rgba(255, 255, 255, 0.92) !important;
+      color: #18181b !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+    }
+    html.theme-dark #pa-discuss-preview .discuss-seg > button.btn-mono-primary {
+      background: rgba(255, 255, 255, 0.14) !important;
+      color: #f5f5f7 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    }
+
+    /* Custom iOS Liquid Glass Time Picker Popover */
+    #ios-time-picker {
+      position: fixed;
+      z-index: 9998;
+      width: 224px;
+      padding: 0.65rem;
+      border-radius: 1.15rem;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      display: none;
+      animation: iosMenuSpring 0.2s var(--fluid-spring) both;
+    }
+    html.theme-dark #ios-time-picker {
+      background: rgba(24, 24, 28, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      color: #f5f5f7;
+    }
+    #ios-time-picker.open {
+      display: block;
+    }
+    .ios-tp-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.85fr;
+      gap: 0.35rem;
+      height: 184px;
+    }
+    .ios-tp-col {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      padding-right: 2px;
+    }
+    .ios-tp-opt {
+      width: 100%;
+      padding: 0.38rem 0.2rem;
+      border-radius: 0.6rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: center;
+      color: #52525b;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s var(--fluid-spring);
+      font-variant-numeric: tabular-nums;
+    }
+    html.theme-dark .ios-tp-opt {
+      color: #a1a1aa;
+    }
+    .ios-tp-opt:hover {
+      background: rgba(118, 118, 128, 0.12);
+      color: #18181b;
+    }
+    html.theme-dark .ios-tp-opt:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: #f5f5f7;
+    }
+    .ios-tp-opt.active {
+      background: #1c1c1e;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    html.theme-dark .ios-tp-opt.active {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* Custom iOS Liquid Glass Date / Calendar Picker Popover */
+    #ios-date-picker {
+      position: fixed;
+      z-index: 9998;
+      width: 268px;
+      padding: 0.75rem;
+      border-radius: 1.15rem;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      display: none;
+      animation: iosMenuSpring 0.2s var(--fluid-spring) both;
+    }
+    html.theme-dark #ios-date-picker {
+      background: rgba(24, 24, 28, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      color: #f5f5f7;
+    }
+    #ios-date-picker.open {
+      display: block;
+    }
+    .ios-dp-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+    .ios-dp-dow {
+      text-align: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #71717a;
+      padding: 0.25rem 0;
+    }
+    .ios-dp-day {
+      height: 30px;
+      border-radius: 0.55rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #303030;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    html.theme-dark .ios-dp-day {
+      color: #d4d4d8;
+    }
+    .ios-dp-day:hover:not(:disabled) {
+      background: rgba(118, 118, 128, 0.14);
+      color: #18181b;
+    }
+    html.theme-dark .ios-dp-day:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+    .ios-dp-day.muted {
+      color: #a1a1aa;
+      opacity: 0.45;
+    }
+    .ios-dp-day.today {
+      border-color: rgba(118, 118, 128, 0.45);
+    }
+    .ios-dp-day.active {
+      background: #1c1c1e;
+      color: #ffffff !important;
+      font-weight: 700;
+    }
+    html.theme-dark .ios-dp-day.active {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #ffffff !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
     /* ==================== END FULL iOS 27 OVERRIDES ==================== */
     html.theme-dark header {
       background-color: rgba(20, 20, 24, 0.62) !important;
@@ -783,12 +1186,33 @@
 
     /* Monochrome Cards & Systemwide Section Hover Lift & Shadow */
     .mono-card {
-      background-color: #ffffff;
-      border: 1px solid #e5e5e5;
-      border-radius: 0.75rem;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.66) 100%);
+      backdrop-filter: var(--ios-glass-blur);
+      -webkit-backdrop-filter: var(--ios-glass-blur);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: var(--ios-radius-card);
+      box-shadow: var(--glass-rim-light), 0 10px 28px -12px rgba(15, 23, 42, 0.08);
       transform: translateZ(0);
       backface-visibility: hidden;
-      transition: transform 0.22s var(--fluid-ease), box-shadow 0.24s var(--fluid-ease), border-color 0.18s ease;
+      transition: transform 0.24s var(--fluid-spring), box-shadow 0.26s var(--fluid-ease), border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .mono-card:hover,
+    .section-lift:hover {
+      transform: translate3d(0, -2px, 0);
+      border-color: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--glass-rim-light), 0 16px 34px -12px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Glass Header & Sidebar in Light Mode */
+    html:not(.theme-dark) header,
+    html:not(.theme-dark) #app-sidebar,
+    html:not(.theme-dark) #mobile-top-nav {
+      background-color: rgba(255, 255, 255, 0.66) !important;
+      backdrop-filter: var(--ios-glass-blur) !important;
+      -webkit-backdrop-filter: var(--ios-glass-blur) !important;
+      border-color: rgba(0, 0, 0, 0.06) !important;
+      box-shadow: var(--glass-rim-light);
     }
 
     .mono-card:hover,
@@ -1756,26 +2180,43 @@
 
     input[type="date"]::-webkit-calendar-picker-indicator,
     input[type="time"]::-webkit-calendar-picker-indicator {
-      opacity: 0.55;
-      cursor: pointer;
-      padding: 2px;
-      border-radius: 0.35rem;
-      transition: opacity 0.15s ease, background-color 0.15s ease;
-    }
-
-    input[type="date"]::-webkit-calendar-picker-indicator:hover,
-    input[type="time"]::-webkit-calendar-picker-indicator:hover {
-      opacity: 1;
-      background-color: #e5e5e5;
+      display: none !important;
+      -webkit-appearance: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      width: 0 !important;
+      height: 0 !important;
     }
 
     /* Hide native horizontal scrollbar on the bottom composer's Try chips */
     #example-chips-row {
       -ms-overflow-style: none;
       scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
     }
     #example-chips-row::-webkit-scrollbar {
       display: none;
+    }
+
+    /* Smooth iOS Momentum Scrolling & Overscroll Containment Across All Modules */
+    #mobile-top-nav,
+    #pa-discuss-messages,
+    #pa-discuss-preview,
+    #live-logs-list,
+    #live-voice-transcript,
+    #breakdown-preview-list,
+    #wrapup-candidates-list,
+    #wrapup-modal,
+    #duel-modal {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    #pa-discuss-messages,
+    #pa-discuss-preview {
+      will-change: scroll-position;
+      transform: translateZ(0);
+      contain: layout style;
     }
 
     /* Slim, Arrow-Free Theme-Matched Scrollbars */
@@ -1794,6 +2235,12 @@
     }
     *::-webkit-scrollbar-thumb:hover {
       background-color: #a1a1aa;
+    }
+    html.theme-dark *::-webkit-scrollbar-thumb {
+      background-color: rgba(255, 255, 255, 0.16);
+    }
+    html.theme-dark *::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(255, 255, 255, 0.28);
     }
     *::-webkit-scrollbar-button {
       display: none;
@@ -2196,26 +2643,69 @@
     #mobile-top-nav::-webkit-scrollbar {
       display: none;
     }
+    #mobile-top-nav > div {
+      padding-top: 0.45rem !important;
+      padding-bottom: 0.45rem !important;
+      gap: 0.25rem !important;
+    }
     #mobile-top-nav .nav-tab-item {
       display: inline-flex !important;
       flex-direction: row !important;
       align-items: center !important;
       justify-content: center !important;
       gap: 0.4rem !important;
-      padding: 0.65rem 0.85rem !important;
-      font-size: 0.85rem !important;
+      padding: 0.42rem 0.78rem !important;
+      font-size: 0.8rem !important;
+      font-weight: 600 !important;
       line-height: 1 !important;
       white-space: nowrap !important;
       flex-shrink: 0 !important;
       width: auto !important;
+      border-radius: 9999px !important;
+      border: 1px solid transparent !important;
+      color: #636366 !important;
+      background-color: transparent !important;
+      transition: transform 0.2s var(--fluid-spring), background-color 0.2s ease, border-color 0.2s ease, color 0.18s ease, box-shadow 0.2s ease !important;
     }
     #mobile-top-nav .nav-tab-item span {
       white-space: nowrap !important;
       line-height: 1 !important;
     }
+    #mobile-top-nav .nav-tab-item:hover {
+      background-color: rgba(118, 118, 128, 0.1) !important;
+      color: #1c1c1e !important;
+    }
+    #mobile-top-nav .nav-tab-item.active {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(242, 242, 247, 0.88) 100%) !important;
+      border-color: rgba(0, 0, 0, 0.07) !important;
+      color: #1c1c1e !important;
+      font-weight: 700 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 8px -2px rgba(0, 0, 0, 0.1) !important;
+    }
     html.theme-dark #mobile-top-nav {
-      background-color: #141416 !important;
-      border-color: #2f2f35 !important;
+      background-color: rgba(12, 12, 14, 0.72) !important;
+      backdrop-filter: var(--ios-glass-blur) !important;
+      -webkit-backdrop-filter: var(--ios-glass-blur) !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    html:not(.theme-dark) header,
+    html:not(.theme-dark) #mobile-top-nav {
+      border: none !important;
+      box-shadow: none !important;
+    }
+    html.theme-dark #mobile-top-nav .nav-tab-item {
+      color: #a1a1aa !important;
+    }
+    html.theme-dark #mobile-top-nav .nav-tab-item:hover {
+      background-color: rgba(255, 255, 255, 0.07) !important;
+      color: #f5f5f7 !important;
+    }
+    html.theme-dark #mobile-top-nav .nav-tab-item.active {
+      background: rgba(255, 255, 255, 0.14) !important;
+      border-color: rgba(255, 255, 255, 0.16) !important;
+      color: #ffffff !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px -4px rgba(0, 0, 0, 0.5) !important;
     }
     html.theme-dark .nav-tab-item {
       color: #b4b4a4;
@@ -2225,7 +2715,6 @@
     }
     html.theme-dark .nav-tab-item.active {
       color: #fffff0;
-      border-bottom-color: #fffff0;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2251,95 +2740,16 @@
   <!-- Mobile Sidebar Backdrop -->
   <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 z-40 bg-neutral-900/30 backdrop-blur-[1px] md:hidden"></div>
 
-  <!-- ==================== LEFT SIDEBAR (DESKTOP ONLY) ==================== -->
-  <aside id="app-sidebar" class="hidden md:flex md:fixed md:inset-y-0 md:left-0 md:translate-x-0 z-50 w-64 bg-white border-r border-[#e5e5e5] flex-col transition-all duration-200 ease-out">
-    <!-- 1. Brand Monogram, Title & Subtitle -->
-    <div class="sidebar-brand-row h-14 px-4 flex items-center justify-between gap-2 shrink-0">
-      <div class="flex items-center gap-2.5 min-w-0 flex-1">
-        <button type="button" onclick="toggleDesktopSidebar()" title="Toggle sidebar" class="w-8 h-8 rounded-lg bg-[#f3f3f3] hover:bg-[#e7e7e7] border border-[#e5e5e5] text-[#303030] flex items-center justify-center font-bold text-xs shrink-0 select-none transition">
-          <span id="brand-monogram">D</span>
-        </button>
-        <div class="sidebar-hide-collapsed min-w-0 flex flex-col justify-center">
-          <h1 id="workspace-title" class="text-[15px] font-bold leading-tight tracking-tight text-[#303030] truncate max-w-[160px] select-none">DO1ST</h1>
-          <p id="workspace-subtitle" class="text-xs font-medium leading-tight text-[#71717a] truncate max-w-[175px] select-none">Do 1st • Your Virtual Dost</p>
-        </div>
-      </div>
-      <button type="button" id="sidebar-collapse-btn" onclick="toggleDesktopSidebar()" title="Minimize sidebar to icons" class="hidden md:inline-flex sidebar-hide-collapsed w-7 h-7 rounded-lg items-center justify-center text-[#71717a] hover:text-[#303030] hover:bg-[#f3f3f3] transition shrink-0">
-        <iconify-icon icon="solar:menu-outline" width="17" height="17"></iconify-icon>
-      </button>
-      <button type="button" onclick="toggleMobileSidebar(false)" class="md:hidden btn-mono w-7 h-7 p-0 shrink-0" title="Close menu">
-        <iconify-icon icon="solar:close" width="16" height="16"></iconify-icon>
-      </button>
-    </div>
-
-    <!-- 2. Sidebar Navigation Menu -->
-    <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-4" role="tablist" aria-label="Workspace Sections">
-      <div class="space-y-1">
-        <div class="sidebar-hide-collapsed px-2.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#a1a1aa]">Workspace</div>
-        <button type="button" onclick="selectWorkspaceTab('all'); toggleMobileSidebar(false);" id="bucket-tab-all" role="tab" data-tooltip="All" class="sidebar-nav-item active">
-          <span class="inline-flex items-center gap-2.5 min-w-0">
-            <iconify-icon icon="solar:widget-outline" width="18" height="18"></iconify-icon>
-            <span id="label-bucket-all" ondblclick="renameBucketLabel('all', event)" class="sidebar-hide-collapsed truncate">All</span>
-          </span>
-          <span id="count-bucket-all" class="sidebar-hide-collapsed text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-white border border-[#e5e5e5] text-[#52525b] tabular-nums">0</span>
-        </button>
-
-        <button type="button" onclick="selectWorkspaceTab('scheduled'); toggleMobileSidebar(false);" id="bucket-tab-scheduled" role="tab" data-tooltip="Scheduled" class="sidebar-nav-item">
-          <span class="inline-flex items-center gap-2.5 min-w-0">
-            <iconify-icon icon="solar:clock-outline" width="18" height="18"></iconify-icon>
-            <span id="label-bucket-scheduled" ondblclick="renameBucketLabel('scheduled', event)" class="sidebar-hide-collapsed truncate">Scheduled</span>
-          </span>
-          <span id="count-bucket-scheduled" class="sidebar-hide-collapsed text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-white border border-[#e5e5e5] text-[#52525b] tabular-nums">0</span>
-        </button>
-
-        <button type="button" onclick="selectWorkspaceTab('flexible'); toggleMobileSidebar(false);" id="bucket-tab-flexible" role="tab" data-tooltip="Flexible Tasks" class="sidebar-nav-item">
-          <span class="inline-flex items-center gap-2.5 min-w-0">
-            <iconify-icon icon="solar:calendar-month-outline" width="18" height="18"></iconify-icon>
-            <span id="label-bucket-flexible" ondblclick="renameBucketLabel('flexible', event)" class="sidebar-hide-collapsed truncate">Flexible Tasks</span>
-          </span>
-          <span id="count-bucket-flexible" class="sidebar-hide-collapsed text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-white border border-[#e5e5e5] text-[#52525b] tabular-nums">0</span>
-        </button>
-
-        <button type="button" onclick="selectWorkspaceTab('braindump'); toggleMobileSidebar(false);" id="bucket-tab-braindump" role="tab" data-tooltip="Brain Dump" class="sidebar-nav-item">
-          <span class="inline-flex items-center gap-2.5 min-w-0">
-            <iconify-icon icon="solar:description-outline" width="18" height="18"></iconify-icon>
-            <span id="label-bucket-braindump" ondblclick="renameBucketLabel('braindump', event)" class="sidebar-hide-collapsed truncate">Brain Dump</span>
-          </span>
-          <span id="count-bucket-braindump" class="sidebar-hide-collapsed text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-white border border-[#e5e5e5] text-[#52525b] tabular-nums">0</span>
-        </button>
-
-        <button type="button" onclick="switchMainView('bin'); toggleMobileSidebar(false);" id="nav-btn-bin" role="tab" data-tooltip="Recovery Bin" class="sidebar-nav-item">
-          <span class="inline-flex items-center gap-2.5 min-w-0">
-            <iconify-icon icon="solar:delete-outline" width="18" height="18"></iconify-icon>
-            <span class="sidebar-hide-collapsed truncate">Recovery Bin</span>
-        </span>
-        <span id="nav-bin-badge" class="sidebar-hide-collapsed hidden inline-flex items-center justify-center h-4 px-1.5 text-[11px] leading-none font-bold rounded-md bg-[#f3f3f3] border border-[#e5e5e5] text-rose-700">0</span>
-      </button>
-    </div>
-  </nav>
-
-    <!-- 3. Bottom-Pinned System Footer (Settings) -->
-    <div class="shrink-0 px-3 py-3 border-t border-[#f3f3f3] space-y-1">
-      <button type="button" onclick="switchMainView('settings'); toggleMobileSidebar(false);" id="nav-btn-settings" role="tab" data-tooltip="Settings" class="sidebar-nav-item">
-        <span class="inline-flex items-center gap-2.5 min-w-0">
-          <iconify-icon icon="solar:settings-outline" width="18" height="18"></iconify-icon>
-          <span class="sidebar-hide-collapsed truncate">Settings</span>
-        </span>
-      </button>
-    </div>
-  </aside>
-
-  <!-- ==================== RIGHT MAIN CONTENT SHELL ==================== -->
-  <div id="main-content-shell" class="flex-1 min-w-0 flex flex-col md:pl-64 transition-all duration-200 ease-out">
+  <!-- ==================== RIGHT MAIN CONTENT SHELL (FULL WIDTH) ==================== -->
+  <div id="main-content-shell" class="flex-1 min-w-0 flex flex-col transition-all duration-200 ease-out">
     <!-- Top Monochrome Header Bar -->
-    <header class="sticky top-0 z-50 md:z-30 h-14 bg-white border-b border-[#e5e5e5] flex items-center shrink-0">
+    <header class="sticky top-0 z-50 md:z-30 h-14 bg-white flex items-center shrink-0">
       <div class="max-w-5xl w-full mx-auto px-2.5 sm:px-5 flex items-center justify-between gap-1.5 sm:gap-3 overflow-hidden">
         <!-- Global Instant Search Bar (Ctrl+K) -->
-        <div class="h-8 sm:h-9 flex-1 min-w-0 px-2 sm:px-2.5 rounded-lg border border-[#e5e5e5] bg-[#fafafa] hover:bg-[#f3f3f3] focus-within:bg-white focus-within:border-[#303030] flex items-center gap-1.5 sm:gap-2 transition">
+        <div class="ios-search-pill h-9 flex-1 min-w-0 px-3 rounded-full border border-[#e5e5e5] bg-[#fafafa] hover:bg-[#f3f3f3] focus-within:bg-white focus-within:border-[#303030] flex items-center gap-2 transition">
           <iconify-icon icon="solar:search" width="15" height="15" class="text-[#71717a] shrink-0"></iconify-icon>
           <input type="text" id="global-search-input" oninput="handleGlobalSearch(this.value)" placeholder="Search..." class="w-full min-w-0 bg-transparent text-[13px] font-medium text-[#303030] placeholder-[#71717a] focus:outline-none" />
           <button type="button" id="global-search-clear" onclick="clearGlobalSearch()" class="hidden text-xs font-bold text-[#71717a] hover:text-[#303030]">&times;</button>
-          <kbd class="hidden md:inline-flex items-center justify-center h-5 px-1.5 rounded border border-[#e5e5e5] bg-white text-[10px] font-semibold text-[#71717a] shrink-0">Ctrl K</kbd>
         </div>
 
         <!-- Right Controls: Divided Undo/Redo + Sync Status Pill + Wrap-Up -->
@@ -2366,32 +2776,39 @@
       </div>
     </header>
 
-    <!-- Mobile Horizontal Navigation Tab Bar (Right under Search Bar on tight screens) -->
-    <nav id="mobile-top-nav" class="md:hidden sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-40 bg-white border-b border-[#e5e5e5] overflow-x-auto flex items-center px-2 gap-1 shrink-0" role="tablist" aria-label="Mobile Navigation">
-      <button type="button" onclick="selectWorkspaceTab('all')" id="mob-tab-all" class="nav-tab-item active">
-        <iconify-icon icon="solar:widget-outline" width="15" height="15"></iconify-icon>
-        <span>All</span>
-      </button>
-      <button type="button" onclick="selectWorkspaceTab('scheduled')" id="mob-tab-scheduled" class="nav-tab-item">
-        <iconify-icon icon="solar:clock-outline" width="15" height="15"></iconify-icon>
-        <span>Scheduled</span>
-      </button>
-      <button type="button" onclick="selectWorkspaceTab('flexible')" id="mob-tab-flexible" class="nav-tab-item">
-        <iconify-icon icon="solar:calendar-month-outline" width="15" height="15"></iconify-icon>
-        <span>Flexible</span>
-      </button>
-      <button type="button" onclick="selectWorkspaceTab('braindump')" id="mob-tab-braindump" class="nav-tab-item">
-        <iconify-icon icon="solar:description-outline" width="15" height="15"></iconify-icon>
-        <span>Brain Dump</span>
-      </button>
-      <button type="button" onclick="switchMainView('bin')" id="mob-tab-bin" class="nav-tab-item">
-        <iconify-icon icon="solar:delete-outline" width="15" height="15"></iconify-icon>
-        <span>Bin</span>
-      </button>
-      <button type="button" onclick="switchMainView('settings')" id="mob-tab-settings" class="nav-tab-item">
-        <iconify-icon icon="solar:settings-outline" width="15" height="15"></iconify-icon>
-        <span>Settings</span>
-      </button>
+    <!-- Unified Horizontal Navigation Tab Bar (Below Search Bar on Desktop & Mobile) -->
+    <nav id="mobile-top-nav" class="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-40 bg-white overflow-x-auto shrink-0" role="tablist" aria-label="Workspace Navigation">
+      <div class="max-w-5xl mx-auto px-2.5 sm:px-5 flex items-center gap-1">
+        <button type="button" onclick="selectWorkspaceTab('all')" id="mob-tab-all" class="nav-tab-item active">
+          <iconify-icon icon="solar:widget-outline" width="15" height="15"></iconify-icon>
+          <span>All</span>
+          <span id="count-bucket-all" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-black/[0.06] dark:bg-white/[0.1] text-[#52525b] dark:text-[#e5e5ea] tabular-nums">0</span>
+        </button>
+        <button type="button" onclick="selectWorkspaceTab('scheduled')" id="mob-tab-scheduled" class="nav-tab-item">
+          <iconify-icon icon="solar:clock-outline" width="15" height="15"></iconify-icon>
+          <span>Scheduled</span>
+          <span id="count-bucket-scheduled" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-black/[0.06] dark:bg-white/[0.1] text-[#52525b] dark:text-[#e5e5ea] tabular-nums">0</span>
+        </button>
+        <button type="button" onclick="selectWorkspaceTab('flexible')" id="mob-tab-flexible" class="nav-tab-item">
+          <iconify-icon icon="solar:calendar-month-outline" width="15" height="15"></iconify-icon>
+          <span>Flexible Tasks</span>
+          <span id="count-bucket-flexible" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-black/[0.06] dark:bg-white/[0.1] text-[#52525b] dark:text-[#e5e5ea] tabular-nums">0</span>
+        </button>
+        <button type="button" onclick="selectWorkspaceTab('braindump')" id="mob-tab-braindump" class="nav-tab-item">
+          <iconify-icon icon="solar:description-outline" width="15" height="15"></iconify-icon>
+          <span>Brain Dump</span>
+          <span id="count-bucket-braindump" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-black/[0.06] dark:bg-white/[0.1] text-[#52525b] dark:text-[#e5e5ea] tabular-nums">0</span>
+        </button>
+        <button type="button" onclick="switchMainView('bin')" id="mob-tab-bin" class="nav-tab-item">
+          <iconify-icon icon="solar:delete-outline" width="15" height="15"></iconify-icon>
+          <span>Recovery Bin</span>
+          <span id="nav-bin-badge" class="hidden inline-flex items-center justify-center h-4 px-1.5 text-[10px] leading-none font-bold rounded-full bg-[#f3f3f3] border border-[#e5e5e5] text-rose-700 tabular-nums">0</span>
+        </button>
+        <button type="button" onclick="switchMainView('settings')" id="mob-tab-settings" class="nav-tab-item ml-auto">
+          <iconify-icon icon="solar:settings-outline" width="15" height="15"></iconify-icon>
+          <span>Settings</span>
+        </button>
+      </div>
     </nav>
 
   <!-- ==================== MAIN VIEW 1: WORKSPACE ==================== -->
@@ -2824,24 +3241,24 @@
   </main>
 
   <!-- ==================== STICKY BOTTOM SMART MULTILINGUAL INPUT BAR ==================== -->
-  <div id="bottom-smart-bar" class="fixed bottom-0 inset-x-0 md:left-64 z-30 pointer-events-none bg-gradient-to-t from-white via-white/95 to-transparent pt-2">
+  <div id="bottom-smart-bar" class="fixed bottom-0 inset-x-0 z-30 pointer-events-none bg-gradient-to-t from-white via-white/95 to-transparent pt-2">
     <div class="max-w-5xl mx-auto px-2.5 sm:px-5 pb-[max(0.65rem,env(safe-area-inset-bottom))] pointer-events-auto">
       <!-- Single Unified Panel (Discussion Drawer + Chips + Typing Bar) -->
       <div class="composer-dock bg-white rounded-xl border border-[#e4e4e7] shadow-[0_12px_36px_-12px_rgba(0,0,0,0.14)] overflow-hidden flex flex-col">
         <!-- Expandable Inline DO1ST PA Discussion Drawer -->
         <div id="pa-discuss-modal" class="hidden bg-white border-b border-[#ececee] flex flex-col max-h-[72vh] transition-[max-height] duration-300 ease-out">
           <!-- Minimal Studio Header Bar -->
-          <div class="px-5 py-2.5 bg-white/95 backdrop-blur-md border-b border-[#ececee] flex items-center justify-between gap-3 shrink-0">
-            <h3 class="text-sm font-bold text-[#18181b] tracking-tight truncate inline-flex items-center gap-1.5">
-              <iconify-icon icon="solar:sparkles-outline" width="15" height="15"></iconify-icon>
+          <div class="discuss-header px-5 py-3 backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
+            <h3 class="text-sm font-bold text-[#18181b] tracking-tight truncate inline-flex items-center gap-2">
+              <iconify-icon icon="solar:sparkles-outline" width="16" height="16"></iconify-icon>
               <span>Discussion Mode</span>
             </h3>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="resetPADiscussConversation()" title="Clear chat & start fresh" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#f4f4f5] hover:bg-[#e4e4e7] text-[11px] font-semibold text-[#18181b] transition">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="resetPADiscussConversation()" title="Clear chat & start fresh" class="btn-mono h-8 px-3 text-[11px]">
                 <iconify-icon icon="solar:refresh-outline" width="13" height="13"></iconify-icon>
                 <span>Reset</span>
               </button>
-              <button type="button" onclick="closePADiscussModal()" title="Collapse discussion" class="p-1.5 rounded-lg bg-[#f4f4f5] hover:bg-[#e4e4e7] text-[#52525b] hover:text-[#18181b] transition">
+              <button type="button" onclick="closePADiscussModal()" title="Collapse discussion" class="btn-mono h-8 w-8 p-0">
                 <iconify-icon icon="solar:close" width="15" height="15"></iconify-icon>
               </button>
             </div>
@@ -2850,10 +3267,10 @@
           <!-- Split Body: Stacked (Edit Task above, Discussion under) on Mobile/Tight screens; Side-by-side on Large Desktop -->
           <div class="grid grid-cols-1 lg:grid-cols-12 min-h-0 flex-1 overflow-hidden">
             <!-- Discussion Chat Messages & Quick Reply Chips (Under on mobile/tight, Left on desktop) -->
-            <div class="order-2 lg:order-1 lg:col-span-7 flex flex-col justify-between h-full min-h-0 bg-[#fafafa] border-t lg:border-t-0 lg:border-r border-[#ececee]">
+            <div class="discuss-chat-pane order-2 lg:order-1 lg:col-span-7 flex flex-col justify-between h-full min-h-0 border-t lg:border-t-0 lg:border-r">
               <div id="pa-discuss-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3 max-h-[28vh] lg:max-h-[48vh]"></div>
 
-              <div class="mt-auto px-4 py-2.5 bg-white border-t border-[#ececee] flex flex-wrap items-center gap-1.5 shrink-0">
+              <div class="discuss-quick-bar mt-auto px-4 py-2.5 flex flex-wrap items-center gap-1.5 shrink-0">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-[#71717a] mr-1">Quick</span>
                 <button type="button" onclick="sendQuickPAReply('Suggest timings')" class="btn-mono px-2.5 py-1 text-[11px]">
                   <iconify-icon icon="solar:clock-outline" width="13" height="13"></iconify-icon>
@@ -2865,13 +3282,13 @@
             </div>
 
             <!-- Live Structured Task Draft Card (Above on mobile/tight, Right on desktop) -->
-            <div class="order-1 lg:order-2 lg:col-span-5 bg-white flex flex-col p-3.5 sm:p-4 gap-3 max-h-[42vh] lg:max-h-[58vh] min-h-0 overflow-hidden min-w-0">
-              <div id="pa-discuss-preview" class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-gutter:stable] p-4 rounded-xl bg-[#fafafa] border border-[#e4e4e7] text-xs space-y-3 min-w-0"></div>
+            <div class="discuss-draft-pane order-1 lg:order-2 lg:col-span-5 flex flex-col p-3.5 sm:p-4 gap-3 max-h-[42vh] lg:max-h-[58vh] min-h-0 overflow-hidden min-w-0">
+              <div id="pa-discuss-preview" class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-gutter:stable] p-4 text-xs space-y-3 min-w-0"></div>
 
               <!-- Confirm / Cancel Footer -->
               <div class="flex items-center justify-between gap-2 pt-1 shrink-0">
-                <button type="button" onclick="closePADiscussModal()" class="px-4 py-2 rounded-lg bg-white hover:bg-[#fafafa] border border-[#e5e5e5] text-[#52525b] text-xs font-semibold transition">Cancel</button>
-                <button type="button" onclick="confirmSavePADiscussTask()" id="btn-pa-discuss-save" class="btn-mono-primary px-5 py-2.5 text-xs rounded-lg">
+                <button type="button" onclick="closePADiscussModal()" class="btn-mono px-4 py-2 text-xs">Cancel</button>
+                <button type="button" onclick="confirmSavePADiscussTask()" id="btn-pa-discuss-save" class="btn-mono-primary px-5 py-2 text-xs">
                   <iconify-icon icon="solar:add-circle-outline" width="14" height="14"></iconify-icon>
                   <span>Confirm &amp; Save</span>
                 </button>
@@ -4007,7 +4424,7 @@
       setTimeout(() => {
         appState.viewMode = nextMode;
         saveState(false);
-        applyViewModeClasses();
+        renderAll();
         listIds.forEach(id => {
           const el = document.getElementById(id);
           if (!el) return;
@@ -5416,28 +5833,32 @@ Rules for structuring:
 
           const rangeDatesCsv = rangeDates.join(',');
           const draftMatrixHTML = hasEndWindow ? `
-            <div class="p-2.5 rounded-xl bg-white border border-[#e5e5e5] space-y-2.5">
+            <div class="discuss-matrix-card p-3 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-sky-800">Multiple Reminders</span>
-                <span class="text-[10px] font-semibold text-[#71717a]">${isSingleDayFlex ? escapeHTML(formatDisplayDate(startDateVal)) : `${escapeHTML(formatDisplayDate(startDateVal))} → ${escapeHTML(formatDisplayDate(endDateVal))}`}</span>
+                <span class="text-[10px] font-semibold text-[#71717a] tabular-nums">${isSingleDayFlex ? escapeHTML(formatDisplayDate(startDateVal)) : `${escapeHTML(formatDisplayDate(startDateVal))} → ${escapeHTML(formatDisplayDate(endDateVal))}`}</span>
               </div>
 
               ${!isSingleDayFlex ? `
-                <div class="space-y-1">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-[10px] font-semibold text-[#71717a]">Reminder Date:</span>
-                    <button type="button" onclick="setDraftFlexDateMode('everyday', '${rangeDatesCsv}')" class="${dateMode==='everyday' ? 'btn-mono-primary' : 'btn-mono'} px-2.5 py-0.5 text-[10px]">Every Day</button>
-                    <button type="button" onclick="setDraftFlexDateMode('custom', '${rangeDatesCsv}')" class="${dateMode==='custom' ? 'btn-mono-primary' : 'btn-mono'} px-2.5 py-0.5 text-[10px]">Custom</button>
+                <div class="space-y-1.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[10px] font-semibold text-[#71717a]">Reminder Date</span>
+                    <div class="discuss-seg">
+                      <button type="button" onclick="setDraftFlexDateMode('everyday', '${rangeDatesCsv}')" class="${dateMode==='everyday' ? 'btn-mono-primary' : 'btn-mono'} px-2.5 py-0.5 text-[10px]">Every Day</button>
+                      <button type="button" onclick="setDraftFlexDateMode('custom', '${rangeDatesCsv}')" class="${dateMode==='custom' ? 'btn-mono-primary' : 'btn-mono'} px-2.5 py-0.5 text-[10px]">Custom</button>
+                    </div>
                   </div>
                   ${datePickerHTML}
                 </div>
               ` : ''}
 
-              <div class="space-y-1.5 pt-1 border-t border-[#e5e5e5]">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-[10px] font-semibold text-[#71717a]">Reminder Time:</span>
-                  <button type="button" onclick="setDraftFlexTimeMode('same')" class="${timeMode==='same' ? 'btn-mono-primary' : 'btn-mono'} px-2.5 py-0.5 text-[10px]">Same Time</button>
-                  ${!isSingleDayFlex ? `<button type="button" onclick="setDraftFlexTimeMode('perDate')" class="${timeMode==='perDate' ? 'btn-mono-primary' : 'btn-mono'} px-2.5 py-0.5 text-[10px]">Different Time per Date</button>` : ''}
+              <div class="space-y-2 pt-2 border-t border-[#e5e5e5]">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[10px] font-semibold text-[#71717a]">Reminder Time</span>
+                  <div class="discuss-seg">
+                    <button type="button" onclick="setDraftFlexTimeMode('same')" class="${timeMode==='same' ? 'btn-mono-primary' : 'btn-mono'} px-2.5 py-0.5 text-[10px]">Same Time</button>
+                    ${!isSingleDayFlex ? `<button type="button" onclick="setDraftFlexTimeMode('perDate')" class="${timeMode==='perDate' ? 'btn-mono-primary' : 'btn-mono'} px-2.5 py-0.5 text-[10px]">Per Date</button>` : ''}
+                  </div>
                 </div>
                 ${(timeMode === 'perDate' && !isSingleDayFlex) ? perDateTimeHTML : sameTimeHTML}
               </div>
@@ -6900,7 +7321,7 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
               type="text"
               placeholder="+ Add checklist item..."
               onkeydown="if(event.key==='Enter'){event.preventDefault(); quickAddSubtaskToItem('${item.id}', this);}"
-              class="w-full text-[11px] placeholder-[#9ca3af] text-[#303030] px-3 py-1.5 focus:outline-none"
+              class="w-full text-[11px] placeholder-[#9ca3af] text-[#303030] px-3.5 py-1.5 rounded-full focus:outline-none"
             />
           </div>
         </div>
@@ -7731,6 +8152,7 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
     function renderItemCardHTML(item) {
       const cm = getConsequenceMirror(item);
       const isEditing = inlineEditingItemId === item.id;
+      const isGrid = appState.viewMode === 'grid';
 
       let metaHTML = '';
       let matrixHTML = '';
@@ -7777,17 +8199,17 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
       return `
         <article onclick="if(event.target.closest('button, input, textarea, select, label, a')) return; openEditModal('${item.id}');" title="Click or tap card to edit" class="mono-card p-3.5 flex flex-col justify-between gap-2 h-full cursor-pointer">
           <div class="space-y-1.5">
-            <div class="flex items-start lg:items-center justify-between gap-2.5">
-              <div class="flex items-start lg:items-center gap-2.5 min-w-0 flex-1">
-                <button type="button" onclick="toggleItemCompleted('${item.id}')" class="mono-check shrink-0 mt-0.5 lg:mt-0 ${item.completed ? 'checked' : ''}"></button>
-                <div class="min-w-0 flex-1 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-1.5 lg:gap-2.5">
-                  <div class="min-w-0 flex-1">
+            <div class="flex items-start ${isGrid ? '' : 'lg:items-center'} justify-between gap-2.5">
+              <div class="flex items-start ${isGrid ? '' : 'lg:items-center'} gap-2.5 min-w-0 flex-1">
+                <button type="button" onclick="toggleItemCompleted('${item.id}')" class="mono-check shrink-0 mt-0.5 ${isGrid ? '' : 'lg:mt-0'} ${item.completed ? 'checked' : ''}"></button>
+                <div class="min-w-0 flex-1 flex flex-col ${isGrid ? 'items-start' : 'lg:flex-row lg:items-center lg:justify-between'} gap-1.5 ${isGrid ? '' : 'lg:gap-2.5'}">
+                  <div class="min-w-0 ${isGrid ? 'w-full' : 'flex-1'}">
                     ${isEditing
                       ? `<input id="inline-item-inp-${item.id}" type="text" value="${escapeHTML(item.title)}" onblur="commitInlineItemTitleEdit('${item.id}', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();} if(event.key==='Escape'){inlineEditingItemId=null; renderAll();}" class="w-full px-1.5 py-0.5 text-[15px] font-bold bg-white border border-[#303030] rounded focus:outline-none" />`
                       : `<h3 ondblclick="event.stopPropagation(); startInlineItemTitleEdit('${item.id}')" class="text-[15px] font-bold leading-snug cursor-pointer ${item.completed ? 'line-through text-[#9ca3af]' : 'text-[#303030]'}">${escapeHTML(item.title)}</h3>`
                     }
                   </div>
-                  <div class="flex flex-wrap items-center justify-start lg:justify-end gap-1.5 shrink-0">
+                  <div class="flex flex-wrap items-center justify-start ${isGrid ? '' : 'lg:justify-end'} gap-1.5 ${isGrid ? '' : 'shrink-0'}">
                     ${bucketLabelHTML}
                     <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${cm.cls}">${escapeHTML(cm.badge)}</span>
                     ${metaHTML}
@@ -8757,7 +9179,7 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
       // 2. Check critical DOM elements (Tabs, Toolbars, Menus, Modals, Composer)
       const requiredIds = [
         'view-workspace', 'view-settings', 'view-bin', 'bottom-smart-bar', 'pa-recommendation-body',
-        'bucket-tab-all', 'bucket-tab-scheduled', 'bucket-tab-flexible', 'bucket-tab-braindump', 'nav-btn-settings', 'nav-btn-bin',
+        'mob-tab-all', 'mob-tab-scheduled', 'mob-tab-flexible', 'mob-tab-braindump', 'mob-tab-settings', 'mob-tab-bin',
         'all-filter-more-menu', 'all-sort-menu', 'sched-filter-menu', 'sched-sort-menu',
         'flex-filter-menu', 'flex-sort-menu', 'dump-filter-menu', 'dump-sort-menu',
         'pa-discuss-modal', 'pa-discuss-messages', 'pa-discuss-preview',
@@ -10273,6 +10695,468 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
       document.addEventListener('pointerdown', hideTooltip, true);
       document.addEventListener('scroll', hideTooltip, true);
       window.addEventListener('blur', hideTooltip);
+    })();
+
+    // ==========================================================================
+    // 10. TOUCH GESTURES ENGINE (SWIPE-TO-DISMISS, TAB SWIPE & CARD SWIPE)
+    // ==========================================================================
+    // 10. UNIFIED TOUCH & DESKTOP GESTURES (POINTER + TRACKPAD)
+    // ==========================================================================
+    (function initTouchGestures() {
+      // 1. Drag / swipe down on Discussion Mode header to close the drawer (touch + mouse)
+      const discussHeader = document.querySelector('#pa-discuss-modal .discuss-header');
+      const discussModal = document.getElementById('pa-discuss-modal');
+      if (discussHeader && discussModal) {
+        let startY = 0;
+        let deltaY = 0;
+        let tracking = false;
+        let pointerId = null;
+
+        discussHeader.style.touchAction = 'none';
+        discussHeader.style.cursor = 'grab';
+
+        discussHeader.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          if (e.target.closest('button')) return;
+          startY = e.clientY;
+          deltaY = 0;
+          tracking = true;
+          pointerId = e.pointerId;
+          discussHeader.style.cursor = 'grabbing';
+          try { discussHeader.setPointerCapture(pointerId); } catch (_) {}
+        });
+
+        discussHeader.addEventListener('pointermove', (e) => {
+          if (!tracking || e.pointerId !== pointerId) return;
+          deltaY = e.clientY - startY;
+          if (deltaY > 0) {
+            discussModal.style.transition = 'none';
+            discussModal.style.transform = `translate3d(0, ${Math.min(deltaY, 180)}px, 0)`;
+          }
+        });
+
+        const endHeaderDrag = (e) => {
+          if (!tracking || (e && e.pointerId !== pointerId)) return;
+          tracking = false;
+          discussHeader.style.cursor = 'grab';
+          try { discussHeader.releasePointerCapture(pointerId); } catch (_) {}
+          discussModal.style.transition = '';
+          discussModal.style.transform = '';
+          if (deltaY > 70) {
+            closePADiscussModal();
+          }
+          deltaY = 0;
+          pointerId = null;
+        };
+
+        discussHeader.addEventListener('pointerup', endHeaderDrag);
+        discussHeader.addEventListener('pointercancel', endHeaderDrag);
+      }
+
+      // 2. Drag / swipe left/right on workspace cards to Complete (right) or Delete (left)
+      //    and drag/trackpad-swipe on workspace background to switch tabs on both mobile & desktop
+      const workspace = document.getElementById('view-workspace');
+      const bucketOrder = ['all', 'scheduled', 'flexible', 'braindump'];
+      if (workspace) {
+        let startX = 0;
+        let startY = 0;
+        let activeCard = null;
+        let dx = 0;
+        let dy = 0;
+        let lockedAxis = null;
+        let tracking = false;
+        let activePointerId = null;
+        let didSwipe = false;
+
+        workspace.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          if (e.target.closest('input, textarea, select, button, [draggable="true"]')) {
+            activeCard = null;
+            return;
+          }
+          startX = e.clientX;
+          startY = e.clientY;
+          dx = 0;
+          dy = 0;
+          lockedAxis = null;
+          tracking = true;
+          didSwipe = false;
+          activePointerId = e.pointerId;
+          activeCard = e.target.closest('article.mono-card');
+        });
+
+        workspace.addEventListener('pointermove', (e) => {
+          if (!tracking || e.pointerId !== activePointerId) return;
+          dx = e.clientX - startX;
+          dy = e.clientY - startY;
+          if (!lockedAxis && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+            lockedAxis = Math.abs(dx) > Math.abs(dy) * 1.25 ? 'x' : 'y';
+          }
+          if (lockedAxis === 'x' && activeCard) {
+            const clamped = Math.max(-120, Math.min(120, dx));
+            activeCard.style.transform = `translate3d(${clamped}px, 0, 0)`;
+            activeCard.style.transition = 'none';
+            if (Math.abs(dx) > 20) didSwipe = true;
+          }
+        });
+
+        // Prevent opening edit modal when a mouse drag completes a card swipe
+        workspace.addEventListener('click', (e) => {
+          if (didSwipe) {
+            e.preventDefault();
+            e.stopPropagation();
+            didSwipe = false;
+          }
+        }, true);
+
+        const endWorkspaceDrag = (e) => {
+          if (!tracking || (e && e.pointerId !== activePointerId)) return;
+          tracking = false;
+          if (activeCard) {
+            activeCard.style.transition = '';
+            activeCard.style.transform = '';
+            if (lockedAxis === 'x' && Math.abs(dx) > 85) {
+              const delBtn = activeCard.querySelector('button[onclick^="deleteItem("]');
+              const breakDownBtn = activeCard.querySelector('button[onclick^="breakDownTaskWithAI("]');
+              if (dx > 85 && breakDownBtn) {
+                breakDownBtn.click();
+              } else if (dx < -85 && delBtn) {
+                delBtn.click();
+              }
+            }
+            activeCard = null;
+          } else if (lockedAxis === 'x' && Math.abs(dx) > 80) {
+            const idx = bucketOrder.indexOf(activeBucket);
+            if (idx >= 0) {
+              if (dx < -80 && idx < bucketOrder.length - 1) {
+                selectWorkspaceTab(bucketOrder[idx + 1]);
+              } else if (dx > 80 && idx > 0) {
+                selectWorkspaceTab(bucketOrder[idx - 1]);
+              }
+            }
+          }
+          dx = 0;
+          dy = 0;
+          lockedAxis = null;
+          activePointerId = null;
+        };
+
+        workspace.addEventListener('pointerup', endWorkspaceDrag);
+        workspace.addEventListener('pointercancel', endWorkspaceDrag);
+
+        // 3. Desktop trackpad / horizontal wheel two-finger swipe to switch tabs
+        let wheelCooldown = false;
+        workspace.addEventListener('wheel', (e) => {
+          if (wheelCooldown || e.target.closest('#example-chips-row, #mobile-top-nav, #pa-discuss-modal')) return;
+          if (Math.abs(e.deltaX) > 45 && Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.6) {
+            const idx = bucketOrder.indexOf(activeBucket);
+            if (idx < 0) return;
+            if (e.deltaX > 45 && idx < bucketOrder.length - 1) {
+              wheelCooldown = true;
+              selectWorkspaceTab(bucketOrder[idx + 1]);
+              setTimeout(() => { wheelCooldown = false; }, 380);
+            } else if (e.deltaX < -45 && idx > 0) {
+              wheelCooldown = true;
+              selectWorkspaceTab(bucketOrder[idx - 1]);
+              setTimeout(() => { wheelCooldown = false; }, 380);
+            }
+          }
+        }, { passive: true });
+      }
+    })();
+
+    // ==========================================================================
+    // 11. CUSTOM THEME-MATCHED iOS LIQUID GLASS TIME PICKER
+    // ==========================================================================
+    (function initIOSTimePicker() {
+      const picker = document.createElement('div');
+      picker.id = 'ios-time-picker';
+      picker.innerHTML = `
+        <div class="ios-tp-cols">
+          <div class="ios-tp-col" id="ios-tp-hours"></div>
+          <div class="ios-tp-col" id="ios-tp-mins"></div>
+          <div class="ios-tp-col" id="ios-tp-mer"></div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 mt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+          <button type="button" id="ios-tp-clear" class="text-[11px] font-semibold text-[#71717a] hover:text-[#303030] px-2 py-1 rounded-lg">Clear</button>
+          <button type="button" id="ios-tp-done" class="btn-mono-primary px-3.5 py-1 text-[11px]">Done</button>
+        </div>
+      `;
+      document.body.appendChild(picker);
+
+      const hCol = picker.querySelector('#ios-tp-hours');
+      const mCol = picker.querySelector('#ios-tp-mins');
+      const aCol = picker.querySelector('#ios-tp-mer');
+      let targetInput = null;
+      let selH = 9;
+      let selM = 30;
+      let selMer = 'AM';
+
+      function parseInputToState(val) {
+        if (!val || !val.includes(':')) {
+          selH = 9; selM = 30; selMer = 'AM';
+          return;
+        }
+        const [hs, ms] = val.split(':').map(Number);
+        selMer = hs >= 12 ? 'PM' : 'AM';
+        selH = hs % 12 || 12;
+        selM = isNaN(ms) ? 0 : ms;
+      }
+
+      function commitValue() {
+        if (!targetInput) return;
+        let h24 = selH % 12;
+        if (selMer === 'PM') h24 += 12;
+        const formatted = `${String(h24).padStart(2, '0')}:${String(selM).padStart(2, '0')}`;
+        targetInput.value = formatted;
+        targetInput.dispatchEvent(new Event('input', { bubbles: true }));
+        targetInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      function renderCols() {
+        hCol.innerHTML = Array.from({ length: 12 }, (_, i) => {
+          const h = i + 1;
+          const lbl = String(h).padStart(2, '0');
+          return `<button type="button" data-h="${h}" class="ios-tp-opt ${h === selH ? 'active' : ''}">${lbl}</button>`;
+        }).join('');
+        mCol.innerHTML = Array.from({ length: 60 }, (_, m) => {
+          const lbl = String(m).padStart(2, '0');
+          return `<button type="button" data-m="${m}" class="ios-tp-opt ${m === selM ? 'active' : ''}">${lbl}</button>`;
+        }).join('');
+        aCol.innerHTML = ['AM', 'PM'].map(mer =>
+          `<button type="button" data-mer="${mer}" class="ios-tp-opt ${mer === selMer ? 'active' : ''}">${mer}</button>`
+        ).join('');
+      }
+
+      function openFor(inp) {
+        targetInput = inp;
+        parseInputToState(inp.value);
+        renderCols();
+        picker.classList.add('open');
+
+        const rect = inp.getBoundingClientRect();
+        const pw = 224;
+        const ph = picker.offsetHeight || 240;
+        let left = rect.left;
+        let top = rect.bottom + 6;
+        if (left + pw > window.innerWidth - 10) left = window.innerWidth - pw - 10;
+        if (left < 10) left = 10;
+        if (top + ph > window.innerHeight - 10) top = Math.max(10, rect.top - ph - 6);
+        picker.style.left = `${Math.round(left)}px`;
+        picker.style.top = `${Math.round(top)}px`;
+
+        const actH = hCol.querySelector('.active');
+        const actM = mCol.querySelector('.active');
+        if (actH) actH.scrollIntoView({ block: 'center' });
+        if (actM) actM.scrollIntoView({ block: 'center' });
+      }
+
+      function closePicker() {
+        picker.classList.remove('open');
+        targetInput = null;
+      }
+
+      picker.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.h) {
+          selH = Number(b.dataset.h);
+          commitValue();
+          renderCols();
+        } else if (b.dataset.m !== undefined) {
+          selM = Number(b.dataset.m);
+          commitValue();
+          renderCols();
+        } else if (b.dataset.mer) {
+          selMer = b.dataset.mer;
+          commitValue();
+          renderCols();
+        } else if (b.id === 'ios-tp-clear') {
+          if (targetInput) {
+            targetInput.value = '';
+            targetInput.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          closePicker();
+        } else if (b.id === 'ios-tp-done') {
+          commitValue();
+          closePicker();
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        const timeInp = e.target.closest('input[type="time"]');
+        if (timeInp) {
+          e.preventDefault();
+          openFor(timeInp);
+          return;
+        }
+        if (picker.classList.contains('open') && !picker.contains(e.target)) {
+          closePicker();
+        }
+      }, true);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && picker.classList.contains('open')) closePicker();
+      });
+    })();
+
+    // ==========================================================================
+    // 12. CUSTOM THEME-MATCHED iOS LIQUID GLASS DATE / CALENDAR PICKER
+    // ==========================================================================
+    (function initIOSDatePicker() {
+      const picker = document.createElement('div');
+      picker.id = 'ios-date-picker';
+      picker.innerHTML = `
+        <div class="flex items-center justify-between gap-2 pb-2 mb-1">
+          <button type="button" id="ios-dp-prev" class="btn-mono w-7 h-7 p-0 text-xs" title="Previous month">‹</button>
+          <span id="ios-dp-title" class="text-xs font-bold tracking-tight"></span>
+          <button type="button" id="ios-dp-next" class="btn-mono w-7 h-7 p-0 text-xs" title="Next month">›</button>
+        </div>
+        <div class="ios-dp-grid">
+          <div class="ios-dp-dow">Su</div>
+          <div class="ios-dp-dow">Mo</div>
+          <div class="ios-dp-dow">Tu</div>
+          <div class="ios-dp-dow">We</div>
+          <div class="ios-dp-dow">Th</div>
+          <div class="ios-dp-dow">Fr</div>
+          <div class="ios-dp-dow">Sa</div>
+        </div>
+        <div id="ios-dp-days" class="ios-dp-grid mt-0.5"></div>
+        <div class="flex items-center justify-between gap-2 pt-2 mt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+          <button type="button" id="ios-dp-clear" class="text-[11px] font-semibold text-[#71717a] hover:text-[#303030] px-2 py-1 rounded-lg">Clear</button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="ios-dp-today" class="btn-mono px-2.5 py-1 text-[11px]">Today</button>
+            <button type="button" id="ios-dp-done" class="btn-mono-primary px-3 py-1 text-[11px]">Done</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(picker);
+
+      const titleEl = picker.querySelector('#ios-dp-title');
+      const daysEl = picker.querySelector('#ios-dp-days');
+      let targetInput = null;
+      let viewYear = new Date().getFullYear();
+      let viewMonth = new Date().getMonth();
+      let selectedIso = '';
+
+      const toIso = (y, m, d) =>
+        `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+      function renderCalendar() {
+        const monthDate = new Date(viewYear, viewMonth, 1);
+        titleEl.textContent = monthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        const firstDow = monthDate.getDay();
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+        const todayIso = getLocalDateISO(0);
+
+        const cells = [];
+        for (let i = firstDow - 1; i >= 0; i--) {
+          const d = prevMonthDays - i;
+          const dt = new Date(viewYear, viewMonth - 1, d);
+          const iso = toIso(dt.getFullYear(), dt.getMonth(), dt.getDate());
+          cells.push(`<button type="button" data-iso="${iso}" class="ios-dp-day muted">${d}</button>`);
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = toIso(viewYear, viewMonth, d);
+          const cls = [
+            'ios-dp-day',
+            iso === todayIso ? 'today' : '',
+            iso === selectedIso ? 'active' : ''
+          ].filter(Boolean).join(' ');
+          cells.push(`<button type="button" data-iso="${iso}" class="${cls}">${d}</button>`);
+        }
+        const trailing = (7 - (cells.length % 7)) % 7;
+        for (let d = 1; d <= trailing; d++) {
+          const dt = new Date(viewYear, viewMonth + 1, d);
+          const iso = toIso(dt.getFullYear(), dt.getMonth(), dt.getDate());
+          cells.push(`<button type="button" data-iso="${iso}" class="ios-dp-day muted">${d}</button>`);
+        }
+        daysEl.innerHTML = cells.join('');
+      }
+
+      function commitDate(iso) {
+        if (!targetInput) return;
+        selectedIso = iso;
+        targetInput.value = iso;
+        targetInput.dispatchEvent(new Event('input', { bubbles: true }));
+        targetInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      function openFor(inp) {
+        targetInput = inp;
+        const val = (inp.value || '').trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+          const [y, m] = val.split('-').map(Number);
+          viewYear = y;
+          viewMonth = m - 1;
+          selectedIso = val;
+        } else {
+          const now = new Date();
+          viewYear = now.getFullYear();
+          viewMonth = now.getMonth();
+          selectedIso = '';
+        }
+        renderCalendar();
+        picker.classList.add('open');
+
+        const rect = inp.getBoundingClientRect();
+        const pw = 268;
+        const ph = picker.offsetHeight || 280;
+        let left = rect.left;
+        let top = rect.bottom + 6;
+        if (left + pw > window.innerWidth - 10) left = window.innerWidth - pw - 10;
+        if (left < 10) left = 10;
+        if (top + ph > window.innerHeight - 10) top = Math.max(10, rect.top - ph - 6);
+        picker.style.left = `${Math.round(left)}px`;
+        picker.style.top = `${Math.round(top)}px`;
+      }
+
+      function closePicker() {
+        picker.classList.remove('open');
+        targetInput = null;
+      }
+
+      picker.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.id === 'ios-dp-prev') {
+          viewMonth -= 1;
+          if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+          renderCalendar();
+        } else if (b.id === 'ios-dp-next') {
+          viewMonth += 1;
+          if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+          renderCalendar();
+        } else if (b.dataset.iso) {
+          commitDate(b.dataset.iso);
+          closePicker();
+        } else if (b.id === 'ios-dp-today') {
+          commitDate(getLocalDateISO(0));
+          closePicker();
+        } else if (b.id === 'ios-dp-clear') {
+          commitDate('');
+          closePicker();
+        } else if (b.id === 'ios-dp-done') {
+          closePicker();
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        const dateInp = e.target.closest('input[type="date"]');
+        if (dateInp) {
+          e.preventDefault();
+          openFor(dateInp);
+          return;
+        }
+        if (picker.classList.contains('open') && !picker.contains(e.target)) {
+          closePicker();
+        }
+      }, true);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && picker.classList.contains('open')) closePicker();
+      });
     })();
   </script>
 </body>
