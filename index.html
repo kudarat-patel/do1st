@@ -6892,7 +6892,7 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
       }).join('');
 
       return `
-        <div class="mt-2 pt-2 border-t border-[#e5e5e5]/80 space-y-1">
+        <div class="space-y-1">
           ${subs.length ? `<div class="flex items-center justify-between mb-1"><span class="text-[10px] font-bold uppercase tracking-wider text-[#9ca3af]">Checklist</span>${progressBadge}</div>` : ''}
           ${rows}
           <div class="flex items-center gap-1.5 pt-1">
