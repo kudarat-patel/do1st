@@ -2400,31 +2400,6 @@
     <!-- Master Border Container removed for a cleaner floating canvas -->
     <div class="space-y-3">
 
-    <!-- Proactive "What's Next?" Virtual PA Card -->
-    <section id="pa-card" class="mono-card p-3.5 sm:p-4 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="text-[15px] font-bold text-[#303030]">What's Next • DO1ST</span>
-          <span id="pa-clock-badge" class="h-5 inline-flex items-center text-[11px] font-semibold px-2 rounded-md bg-[#f3f3f3] text-amber-800 border border-[#e5e5e5] tabular-nums">12:17 PM</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="speakDailySummary()" title="Hear & see a quick summary of your day" class="btn-mono px-2.5 py-1 text-xs">
-            <iconify-icon icon="solar:sparkles-outline" width="15" height="15"></iconify-icon>
-            <span>Summary</span>
-          </button>
-          <button type="button" onclick="openKnockoutDuelModal()" title="Compare just 2 tasks at a time to kill decision fatigue" class="btn-mono px-2.5 py-1 text-xs">
-            <iconify-icon icon="solar:target-outline" width="15" height="15"></iconify-icon>
-            <span>Help Me Pick</span>
-          </button>
-          <div id="focus-timer-pill" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f3f3f3] border border-[#e5e5e5] text-xs font-bold text-[#303030] tabular-nums">
-            <span id="focus-timer-label">Focus:</span> <span id="focus-timer-text">25:00</span>
-            <button type="button" onclick="stopFocusTimer()" class="ml-1 text-[11px] underline text-[#52525b] hover:text-[#303030]">Stop</button>
-          </div>
-        </div>
-      </div>
-      <div id="pa-recommendation-body" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"></div>
-    </section>
-
     <!-- Guilt-Free Earlier Unfinished Slots Banner -->
     <section id="reschedule-banner" class="hidden sub-section-lift bg-[#fafafa] border border-[#e5e5e5] rounded-xl p-3.5 space-y-2"></section>
 
@@ -2928,13 +2903,8 @@
               class="flex-1 min-w-0 bg-transparent text-[15px] text-[#303030] placeholder-[#71717a] resize-none focus:outline-none leading-snug max-h-28 py-1.5 px-1.5"></textarea>
 
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" id="btn-voice-mic" onclick="toggleVoiceInput()" title="Speak in Gujarati, Hindi, Gujlish, or English" class="h-9 w-9 rounded-full inline-flex items-center justify-center text-[#71717a] hover:text-[#303030] transition shrink-0">
+              <button type="button" id="btn-voice-mic" onclick="handleVoiceMicClick(event)" onpointerdown="startVoiceMicLongPress(event)" onpointerup="cancelVoiceMicLongPress()" onpointerleave="cancelVoiceMicLongPress()" oncontextmenu="event.preventDefault(); openLiveVoiceModal(); if (!liveIsActive) startLiveVoiceSession();" title="Tap for quick dictation • Long-press or right-click for Live Voice" class="h-9 w-9 rounded-full inline-flex items-center justify-center text-[#71717a] hover:text-[#303030] transition shrink-0">
                 <iconify-icon icon="solar:microphone-outline" width="18" height="18"></iconify-icon>
-              </button>
-
-              <button type="button" id="btn-live-voice" onclick="openLiveVoiceModal()" title="Start Real-Time Live Voice Conversation with DO1ST PA" class="h-9 px-3 rounded-full text-xs font-semibold leading-none inline-flex items-center justify-center gap-1.5 transition shrink-0">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span class="hidden sm:inline leading-none">Live</span>
               </button>
 
               <span class="composer-action-sep h-4 w-px mx-0.5"></span>
@@ -8252,6 +8222,35 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
     let mediaRecorderInstance = null;
     let mediaAudioChunks = [];
     let mediaStreamRef = null;
+    let voiceMicPressTimer = null;
+    let voiceMicLongPressed = false;
+
+    function startVoiceMicLongPress(event) {
+      if (event && event.button !== undefined && event.button !== 0) return;
+      voiceMicLongPressed = false;
+      clearTimeout(voiceMicPressTimer);
+      voiceMicPressTimer = setTimeout(() => {
+        voiceMicLongPressed = true;
+        if (isVoiceRecording) stopVoiceInput();
+        openLiveVoiceModal();
+        if (!liveIsActive) {
+          startLiveVoiceSession();
+        }
+      }, 450);
+    }
+
+    function cancelVoiceMicLongPress() {
+      clearTimeout(voiceMicPressTimer);
+      voiceMicPressTimer = null;
+    }
+
+    function handleVoiceMicClick() {
+      if (voiceMicLongPressed) {
+        voiceMicLongPressed = false;
+        return;
+      }
+      toggleVoiceInput();
+    }
 
     function setVoiceButtonUI(active, isProcessing = false) {
       const btn = document.getElementById('btn-voice-mic');
@@ -8757,7 +8756,7 @@ Return ONLY the exact clean transcribed text — no quotes, no explanation.`;
 
       // 2. Check critical DOM elements (Tabs, Toolbars, Menus, Modals, Composer)
       const requiredIds = [
-        'view-workspace', 'view-settings', 'view-bin', 'bottom-smart-bar', 'pa-card', 'pa-recommendation-body',
+        'view-workspace', 'view-settings', 'view-bin', 'bottom-smart-bar', 'pa-recommendation-body',
         'bucket-tab-all', 'bucket-tab-scheduled', 'bucket-tab-flexible', 'bucket-tab-braindump', 'nav-btn-settings', 'nav-btn-bin',
         'all-filter-more-menu', 'all-sort-menu', 'sched-filter-menu', 'sched-sort-menu',
         'flex-filter-menu', 'flex-sort-menu', 'dump-filter-menu', 'dump-sort-menu',
