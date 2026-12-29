@@ -2018,27 +2018,20 @@
     }
 
     /* Slim, Arrow-Free Theme-Matched Scrollbars */
+    * {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
     *::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      display: none;
+      width: 0;
+      height: 0;
     }
     *::-webkit-scrollbar-track {
       background: transparent;
     }
     *::-webkit-scrollbar-thumb {
-      background-color: #d4d4d8;
-      border-radius: 9999px;
-      border: 1px solid transparent;
-      background-clip: content-box;
-    }
-    *::-webkit-scrollbar-thumb:hover {
-      background-color: #a1a1aa;
-    }
-    html.theme-dark *::-webkit-scrollbar-thumb {
-      background-color: rgba(255, 255, 255, 0.16);
-    }
-    html.theme-dark *::-webkit-scrollbar-thumb:hover {
-      background-color: rgba(255, 255, 255, 0.28);
+      background-color: transparent;
     }
     *::-webkit-scrollbar-button {
       display: none;
@@ -2558,6 +2551,13 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+  <!-- Focus / 2m Starter Countdown Pill -->
+  <div id="focus-timer-pill" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1c1c1e] text-white text-xs font-bold shadow-lg tabular-nums">
+    <span id="focus-timer-label">Focus:</span>
+    <span id="focus-timer-text">25:00</span>
+    <button type="button" onclick="stopFocusTimer()" class="ml-1 text-white/75 hover:text-white">&times;</button>
+  </div>
+
   <!-- ==================== RIGHT MAIN CONTENT SHELL (FULL WIDTH) ==================== -->
   <div id="main-content-shell" class="flex-1 min-w-0 flex flex-col transition-all duration-200 ease-out">
     <!-- Top Monochrome Header Bar -->
@@ -2580,11 +2580,6 @@
               <iconify-icon icon="solar:redo" width="16" height="16"></iconify-icon>
             </button>
           </div>
-
-          <button type="button" onclick="openEveningWrapUpModal()" id="btn-header-wrapup" title="Evening 60-Second Wrap-Up: Clear your mind & pick 1 focus for tomorrow" class="h-8 sm:h-9 btn-mono rounded-full px-2.5 sm:px-3.5 text-xs shrink-0">
-            <iconify-icon icon="solar:sunset-outline" width="16" height="16"></iconify-icon>
-            <span class="hidden sm:inline">Wrap-Up</span>
-          </button>
 
           <button type="button" onclick="switchMainView('settings')" id="mob-tab-settings" title="Settings & Sync" class="h-8 sm:h-9 btn-mono rounded-full w-8 sm:w-auto sm:px-3 text-xs shrink-0">
             <iconify-icon icon="solar:settings-outline" width="16" height="16"></iconify-icon>
@@ -2626,25 +2621,29 @@
     </nav>
 
   <!-- ==================== MAIN VIEW 1: WORKSPACE ==================== -->
-  <main id="view-workspace" class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 pt-3 sm:pt-4 pb-36 sm:pb-44 space-y-3 sm:space-y-4 overflow-x-hidden">
+  <main id="view-workspace" class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 pt-1 sm:pt-2 pb-36 sm:pb-44 space-y-2 sm:space-y-3 overflow-x-hidden">
 
     <!-- Master Border Container removed for a cleaner floating canvas -->
-    <div class="space-y-3">
+    <div class="space-y-1.5 sm:space-y-2.5">
 
     <!-- Guilt-Free Earlier Unfinished Slots Banner -->
     <section id="reschedule-banner" class="hidden sub-section-lift bg-[#fafafa] border border-[#e5e5e5] rounded-xl p-3.5 space-y-2"></section>
 
     <!-- ==================== UNIFIED ALL ITEMS PANEL (WITH SORTING & FILTERING) ==================== -->
-    <section id="panel-all" class="space-y-3">
+    <section id="panel-all" class="space-y-1.5 sm:space-y-2.5">
       <!-- Single-Line Header + Sort, Filter & View Controls -->
-      <div class="relative z-20 bg-white px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2">
+      <div class="relative z-20 bg-white px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl flex flex-row items-center justify-between gap-2">
         <div class="min-w-0 flex-1">
           <h2 class="text-[15px] font-bold text-[#303030] leading-tight truncate">All Active Items</h2>
           <p class="text-xs text-[#71717a] leading-tight truncate hidden sm:block">Unified view across Scheduled, Flexible Tasks &amp; Brain Dump</p>
         </div>
 
         <!-- Mobile 3-Dots Stacked Options Button -->
-        <div class="relative inline-flex sm:hidden shrink-0" id="all-mob-options-wrap">
+        <div class="relative inline-flex items-center gap-1.5 shrink-0" id="all-mob-options-wrap">
+          <button type="button" onclick="openEveningWrapUpModal()" title="Evening 60-Second Wrap-Up" class="h-8 btn-mono rounded-full px-2.5 text-xs shrink-0">
+            <iconify-icon icon="solar:sunset-outline" width="14" height="14"></iconify-icon>
+            <span class="hidden sm:inline">Wrap-Up</span>
+          </button>
           <button type="button" onclick="toggleTabMenu('all-mob-options-menu', event)" title="Filter, Sort & View options" class="h-8 w-8 rounded-full bg-white text-[#303030] border border-[#e5e5e5] hover:bg-[#fafafa] inline-flex items-center justify-center transition">
             <iconify-icon icon="solar:menu-dots-outline" width="16" height="16"></iconify-icon>
           </button>
@@ -2689,106 +2688,58 @@
             </div>
           </div>
         </div>
-
-        <div class="hidden sm:flex items-center gap-1.5 justify-end shrink-0">
-          <!-- Unified Filter Pill -->
-          <div class="relative inline-flex" id="all-filter-more-wrap">
-            <button type="button" onclick="toggleAllFilterMoreMenu(event)" id="btn-all-filter-more" title="Filter items" class="h-8 px-2 sm:px-2.5 text-xs font-semibold bg-white text-[#303030] border border-[#e5e5e5] hover:bg-[#fafafa] hover:border-[#d4d4d8] rounded-lg shadow-2xs inline-flex items-center gap-1.5 transition">
-              <iconify-icon icon="solar:filter-outline" width="13" height="13" class="text-[#71717a]"></iconify-icon>
-              <span class="text-[#71717a] font-medium hidden sm:inline">Filter:</span>
-              <span id="all-filter-more-label" class="font-bold text-[#303030] hidden sm:inline">All</span>
-              <iconify-icon icon="solar:expand-more" width="12" height="12" class="text-[#71717a] hidden sm:inline"></iconify-icon>
-            </button>
-            <div id="all-filter-more-menu" class="hidden absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
-              <button type="button" onclick="setAllTabFilter('all'); closeAllFilterMoreMenu();" id="all-filter-all" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition">All</button>
-              <button type="button" onclick="setAllTabFilter('scheduled'); closeAllFilterMoreMenu();" id="all-filter-scheduled" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Scheduled</button>
-              <button type="button" onclick="setAllTabFilter('flexible'); closeAllFilterMoreMenu();" id="all-filter-flexible" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Flexible</button>
-              <button type="button" onclick="setAllTabFilter('braindump'); closeAllFilterMoreMenu();" id="all-filter-braindump" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Brain Dump</button>
-              <div class="my-1 border-t border-[#e5e5e5]"></div>
-              <button type="button" onclick="setAllTabFilter('checklist'); closeAllFilterMoreMenu();" id="all-filter-checklist" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">With Checklists</button>
-              <button type="button" onclick="setAllTabFilter('dueToday'); closeAllFilterMoreMenu();" id="all-filter-dueToday" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Due Today</button>
-            </div>
-          </div>
-
-          <!-- Unified Sort + Direction Segmented Pill -->
-          <div class="relative inline-flex items-center h-8 rounded-lg bg-white border border-[#e5e5e5] shadow-2xs divide-x divide-[#e5e5e5]" id="all-sort-menu-wrap">
-            <button type="button" onclick="toggleAllSortMenu(event)" id="btn-all-sort-menu" title="Sort items" class="h-full px-2 sm:px-2.5 text-xs font-semibold text-[#303030] hover:bg-[#fafafa] rounded-l-lg inline-flex items-center gap-1.5 transition">
-              <span class="text-[#71717a] font-medium hidden sm:inline">Sort:</span>
-              <span id="all-sort-menu-label" class="font-bold text-[#303030] hidden sm:inline">Smart Priority</span>
-              <iconify-icon icon="solar:expand-more" width="12" height="12" class="text-[#71717a]"></iconify-icon>
-            </button>
-            <button type="button" onclick="toggleAllTabSortDir()" id="btn-all-sort-dir" title="Toggle Ascending / Descending" class="h-full px-2 text-xs font-bold text-[#303030] hover:bg-[#fafafa] rounded-r-lg inline-flex items-center justify-center tabular-nums transition">
-              <span>↑</span>
-            </button>
-            <div id="all-sort-menu" class="hidden absolute right-0 top-full mt-1.5 w-52 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
-              <button type="button" onclick="setAllTabSort('dueTime'); closeAllSortMenu();" id="all-sort-opt-dueTime" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Due Date / Time</button>
-              <button type="button" onclick="setAllTabSort('bucket'); closeAllSortMenu();" id="all-sort-opt-bucket" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Category (Scheduled → Dump)</button>
-              <button type="button" onclick="setAllTabSort('alpha'); closeAllSortMenu();" id="all-sort-opt-alpha" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Alphabetical (A–Z)</button>
-              <button type="button" onclick="setAllTabSort('recent'); closeAllSortMenu();" id="all-sort-opt-recent" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Recently Added</button>
-            </div>
-          </div>
-
-          <!-- Recessed Segmented View Toggle -->
-          <div class="inline-flex items-center h-8 p-0.5 rounded-lg bg-[#f3f3f3] border border-[#e5e5e5]" role="group" aria-label="View mode">
-            <button type="button" onclick="setViewMode('list')" id="btn-view-list" title="List view" class="h-full inline-flex items-center gap-1 px-2 sm:px-2.5 rounded-md text-xs font-bold bg-white text-[#303030] shadow-2xs transition">
-              <iconify-icon icon="solar:list-outline" width="13" height="13"></iconify-icon>
-              <span class="hidden sm:inline">List</span>
-            </button>
-            <button type="button" onclick="setViewMode('grid')" id="btn-view-grid" title="Grid view" class="h-full inline-flex items-center gap-1 px-2 sm:px-2.5 rounded-md text-xs font-semibold bg-transparent text-[#71717a] hover:text-[#303030] transition">
-              <iconify-icon icon="solar:grid-outline" width="13" height="13"></iconify-icon>
-              <span class="hidden sm:inline">Grid</span>
-            </button>
-          </div>
-        </div>
       </div>
 
-      <div id="all-items-list" class="space-y-1.5"></div>
+      <div id="all-items-list" class="space-y-1"></div>
     </section>
 
     <!-- Scheduled Tasks Panel -->
     <section id="panel-scheduled" class="hidden space-y-3">
-      <div class="relative z-20 sub-section-lift bg-white px-3.5 py-2.5 rounded-xl border border-[#e5e5e5] flex items-center justify-between gap-2">
+      <div class="relative z-20 bg-white px-3.5 py-2.5 rounded-xl flex flex-row items-center justify-between gap-2">
         <div class="min-w-0 flex-1">
-          <h2 class="text-sm font-bold text-[#303030] leading-tight truncate">Scheduled Tasks</h2>
-          <p class="text-[11px] text-[#71717a] leading-tight truncate hidden sm:block">Time-anchored appointments &amp; exact reminders</p>
+          <h2 class="text-[15px] font-bold text-[#303030] leading-tight truncate">Scheduled</h2>
+          <p class="text-xs text-[#71717a] leading-tight truncate hidden sm:block">Time-anchored appointments &amp; reminders</p>
         </div>
-        <div class="flex items-center gap-1.5 justify-end shrink-0">
-          <div class="relative inline-flex" id="sched-filter-wrap">
-            <button type="button" onclick="toggleTabMenu('sched-filter-menu', event)" id="btn-sched-filter" title="Filter scheduled tasks" class="h-8 px-2 sm:px-2.5 text-xs font-semibold bg-white text-[#303030] border border-[#e5e5e5] hover:bg-[#fafafa] hover:border-[#d4d4d8] rounded-lg shadow-2xs inline-flex items-center gap-1.5 transition">
-              <iconify-icon icon="solar:filter-outline" width="13" height="13" class="text-[#71717a]"></iconify-icon>
-              <span class="text-[#71717a] font-medium hidden sm:inline">Filter:</span>
-              <span id="sched-filter-label" class="font-bold text-[#303030] hidden sm:inline">All</span>
-              <iconify-icon icon="solar:expand-more" width="12" height="12" class="text-[#71717a] hidden sm:inline"></iconify-icon>
-            </button>
-            <div id="sched-filter-menu" class="hidden absolute right-0 top-full mt-1.5 w-40 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
-              <button type="button" onclick="setSchedFilter('all')" id="sched-filter-all" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition">All</button>
-              <button type="button" onclick="setSchedFilter('today')" id="sched-filter-today" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Today</button>
-              <button type="button" onclick="setSchedFilter('upcoming')" id="sched-filter-upcoming" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Upcoming</button>
-              <button type="button" onclick="setSchedFilter('checklist')" id="sched-filter-checklist" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">With Checklists</button>
+        <div class="relative inline-flex items-center gap-1.5 shrink-0" id="sched-options-wrap">
+          <button type="button" onclick="openEveningWrapUpModal()" title="Evening 60-Second Wrap-Up" class="h-8 btn-mono rounded-full px-2.5 text-xs shrink-0">
+            <iconify-icon icon="solar:sunset-outline" width="14" height="14"></iconify-icon>
+            <span class="hidden sm:inline">Wrap-Up</span>
+          </button>
+          <button type="button" onclick="toggleTabMenu('sched-options-menu', event)" title="Filter, Sort & View options" class="h-8 w-8 rounded-full bg-white text-[#303030] border border-[#e5e5e5] hover:bg-[#fafafa] inline-flex items-center justify-center transition">
+            <iconify-icon icon="solar:menu-dots-outline" width="16" height="16"></iconify-icon>
+          </button>
+          <div id="sched-options-menu" class="hidden absolute right-0 top-full mt-1.5 w-56 rounded-2xl bg-white border border-[#e5e5e5] shadow-xl p-2 z-50 space-y-2.5">
+            <div class="space-y-1">
+              <div class="px-1.5 text-[10px] font-bold uppercase tracking-wider text-[#71717a]">View</div>
+              <div class="grid grid-cols-2 gap-1">
+                <button type="button" onclick="setViewMode('list'); toggleTabMenu('sched-options-menu');" class="btn-mono py-1.5 text-[11px]">
+                  <iconify-icon icon="solar:list-outline" width="13" height="13"></iconify-icon><span>List</span>
+                </button>
+                <button type="button" onclick="setViewMode('grid'); toggleTabMenu('sched-options-menu');" class="btn-mono py-1.5 text-[11px]">
+                  <iconify-icon icon="solar:grid-outline" width="13" height="13"></iconify-icon><span>Grid</span>
+                </button>
+              </div>
             </div>
-          </div>
-
-          <div class="relative inline-flex items-center h-8 rounded-lg bg-white border border-[#e5e5e5] shadow-2xs divide-x divide-[#e5e5e5]" id="sched-sort-wrap">
-            <button type="button" onclick="toggleTabMenu('sched-sort-menu', event)" title="Sort scheduled tasks" class="h-full px-2 sm:px-2.5 text-xs font-semibold text-[#303030] hover:bg-[#fafafa] rounded-l-lg inline-flex items-center gap-1.5 transition">
-              <span class="text-[#71717a] font-medium hidden sm:inline">Sort:</span>
-              <span id="sched-sort-label" class="font-bold text-[#303030] hidden sm:inline">Date / Time</span>
-              <iconify-icon icon="solar:expand-more" width="12" height="12" class="text-[#71717a]"></iconify-icon>
-            </button>
-            <button type="button" onclick="toggleSchedSortDir()" id="btn-sched-sort-dir" class="h-full px-2 text-xs font-bold text-[#303030] hover:bg-[#fafafa] rounded-r-lg inline-flex items-center justify-center tabular-nums transition"><span>↑</span></button>
-            <div id="sched-sort-menu" class="hidden absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
-              <button type="button" onclick="setSchedSort('dueTime')" id="sched-sort-dueTime" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition">Date / Time</button>
-              <button type="button" onclick="setSchedSort('alpha')" id="sched-sort-alpha" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Alphabetical (A–Z)</button>
-              <button type="button" onclick="setSchedSort('recent')" id="sched-sort-recent" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Recently Added</button>
+            <div class="space-y-1 pt-2 border-t border-[#e5e5e5]">
+              <div class="px-1.5 text-[10px] font-bold uppercase tracking-wider text-[#71717a]">Filter</div>
+              <div class="grid grid-cols-2 gap-1">
+                <button type="button" onclick="setSchedFilter('all')" class="btn-mono py-1 text-[11px]">All</button>
+                <button type="button" onclick="setSchedFilter('today')" class="btn-mono py-1 text-[11px]">Today</button>
+                <button type="button" onclick="setSchedFilter('upcoming')" class="btn-mono py-1 text-[11px]">Upcoming</button>
+                <button type="button" onclick="setSchedFilter('checklist')" class="btn-mono py-1 text-[11px]">Checklists</button>
+              </div>
             </div>
-          </div>
-
-          <div class="inline-flex items-center h-8 p-0.5 rounded-lg bg-[#f3f3f3] border border-[#e5e5e5]" role="group" aria-label="View mode">
-            <button type="button" onclick="setViewMode('list')" id="btn-sched-view-list" title="List view" class="h-full inline-flex items-center gap-1 px-2 sm:px-2.5 rounded-md text-xs font-bold bg-white text-[#303030] shadow-2xs transition">
-              <iconify-icon icon="solar:list-outline" width="13" height="13"></iconify-icon><span class="hidden sm:inline">List</span>
-            </button>
-            <button type="button" onclick="setViewMode('grid')" id="btn-sched-view-grid" title="Grid view" class="h-full inline-flex items-center gap-1 px-2 sm:px-2.5 rounded-md text-xs font-semibold bg-transparent text-[#71717a] hover:text-[#303030] transition">
-              <iconify-icon icon="solar:grid-outline" width="13" height="13"></iconify-icon><span class="hidden sm:inline">Grid</span>
-            </button>
+            <div class="space-y-1 pt-2 border-t border-[#e5e5e5]">
+              <div class="flex items-center justify-between px-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#71717a]">Sort</span>
+                <button type="button" onclick="toggleSchedSortDir()" class="text-[10px] font-bold text-[#303030] px-1.5 py-0.5 rounded bg-[#f3f3f3]">↑ / ↓</button>
+              </div>
+              <div class="space-y-0.5">
+                <button type="button" onclick="setSchedSort('dueTime')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-[#f3f3f3]">Date / Time</button>
+                <button type="button" onclick="setSchedSort('alpha')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-[#f3f3f3]">Alphabetical (A–Z)</button>
+                <button type="button" onclick="setSchedSort('recent')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-[#f3f3f3]">Recently Added</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -2797,49 +2748,52 @@
 
     <!-- Flexible Tasks Panel -->
     <section id="panel-flexible" class="hidden space-y-3">
-      <div class="relative z-20 sub-section-lift bg-white px-3.5 py-2.5 rounded-xl border border-[#e5e5e5] flex items-center justify-between gap-2">
+      <div class="relative z-20 bg-white px-3.5 py-2.5 rounded-xl flex flex-row items-center justify-between gap-2">
         <div class="min-w-0 flex-1">
-          <h2 class="text-sm font-bold text-[#303030] leading-tight truncate">Flexible Tasks</h2>
-          <p class="text-[11px] text-[#71717a] leading-tight truncate hidden sm:block">Window-based tasks with elapsed time &amp; step progress</p>
+          <h2 class="text-[15px] font-bold text-[#303030] leading-tight truncate">Flexible Tasks</h2>
+          <p class="text-xs text-[#71717a] leading-tight truncate hidden sm:block">Date-window &amp; milestone progress matrix</p>
         </div>
-        <div class="flex items-center gap-1.5 justify-end shrink-0">
-          <div class="relative inline-flex" id="flex-filter-wrap">
-            <button type="button" onclick="toggleTabMenu('flex-filter-menu', event)" id="btn-flex-filter" title="Filter flexible tasks" class="h-8 px-2 sm:px-2.5 text-xs font-semibold bg-white text-[#303030] border border-[#e5e5e5] hover:bg-[#fafafa] hover:border-[#d4d4d8] rounded-lg shadow-2xs inline-flex items-center gap-1.5 transition">
-              <iconify-icon icon="solar:filter-outline" width="13" height="13" class="text-[#71717a]"></iconify-icon>
-              <span class="text-[#71717a] font-medium hidden sm:inline">Filter:</span>
-              <span id="flex-filter-label" class="font-bold text-[#303030] hidden sm:inline">All</span>
-              <iconify-icon icon="solar:expand-more" width="12" height="12" class="text-[#71717a] hidden sm:inline"></iconify-icon>
-            </button>
-            <div id="flex-filter-menu" class="hidden absolute right-0 top-full mt-1.5 w-40 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
-              <button type="button" onclick="setFlexFilter('all')" id="flex-filter-all" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition">All</button>
-              <button type="button" onclick="setFlexFilter('today')" id="flex-filter-today" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Today</button>
-              <button type="button" onclick="setFlexFilter('week')" id="flex-filter-week" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">This Week</button>
-              <button type="button" onclick="setFlexFilter('month')" id="flex-filter-month" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">This Month</button>
-              <button type="button" onclick="setFlexFilter('custom')" id="flex-filter-custom" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Custom Window</button>
+        <div class="relative inline-flex items-center gap-1.5 shrink-0" id="flex-options-wrap">
+          <button type="button" onclick="openEveningWrapUpModal()" title="Evening 60-Second Wrap-Up" class="h-8 btn-mono rounded-full px-2.5 text-xs shrink-0">
+            <iconify-icon icon="solar:sunset-outline" width="14" height="14"></iconify-icon>
+            <span class="hidden sm:inline">Wrap-Up</span>
+          </button>
+          <button type="button" onclick="toggleTabMenu('flex-options-menu', event)" title="Filter, Sort & View options" class="h-8 w-8 rounded-full bg-white text-[#303030] border border-[#e5e5e5] hover:bg-[#fafafa] inline-flex items-center justify-center transition">
+            <iconify-icon icon="solar:menu-dots-outline" width="16" height="16"></iconify-icon>
+          </button>
+          <div id="flex-options-menu" class="hidden absolute right-0 top-full mt-1.5 w-56 rounded-2xl bg-white border border-[#e5e5e5] shadow-xl p-2 z-50 space-y-2.5">
+            <div class="space-y-1">
+              <div class="px-1.5 text-[10px] font-bold uppercase tracking-wider text-[#71717a]">View</div>
+              <div class="grid grid-cols-2 gap-1">
+                <button type="button" onclick="setViewMode('list'); toggleTabMenu('flex-options-menu');" class="btn-mono py-1.5 text-[11px]">
+                  <iconify-icon icon="solar:list-outline" width="13" height="13"></iconify-icon><span>List</span>
+                </button>
+                <button type="button" onclick="setViewMode('grid'); toggleTabMenu('flex-options-menu');" class="btn-mono py-1.5 text-[11px]">
+                  <iconify-icon icon="solar:grid-outline" width="13" height="13"></iconify-icon><span>Grid</span>
+                </button>
+              </div>
             </div>
-          </div>
-
-          <div class="relative inline-flex items-center h-8 rounded-lg bg-white border border-[#e5e5e5] shadow-2xs divide-x divide-[#e5e5e5]" id="flex-sort-wrap">
-            <button type="button" onclick="toggleTabMenu('flex-sort-menu', event)" title="Sort flexible tasks" class="h-full px-2 sm:px-2.5 text-xs font-semibold text-[#303030] hover:bg-[#fafafa] rounded-l-lg inline-flex items-center gap-1.5 transition">
-              <span class="text-[#71717a] font-medium hidden sm:inline">Sort:</span>
-              <span id="flex-sort-label" class="font-bold text-[#303030] hidden sm:inline">End Date</span>
-              <iconify-icon icon="solar:expand-more" width="12" height="12" class="text-[#71717a]"></iconify-icon>
-            </button>
-            <button type="button" onclick="toggleFlexSortDir()" id="btn-flex-sort-dir" class="h-full px-2 text-xs font-bold text-[#303030] hover:bg-[#fafafa] rounded-r-lg inline-flex items-center justify-center tabular-nums transition"><span>↑</span></button>
-            <div id="flex-sort-menu" class="hidden absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
-              <button type="button" onclick="setFlexSort('endDate')" id="flex-sort-endDate" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition">End Date</button>
-              <button type="button" onclick="setFlexSort('alpha')" id="flex-sort-alpha" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Alphabetical (A–Z)</button>
-              <button type="button" onclick="setFlexSort('recent')" id="flex-sort-recent" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Recently Added</button>
+            <div class="space-y-1 pt-2 border-t border-[#e5e5e5]">
+              <div class="px-1.5 text-[10px] font-bold uppercase tracking-wider text-[#71717a]">Filter</div>
+              <div class="grid grid-cols-2 gap-1">
+                <button type="button" onclick="setFlexFilter('all')" class="btn-mono py-1 text-[11px]">All</button>
+                <button type="button" onclick="setFlexFilter('today')" class="btn-mono py-1 text-[11px]">Today</button>
+                <button type="button" onclick="setFlexFilter('week')" class="btn-mono py-1 text-[11px]">This Week</button>
+                <button type="button" onclick="setFlexFilter('month')" class="btn-mono py-1 text-[11px]">This Month</button>
+                <button type="button" onclick="setFlexFilter('custom')" class="btn-mono py-1 text-[11px] col-span-2">Custom Window</button>
+              </div>
             </div>
-          </div>
-
-          <div class="inline-flex items-center h-8 p-0.5 rounded-lg bg-[#f3f3f3] border border-[#e5e5e5]" role="group" aria-label="View mode">
-            <button type="button" onclick="setViewMode('list')" id="btn-flex-view-list" title="List view" class="h-full inline-flex items-center gap-1 px-2 sm:px-2.5 rounded-md text-xs font-bold bg-white text-[#303030] shadow-2xs transition">
-              <iconify-icon icon="solar:list-outline" width="13" height="13"></iconify-icon><span class="hidden sm:inline">List</span>
-            </button>
-            <button type="button" onclick="setViewMode('grid')" id="btn-flex-view-grid" title="Grid view" class="h-full inline-flex items-center gap-1 px-2 sm:px-2.5 rounded-md text-xs font-semibold bg-transparent text-[#71717a] hover:text-[#303030] transition">
-              <iconify-icon icon="solar:grid-outline" width="13" height="13"></iconify-icon><span class="hidden sm:inline">Grid</span>
-            </button>
+            <div class="space-y-1 pt-2 border-t border-[#e5e5e5]">
+              <div class="flex items-center justify-between px-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#71717a]">Sort</span>
+                <button type="button" onclick="toggleFlexSortDir()" class="text-[10px] font-bold text-[#303030] px-1.5 py-0.5 rounded bg-[#f3f3f3]">↑ / ↓</button>
+              </div>
+              <div class="space-y-0.5">
+                <button type="button" onclick="setFlexSort('endDate')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-[#f3f3f3]">End Date</button>
+                <button type="button" onclick="setFlexSort('alpha')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-[#f3f3f3]">Alphabetical (A–Z)</button>
+                <button type="button" onclick="setFlexSort('recent')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-[#f3f3f3]">Recently Added</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -2848,46 +2802,49 @@
 
     <!-- Brain Dump Panel -->
     <section id="panel-braindump" class="hidden space-y-3">
-      <div class="relative z-20 sub-section-lift bg-white px-3.5 py-2.5 rounded-xl border border-[#e5e5e5] flex items-center justify-between gap-2">
+      <div class="relative z-20 bg-white px-3.5 py-2.5 rounded-xl flex flex-row items-center justify-between gap-2">
         <div class="min-w-0 flex-1">
-          <h2 class="text-sm font-bold text-[#303030] leading-tight truncate">Brain Dump</h2>
-          <p class="text-[11px] text-[#71717a] leading-tight truncate hidden sm:block">Rough ideas, shopping lists &amp; no-rush notes</p>
+          <h2 class="text-[15px] font-bold text-[#303030] leading-tight truncate">Brain Dump</h2>
+          <p class="text-xs text-[#71717a] leading-tight truncate hidden sm:block">Quick notes, ideas &amp; checklists</p>
         </div>
-        <div class="flex items-center gap-1.5 justify-end shrink-0">
-          <div class="relative inline-flex" id="dump-filter-wrap">
-            <button type="button" onclick="toggleTabMenu('dump-filter-menu', event)" id="btn-dump-filter" title="Filter brain dump" class="h-8 px-2 sm:px-2.5 text-xs font-semibold bg-white text-[#303030] border border-[#e5e5e5] hover:bg-[#fafafa] hover:border-[#d4d4d8] rounded-lg shadow-2xs inline-flex items-center gap-1.5 transition">
-              <iconify-icon icon="solar:filter-outline" width="13" height="13" class="text-[#71717a]"></iconify-icon>
-              <span class="text-[#71717a] font-medium hidden sm:inline">Filter:</span>
-              <span id="dump-filter-label" class="font-bold text-[#303030] hidden sm:inline">All</span>
-              <iconify-icon icon="solar:expand-more" width="12" height="12" class="text-[#71717a] hidden sm:inline"></iconify-icon>
-            </button>
-            <div id="dump-filter-menu" class="hidden absolute right-0 top-full mt-1.5 w-40 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
-              <button type="button" onclick="setDumpFilter('all')" id="dump-filter-all" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition">All</button>
-              <button type="button" onclick="setDumpFilter('checklist')" id="dump-filter-checklist" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">With Checklists</button>
-              <button type="button" onclick="setDumpFilter('notes')" id="dump-filter-notes" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Notes Only</button>
+        <div class="relative inline-flex items-center gap-1.5 shrink-0" id="dump-options-wrap">
+          <button type="button" onclick="openEveningWrapUpModal()" title="Evening 60-Second Wrap-Up" class="h-8 btn-mono rounded-full px-2.5 text-xs shrink-0">
+            <iconify-icon icon="solar:sunset-outline" width="14" height="14"></iconify-icon>
+            <span class="hidden sm:inline">Wrap-Up</span>
+          </button>
+          <button type="button" onclick="toggleTabMenu('dump-options-menu', event)" title="Filter, Sort & View options" class="h-8 w-8 rounded-full bg-white text-[#303030] border border-[#e5e5e5] hover:bg-[#fafafa] inline-flex items-center justify-center transition">
+            <iconify-icon icon="solar:menu-dots-outline" width="16" height="16"></iconify-icon>
+          </button>
+          <div id="dump-options-menu" class="hidden absolute right-0 top-full mt-1.5 w-56 rounded-2xl bg-white border border-[#e5e5e5] shadow-xl p-2 z-50 space-y-2.5">
+            <div class="space-y-1">
+              <div class="px-1.5 text-[10px] font-bold uppercase tracking-wider text-[#71717a]">View</div>
+              <div class="grid grid-cols-2 gap-1">
+                <button type="button" onclick="setViewMode('list'); toggleTabMenu('dump-options-menu');" class="btn-mono py-1.5 text-[11px]">
+                  <iconify-icon icon="solar:list-outline" width="13" height="13"></iconify-icon><span>List</span>
+                </button>
+                <button type="button" onclick="setViewMode('grid'); toggleTabMenu('dump-options-menu');" class="btn-mono py-1.5 text-[11px]">
+                  <iconify-icon icon="solar:grid-outline" width="13" height="13"></iconify-icon><span>Grid</span>
+                </button>
+              </div>
             </div>
-          </div>
-
-          <div class="relative inline-flex items-center h-8 rounded-lg bg-white border border-[#e5e5e5] shadow-2xs divide-x divide-[#e5e5e5]" id="dump-sort-wrap">
-            <button type="button" onclick="toggleTabMenu('dump-sort-menu', event)" title="Sort brain dump" class="h-full px-2 sm:px-2.5 text-xs font-semibold text-[#303030] hover:bg-[#fafafa] rounded-l-lg inline-flex items-center gap-1.5 transition">
-              <span class="text-[#71717a] font-medium hidden sm:inline">Sort:</span>
-              <span id="dump-sort-label" class="font-bold text-[#303030] hidden sm:inline">Recently Added</span>
-              <iconify-icon icon="solar:expand-more" width="12" height="12" class="text-[#71717a]"></iconify-icon>
-            </button>
-            <button type="button" onclick="toggleDumpSortDir()" id="btn-dump-sort-dir" class="h-full px-2 text-xs font-bold text-[#303030] hover:bg-[#fafafa] rounded-r-lg inline-flex items-center justify-center tabular-nums transition"><span>↑</span></button>
-            <div id="dump-sort-menu" class="hidden absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-white border border-[#e5e5e5] shadow-lg p-1 z-50 space-y-0.5">
-              <button type="button" onclick="setDumpSort('recent')" id="dump-sort-recent" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition">Recently Added</button>
-              <button type="button" onclick="setDumpSort('alpha')" id="dump-sort-alpha" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition">Alphabetical (A–Z)</button>
+            <div class="space-y-1 pt-2 border-t border-[#e5e5e5]">
+              <div class="px-1.5 text-[10px] font-bold uppercase tracking-wider text-[#71717a]">Filter</div>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" onclick="setDumpFilter('all')" class="btn-mono py-1 text-[11px]">All</button>
+                <button type="button" onclick="setDumpFilter('checklist')" class="btn-mono py-1 text-[11px]">Lists</button>
+                <button type="button" onclick="setDumpFilter('notes')" class="btn-mono py-1 text-[11px]">Notes</button>
+              </div>
             </div>
-          </div>
-
-          <div class="inline-flex items-center h-8 p-0.5 rounded-lg bg-[#f3f3f3] border border-[#e5e5e5]" role="group" aria-label="View mode">
-            <button type="button" onclick="setViewMode('list')" id="btn-dump-view-list" title="List view" class="h-full inline-flex items-center gap-1 px-2 sm:px-2.5 rounded-md text-xs font-bold bg-white text-[#303030] shadow-2xs transition">
-              <iconify-icon icon="solar:list-outline" width="13" height="13"></iconify-icon><span class="hidden sm:inline">List</span>
-            </button>
-            <button type="button" onclick="setViewMode('grid')" id="btn-dump-view-grid" title="Grid view" class="h-full inline-flex items-center gap-1 px-2 sm:px-2.5 rounded-md text-xs font-semibold bg-transparent text-[#71717a] hover:text-[#303030] transition">
-              <iconify-icon icon="solar:grid-outline" width="13" height="13"></iconify-icon><span class="hidden sm:inline">Grid</span>
-            </button>
+            <div class="space-y-1 pt-2 border-t border-[#e5e5e5]">
+              <div class="flex items-center justify-between px-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#71717a]">Sort</span>
+                <button type="button" onclick="toggleDumpSortDir()" class="text-[10px] font-bold text-[#303030] px-1.5 py-0.5 rounded bg-[#f3f3f3]">↑ / ↓</button>
+              </div>
+              <div class="space-y-0.5">
+                <button type="button" onclick="setDumpSort('recent')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-[#f3f3f3]">Recently Added</button>
+                <button type="button" onclick="setDumpSort('alpha')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-[#f3f3f3]">Alphabetical (A–Z)</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -3087,7 +3044,7 @@
 
   <!-- ==================== MAIN VIEW 3: RECOVERY BIN ==================== -->
   <main id="view-bin" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 pt-4 pb-24 space-y-4">
-    <div class="mono-card p-4 space-y-3">
+    <div class="p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-sm font-bold text-[#303030]">Recovery Bin — 30-Day Retention (<span id="bin-count-inline">0</span>)</h3>
@@ -3970,12 +3927,9 @@
       }
       const tabPairs = [
         ['all-mob-options-wrap', 'all-mob-options-menu'],
-        ['sched-filter-wrap', 'sched-filter-menu'],
-        ['sched-sort-wrap', 'sched-sort-menu'],
-        ['flex-filter-wrap', 'flex-filter-menu'],
-        ['flex-sort-wrap', 'flex-sort-menu'],
-        ['dump-filter-wrap', 'dump-filter-menu'],
-        ['dump-sort-wrap', 'dump-sort-menu']
+        ['sched-options-wrap', 'sched-options-menu'],
+        ['flex-options-wrap', 'flex-options-menu'],
+        ['dump-options-wrap', 'dump-options-menu']
       ];
       tabPairs.forEach(([wId, mId]) => {
         const w = document.getElementById(wId);
@@ -3989,212 +3943,62 @@
     });
 
     function closeAllMobileMenus() {
-      const el = document.getElementById('all-mob-options-menu');
-      if (el) el.classList.add('hidden');
+      ['all-mob-options-menu', 'sched-options-menu', 'flex-options-menu', 'dump-options-menu'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    function applyViewModeClasses() {
+      const isGrid = appState.viewMode === 'grid';
+      const listContainers = [
+        ['all-items-list', 'grid-cols-1 md:grid-cols-2 gap-2.5', 'space-y-1'],
+        ['scheduled-list', 'grid-cols-1 md:grid-cols-2 gap-2.5', 'space-y-2.5'],
+        ['flexible-list', 'grid-cols-1 md:grid-cols-2 gap-2.5', 'space-y-2.5'],
+        ['braindump-grid', 'grid-cols-1 md:grid-cols-2 gap-2.5', 'space-y-2.5']
+      ];
+      listContainers.forEach(([id, gridCls, listCls]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const removeCls = (isGrid ? listCls : gridCls).split(' ');
+        const addCls = (isGrid ? gridCls : listCls).split(' ');
+        el.classList.remove(...removeCls);
+        el.classList.add(...addCls);
+      });
+    }
+
+    function setViewMode(mode) {
+      appState.viewMode = mode === 'grid' ? 'grid' : 'list';
+      saveState(false);
+      applyViewModeClasses();
+      renderAll();
+    }
+
+    function setComposerActionsMenuOpen(open) {
+      const menu = document.getElementById('composer-actions-menu');
+      const btn = document.getElementById('btn-composer-actions');
+      if (!menu || !btn) return;
+      if (open) {
+        menu.classList.remove('max-w-0', 'opacity-0', 'pointer-events-none', 'mr-0');
+        menu.classList.add('max-w-xs', 'opacity-100', 'pointer-events-auto', 'mr-1.5');
+        btn.classList.add('is-open');
+      } else {
+        menu.classList.remove('max-w-xs', 'opacity-100', 'pointer-events-auto', 'mr-1.5');
+        menu.classList.add('max-w-0', 'opacity-0', 'pointer-events-none', 'mr-0');
+        btn.classList.remove('is-open');
+      }
     }
 
     function toggleComposerActionsMenu(event) {
       if (event) event.stopPropagation();
       const menu = document.getElementById('composer-actions-menu');
-      const btn = document.getElementById('btn-composer-actions');
       if (!menu) return;
-      const isOpen = menu.classList.contains('max-w-[260px]');
-      if (isOpen) {
-        closeComposerActionsMenu();
-      } else {
-        menu.classList.remove('max-w-0', 'opacity-0', 'pointer-events-none', 'mr-0');
-        menu.classList.add('max-w-[260px]', 'opacity-100', 'pointer-events-auto', 'mr-1.5');
-        if (btn) btn.classList.add('is-open');
-      }
+      const isClosed = menu.classList.contains('max-w-0');
+      setComposerActionsMenuOpen(isClosed);
     }
 
     function closeComposerActionsMenu() {
-      const menu = document.getElementById('composer-actions-menu');
-      const btn = document.getElementById('btn-composer-actions');
-      if (!menu) return;
-      menu.classList.remove('max-w-[260px]', 'opacity-100', 'pointer-events-auto', 'mr-1.5');
-      menu.classList.add('max-w-0', 'opacity-0', 'pointer-events-none', 'mr-0');
-      if (btn) btn.classList.remove('is-open');
-    }
-
-    function toggleTabMenu(menuId, event) {
-      if (event) event.stopPropagation();
-      const target = document.getElementById(menuId);
-      const isHidden = target ? target.classList.contains('hidden') : true;
-      ['all-mob-options-menu', 'all-filter-more-menu', 'all-sort-menu', 'sched-filter-menu', 'sched-sort-menu', 'flex-filter-menu', 'flex-sort-menu', 'dump-filter-menu', 'dump-sort-menu'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('hidden');
-      });
-      if (target && isHidden) target.classList.remove('hidden');
-    }
-
-    function setSchedFilter(filter) {
-      activeSchedFilter = filter;
-      const labels = { all: 'All', today: 'Today', upcoming: 'Upcoming', checklist: 'With Checklists' };
-      const lbl = document.getElementById('sched-filter-label');
-      if (lbl) lbl.textContent = labels[filter] || 'All';
-      Object.keys(labels).forEach(k => {
-        const el = document.getElementById(`sched-filter-${k}`);
-        if (el) el.className = (k === filter ? 'w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition' : 'w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition');
-      });
-      document.getElementById('sched-filter-menu')?.classList.add('hidden');
-      renderScheduledList();
-    }
-
-    function setSchedSort(key) {
-      activeSchedSort = key;
-      const labels = { dueTime: 'Date / Time', alpha: 'Alphabetical (A–Z)', recent: 'Recently Added' };
-      const lbl = document.getElementById('sched-sort-label');
-      if (lbl) lbl.textContent = labels[key] || 'Date / Time';
-      Object.keys(labels).forEach(k => {
-        const el = document.getElementById(`sched-sort-${k}`);
-        if (el) el.className = (k === key ? 'w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition' : 'w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition');
-      });
-      document.getElementById('sched-sort-menu')?.classList.add('hidden');
-      renderScheduledList();
-    }
-
-    function toggleSchedSortDir() {
-      activeSchedSortDir = activeSchedSortDir === 'asc' ? 'desc' : 'asc';
-      const btn = document.getElementById('btn-sched-sort-dir');
-      if (btn) btn.textContent = activeSchedSortDir === 'asc' ? '↑' : '↓';
-      renderScheduledList();
-    }
-
-    function setFlexSort(key) {
-      activeFlexSort = key;
-      const labels = { endDate: 'End Date', alpha: 'Alphabetical (A–Z)', recent: 'Recently Added' };
-      const lbl = document.getElementById('flex-sort-label');
-      if (lbl) lbl.textContent = labels[key] || 'End Date';
-      Object.keys(labels).forEach(k => {
-        const el = document.getElementById(`flex-sort-${k}`);
-        if (el) el.className = (k === key ? 'w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition' : 'w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition');
-      });
-      document.getElementById('flex-sort-menu')?.classList.add('hidden');
-      renderFlexibleList();
-    }
-
-    function toggleFlexSortDir() {
-      activeFlexSortDir = activeFlexSortDir === 'asc' ? 'desc' : 'asc';
-      const btn = document.getElementById('btn-flex-sort-dir');
-      if (btn) btn.textContent = activeFlexSortDir === 'asc' ? '↑' : '↓';
-      renderFlexibleList();
-    }
-
-    function setDumpFilter(filter) {
-      activeDumpFilter = filter;
-      const labels = { all: 'All', checklist: 'With Checklists', notes: 'Notes Only' };
-      const lbl = document.getElementById('dump-filter-label');
-      if (lbl) lbl.textContent = labels[filter] || 'All';
-      Object.keys(labels).forEach(k => {
-        const el = document.getElementById(`dump-filter-${k}`);
-        if (el) el.className = (k === filter ? 'w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition' : 'w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition');
-      });
-      document.getElementById('dump-filter-menu')?.classList.add('hidden');
-      renderBrainDumpGrid();
-    }
-
-    function setDumpSort(key) {
-      activeDumpSort = key;
-      const labels = { recent: 'Recently Added', alpha: 'Alphabetical (A–Z)' };
-      const lbl = document.getElementById('dump-sort-label');
-      if (lbl) lbl.textContent = labels[key] || 'Recently Added';
-      Object.keys(labels).forEach(k => {
-        const el = document.getElementById(`dump-sort-${k}`);
-        if (el) el.className = (k === key ? 'w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition' : 'w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition');
-      });
-      document.getElementById('dump-sort-menu')?.classList.add('hidden');
-      renderBrainDumpGrid();
-    }
-
-    function toggleDumpSortDir() {
-      activeDumpSortDir = activeDumpSortDir === 'asc' ? 'desc' : 'asc';
-      const btn = document.getElementById('btn-dump-sort-dir');
-      if (btn) btn.textContent = activeDumpSortDir === 'asc' ? '↑' : '↓';
-      renderBrainDumpGrid();
-    }
-
-    function closeAllSortMenu() {
-      const menu = document.getElementById('all-sort-menu');
-      if (menu) menu.classList.add('hidden');
-    }
-
-    function setAllTabSort(sortKey) {
-      activeAllSort = sortKey || 'smart';
-      const sortLabels = {
-        smart: 'Smart Priority',
-        dueTime: 'Due Date / Time',
-        bucket: 'Category (Scheduled → Dump)',
-        alpha: 'Alphabetical (A–Z)',
-        recent: 'Recently Added'
-      };
-      const lbl = document.getElementById('all-sort-menu-label');
-      if (lbl) lbl.textContent = sortLabels[activeAllSort] || 'Smart Priority';
-      Object.keys(sortLabels).forEach(k => {
-        const opt = document.getElementById(`all-sort-opt-${k}`);
-        if (opt) {
-          opt.className = (k === activeAllSort
-            ? 'w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#f3f3f3] text-[#303030] transition'
-            : 'w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#303030] hover:bg-[#f3f3f3] transition');
-        }
-      });
-      renderAllTabList();
-    }
-
-    function toggleAllTabSortDir() {
-      activeAllSortDir = activeAllSortDir === 'asc' ? 'desc' : 'asc';
-      const btn = document.getElementById('btn-all-sort-dir');
-      if (btn) btn.textContent = activeAllSortDir === 'asc' ? '↑' : '↓';
-      renderAllTabList();
-    }
-
-    function setViewMode(mode) {
-      const nextMode = mode === 'grid' ? 'grid' : 'list';
-      if (appState.viewMode === nextMode) return;
-      const listIds = ['all-items-list', 'scheduled-list', 'flexible-list', 'braindump-grid'];
-      listIds.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('view-switching');
-      });
-      setTimeout(() => {
-        appState.viewMode = nextMode;
-        saveState(false);
-        renderAll();
-        listIds.forEach(id => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          el.classList.remove('view-switching');
-          // Re-trigger staggered card rise animation
-          el.querySelectorAll(':scope > .mono-card').forEach(card => {
-            card.style.animation = 'none';
-            void card.offsetWidth;
-            card.style.animation = '';
-          });
-        });
-      }, 140);
-    }
-
-    function applyViewModeClasses() {
-      const isGrid = appState.viewMode === 'grid';
-      const activeCls = 'h-full inline-flex items-center gap-1 px-2.5 rounded-md text-xs font-bold bg-white text-[#303030] shadow-2xs transition';
-      const idleCls = 'h-full inline-flex items-center gap-1 px-2.5 rounded-md text-xs font-semibold bg-transparent text-[#71717a] hover:text-[#303030] transition';
-      ['', 'sched-', 'flex-', 'dump-'].forEach(prefix => {
-        const listBtn = document.getElementById(`btn-${prefix}view-list`);
-        const gridBtn = document.getElementById(`btn-${prefix}view-grid`);
-        if (listBtn) listBtn.className = !isGrid ? activeCls : idleCls;
-        if (gridBtn) gridBtn.className = isGrid ? activeCls : idleCls;
-      });
-      ['all-items-list', 'scheduled-list', 'flexible-list', 'braindump-grid'].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        if (isGrid) {
-          el.classList.remove('space-y-2.5');
-          el.classList.add('grid', 'grid-cols-1', 'md:grid-cols-2', 'gap-3');
-        } else {
-          el.classList.remove('grid', 'grid-cols-1', 'md:grid-cols-2', 'gap-3');
-          el.classList.add('space-y-2.5');
-        }
-      });
+      setComposerActionsMenuOpen(false);
     }
 
     function setFlexFilter(filter) {
