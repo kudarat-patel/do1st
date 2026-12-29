@@ -555,26 +555,28 @@
     }
     #bottom-smart-bar #btn-voice-mic,
     #bottom-smart-bar #btn-live-voice,
-    #bottom-smart-bar #btn-smart-discuss {
-      background: rgba(118, 118, 128, 0.09) !important;
-      border: 1px solid rgba(0, 0, 0, 0.06) !important;
-      color: #303030 !important;
+    #bottom-smart-bar #btn-smart-discuss,
+    #bottom-smart-bar #btn-composer-actions {
+      background: rgba(118, 118, 128, 0.14) !important;
+      border: 1px solid rgba(0, 0, 0, 0.1) !important;
+      color: #18181b !important;
     }
     html.theme-dark #bottom-smart-bar #btn-voice-mic,
     html.theme-dark #bottom-smart-bar #btn-live-voice,
-    html.theme-dark #bottom-smart-bar #btn-smart-discuss {
-      background: rgba(255, 255, 255, 0.065) !important;
-      border: 1px solid rgba(255, 255, 255, 0.085) !important;
+    html.theme-dark #bottom-smart-bar #btn-smart-discuss,
+    html.theme-dark #bottom-smart-bar #btn-composer-actions {
+      background: rgba(255, 255, 255, 0.09) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
       color: #f5f5f7 !important;
     }
     #bottom-smart-bar button[onclick*="handleSmartSubmit()"] {
-      background: rgba(118, 118, 128, 0.09) !important;
-      border: 1px solid rgba(0, 0, 0, 0.06) !important;
-      color: #303030 !important;
+      background: rgba(118, 118, 128, 0.14) !important;
+      border: 1px solid rgba(0, 0, 0, 0.1) !important;
+      color: #18181b !important;
     }
     html.theme-dark #bottom-smart-bar button[onclick*="handleSmartSubmit()"] {
-      background: rgba(255, 255, 255, 0.065) !important;
-      border: 1px solid rgba(255, 255, 255, 0.085) !important;
+      background: rgba(255, 255, 255, 0.09) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
       color: #f5f5f7 !important;
       box-shadow: none !important;
     }
@@ -860,61 +862,72 @@
         -webkit-text-size-adjust: 100%;
       }
       body {
-        font-size: 15px;
+        font-size: 16px;
         -webkit-tap-highlight-color: transparent;
       }
       header {
-        height: 3.75rem !important;
+        height: 4.1rem !important;
       }
       header .ios-search-pill {
-        height: 2.55rem !important;
-        padding-left: 0.9rem !important;
-        padding-right: 0.75rem !important;
+        height: 2.8rem !important;
+        padding-left: 1rem !important;
+        padding-right: 0.85rem !important;
       }
       header #global-search-input {
-        font-size: 15px !important;
+        font-size: 16px !important;
       }
       header #header-undo-redo-group,
       header #btn-header-sync-pill,
-      header #btn-header-wrapup {
-        height: 2.35rem !important;
+      header #btn-header-wrapup,
+      header #mob-tab-settings {
+        height: 2.65rem !important;
       }
       header #header-undo-redo-group > button {
-        width: 2.2rem !important;
+        width: 2.55rem !important;
+      }
+      header #mob-tab-settings {
+        min-width: 2.65rem !important;
       }
       header #btn-header-sync-pill,
       header #btn-header-wrapup {
-        min-width: 2.35rem !important;
-        padding-left: 0.55rem !important;
-        padding-right: 0.55rem !important;
+        min-width: 2.65rem !important;
+        padding-left: 0.65rem !important;
+        padding-right: 0.65rem !important;
       }
       header iconify-icon {
-        width: 17px !important;
-        height: 17px !important;
+        width: 19px !important;
+        height: 19px !important;
       }
       #mobile-top-nav {
-        top: calc(3.75rem + env(safe-area-inset-top)) !important;
+        top: calc(4.1rem + env(safe-area-inset-top)) !important;
       }
       #mobile-top-nav > div {
-        padding-top: 0.4rem !important;
-        padding-bottom: 0.5rem !important;
-        gap: 0.3rem !important;
+        padding-top: 0.45rem !important;
+        padding-bottom: 0.55rem !important;
+        gap: 0.15rem !important;
       }
       #mobile-top-nav .nav-tab-item {
-        min-height: 2.25rem !important;
-        padding: 0.45rem 0.8rem !important;
-        font-size: 0.82rem !important;
-        gap: 0.38rem !important;
+        min-height: 2.55rem !important;
+        padding: 0.5rem 0.62rem !important;
+        font-size: 0.88rem !important;
+        gap: 0.35rem !important;
       }
       #mobile-top-nav .nav-tab-item iconify-icon {
-        width: 16px !important;
-        height: 16px !important;
+        width: 17px !important;
+        height: 17px !important;
       }
       #panel-all > div:first-child,
       #panel-scheduled > div:first-child,
       #panel-flexible > div:first-child,
       #panel-braindump > div:first-child {
-        padding: 0.6rem 0.75rem !important;
+        padding: 0.7rem 0.85rem !important;
+      }
+      #all-mob-options-wrap > button,
+      #sched-options-wrap > button,
+      #flex-options-wrap > button,
+      #dump-options-wrap > button {
+        min-height: 2.5rem !important;
+        min-width: 2.5rem !important;
       }
       #btn-all-filter-more,
       #btn-sched-filter,
@@ -925,75 +938,90 @@
       #flex-sort-wrap,
       #dump-sort-wrap,
       [aria-label="View mode"] {
-        height: 2.15rem !important;
+        height: 2.4rem !important;
       }
       #pa-card .text-\[15px\] {
-        font-size: 0.96rem !important;
-        line-height: 1.35 !important;
+        font-size: 1rem !important;
+        line-height: 1.38 !important;
       }
       #pa-card .text-xs {
-        font-size: 0.8rem !important;
+        font-size: 0.84rem !important;
       }
       #pa-card .btn-mono,
       #pa-card .btn-mono-primary {
-        font-size: 0.8rem !important;
-        padding-top: 0.3rem !important;
-        padding-bottom: 0.3rem !important;
+        font-size: 0.84rem !important;
+        padding-top: 0.4rem !important;
+        padding-bottom: 0.4rem !important;
       }
       .mono-card {
-        padding: 0.95rem 1rem !important;
-        border-radius: 1.25rem !important;
+        padding: 1.05rem 1.1rem !important;
+        border-radius: 1.35rem !important;
       }
       .mono-card h3 {
-        font-size: 1.02rem !important;
-        line-height: 1.3 !important;
+        font-size: 1.08rem !important;
+        line-height: 1.32 !important;
       }
       .mono-card .text-xs {
-        font-size: 0.85rem !important;
+        font-size: 0.9rem !important;
       }
       .mono-card .text-\[11px\] {
-        font-size: 0.8rem !important;
+        font-size: 0.84rem !important;
       }
       .mono-check {
-        width: 22px !important;
-        height: 22px !important;
-        min-width: 22px !important;
-        min-height: 22px !important;
+        width: 25px !important;
+        height: 25px !important;
+        min-width: 25px !important;
+        min-height: 25px !important;
+      }
+      .mono-check.mono-check-sm {
+        width: 21px !important;
+        height: 21px !important;
+        min-width: 21px !important;
+        min-height: 21px !important;
+        background-size: 12px 12px !important;
+      }
+      .mono-check.mono-check-xs {
+        width: 19px !important;
+        height: 19px !important;
+        min-width: 19px !important;
+        min-height: 19px !important;
+        background-size: 11px 11px !important;
       }
       .mono-card .btn-mono.w-8.h-8 {
-        width: 2.25rem !important;
-        height: 2.25rem !important;
+        width: 2.55rem !important;
+        height: 2.55rem !important;
       }
       .mono-card .btn-mono.w-8.h-8 iconify-icon {
-        width: 17px !important;
-        height: 17px !important;
+        width: 19px !important;
+        height: 19px !important;
       }
       #bottom-smart-bar > div {
-        padding-bottom: max(0.8rem, env(safe-area-inset-bottom)) !important;
+        padding-bottom: max(0.9rem, env(safe-area-inset-bottom)) !important;
       }
       #bottom-smart-bar .composer-dock {
-        border-radius: 1.5rem !important;
+        border-radius: 1.65rem !important;
       }
       #bottom-smart-bar #smart-input-textarea {
-        font-size: 15px !important;
-        padding-top: 0.45rem !important;
-        padding-bottom: 0.45rem !important;
+        font-size: 16px !important;
+        padding-top: 0.55rem !important;
+        padding-bottom: 0.55rem !important;
       }
       #bottom-smart-bar .h-9 {
-        height: 2.45rem !important;
+        height: 2.75rem !important;
       }
-      #bottom-smart-bar #btn-voice-mic {
-        width: 2.45rem !important;
+      #bottom-smart-bar #btn-voice-mic,
+      #bottom-smart-bar #btn-composer-actions {
+        width: 2.75rem !important;
       }
       #bottom-smart-bar #btn-smart-discuss,
       #bottom-smart-bar button[onclick="handleSmartSubmit()"] {
-        min-width: 2.45rem !important;
-        padding-left: 0.75rem !important;
-        padding-right: 0.75rem !important;
+        min-width: 2.75rem !important;
+        padding-left: 0.85rem !important;
+        padding-right: 0.85rem !important;
       }
       #bottom-smart-bar iconify-icon {
-        width: 19px !important;
-        height: 19px !important;
+        width: 21px !important;
+        height: 21px !important;
       }
     }
 
@@ -2575,7 +2603,7 @@
 <body class="min-h-screen flex bg-white text-[#303030]">
 
   <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-24 sm:bottom-28 left-1/2 -translate-x-1/2 z-[70] flex flex-col items-center gap-2 pointer-events-none w-[calc(100%-1.5rem)] max-w-sm"></div>
 
   <!-- Focus / 2m Starter Countdown Pill -->
   <div id="focus-timer-pill" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1c1c1e] text-white text-xs font-bold shadow-lg tabular-nums">
@@ -3763,7 +3791,7 @@
       const box = document.getElementById('toast-container');
       if (!box) return;
       const el = document.createElement('div');
-      el.className = 'px-3.5 py-2 rounded-xl bg-[#303030] text-white text-xs font-bold shadow-lg transition-opacity duration-300';
+      el.className = 'px-4 py-2 rounded-full bg-[#1c1c1e]/95 dark:bg-[#2c2c30]/95 text-white border border-white/15 text-xs font-semibold shadow-2xl backdrop-blur-md text-center transition-opacity duration-300';
       el.textContent = msg;
       box.appendChild(el);
       setTimeout(() => {
@@ -5374,9 +5402,9 @@ Rules for structuring:
         });
 
         const bucketBadge = (b) => {
-          if (b === 'scheduled') return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#303030] border border-[#303030] text-white">Scheduled</span>`;
-          if (b === 'braindump') return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#fafafa] border border-[#e5e5e5] text-[#71717a]">Brain Dump</span>`;
-          return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#f3f3f3] border border-[#d4d4d8] text-[#303030]">Flexible</span>`;
+          if (b === 'scheduled') return `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#303030] border border-[#303030] text-white">Scheduled</span>`;
+          if (b === 'braindump') return `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#fafafa] border border-[#e5e5e5] text-[#71717a]">Brain Dump</span>`;
+          return `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#f3f3f3] border border-[#d4d4d8] text-[#303030]">Flexible</span>`;
         };
 
         const getFlexRemainingPill = (s) => {
@@ -5400,7 +5428,7 @@ Rules for structuring:
             const diffDays = Math.ceil((Date.parse(`${endIso}T23:59:59`) - nowMs) / 86400000);
             label = diffDays <= 1 ? '1d Left' : `${diffDays}d Left`;
           }
-          return `<span class="px-1.5 py-0.5 rounded-md bg-white border border-[#e5e5e5] text-[9px] font-semibold text-[#52525b] tabular-nums whitespace-nowrap">${escapeHTML(label)}</span>`;
+          return `<span class="px-2 py-0.5 rounded-full bg-white border border-[#e5e5e5] text-[9px] font-semibold text-[#52525b] tabular-nums whitespace-nowrap">${escapeHTML(label)}</span>`;
         };
 
         if (paDiscussEditMode) {
@@ -6936,7 +6964,7 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
         }
       });
       const progressBadge = totalSteps
-        ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-[#f3f3f3] border border-[#e5e5e5] text-[#303030] tabular-nums">${doneSteps}/${totalSteps} checked</span>`
+        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#f3f3f3] border border-[#e5e5e5] text-[#303030] tabular-nums">${doneSteps}/${totalSteps} checked</span>`
         : '';
 
       const rows = subs.map((sub, sIdx) => {
@@ -7371,13 +7399,13 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
       let matrixHTML = '';
       let bucketLabelHTML = '';
       if (item.bucket === 'scheduled') {
-        bucketLabelHTML = `<span class="px-2 py-0.5 rounded-md bg-[#303030] border border-[#303030] text-white text-[10px] font-bold">Scheduled</span>`;
-        metaHTML = `<span class="px-2 py-0.5 rounded-md bg-[#f3f3f3] border border-[#e5e5e5] text-[10px] font-bold text-[#303030] tabular-nums">${escapeHTML(formatDisplayDate(item.dateStr))} • ${escapeHTML(formatTime12h(item.timeStr))}</span>`;
+        bucketLabelHTML = `<span class="px-2.5 py-0.5 rounded-full bg-[#303030] border border-[#303030] text-white text-[10px] font-bold">Scheduled</span>`;
+        metaHTML = `<span class="px-2.5 py-0.5 rounded-full bg-[#f3f3f3] border border-[#e5e5e5] text-[10px] font-bold text-[#303030] tabular-nums">${escapeHTML(formatDisplayDate(item.dateStr))} • ${escapeHTML(formatTime12h(item.timeStr))}</span>`;
       } else if (item.bucket === 'flexible') {
-        bucketLabelHTML = `<span class="px-2 py-0.5 rounded-md bg-[#f3f3f3] border border-[#d4d4d8] text-[#303030] text-[10px] font-bold">Flexible</span>`;
+        bucketLabelHTML = `<span class="px-2.5 py-0.5 rounded-full bg-[#f3f3f3] border border-[#d4d4d8] text-[#303030] text-[10px] font-bold">Flexible</span>`;
         const m = computeFlexibleTaskMatrix(item);
         // Hide redundant date badge on mobile since the Flexible Matrix right below already shows the exact window
-        metaHTML = `<span class="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-[#f3f3f3] border border-[#e5e5e5] text-[10px] font-bold text-[#303030]">${escapeHTML(formatFlexWindowBadge(item))}</span><span class="px-2 py-0.5 rounded-md bg-white border border-[#e5e5e5] text-[10px] font-semibold text-[#52525b]">${escapeHTML(m.paceLabel)}</span>`;
+        metaHTML = `<span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full bg-[#f3f3f3] border border-[#e5e5e5] text-[10px] font-bold text-[#303030]">${escapeHTML(formatFlexWindowBadge(item))}</span><span class="px-2.5 py-0.5 rounded-full bg-white border border-[#e5e5e5] text-[10px] font-semibold text-[#52525b]">${escapeHTML(m.paceLabel)}</span>`;
         const cadSummary = formatFlexCadenceSummary(item);
         matrixHTML = `
           <div class="mt-2 px-3 py-2.5 rounded-xl bg-[#fafafa] border border-[#e5e5e5] space-y-2">
@@ -7405,7 +7433,7 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
           </div>
         `;
       } else {
-        bucketLabelHTML = `<span class="px-2 py-0.5 rounded-md bg-[#fafafa] border border-[#e5e5e5] text-[#71717a] text-[10px] font-bold">Brain Dump</span>`;
+        bucketLabelHTML = `<span class="px-2.5 py-0.5 rounded-full bg-[#fafafa] border border-[#e5e5e5] text-[#71717a] text-[10px] font-bold">Brain Dump</span>`;
         metaHTML = '';
       }
 
@@ -7424,7 +7452,7 @@ Always respond with ONLY valid JSON matching { "reply": "...", "draft": { ... } 
                   </div>
                   <div class="flex flex-wrap items-center justify-start ${isGrid ? '' : 'lg:justify-end'} gap-1.5 ${isGrid ? '' : 'shrink-0'}">
                     ${bucketLabelHTML}
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${cm.cls}">${escapeHTML(cm.badge)}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${cm.cls}">${escapeHTML(cm.badge)}</span>
                     ${metaHTML}
                   </div>
                 </div>
