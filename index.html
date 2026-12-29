@@ -195,6 +195,32 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
       color: #f5f5f7 !important;
     }
+    header #mob-tab-settings {
+      border-radius: 9999px !important;
+      background: rgba(118, 118, 128, 0.1) !important;
+      backdrop-filter: var(--ios-glass-blur) !important;
+      -webkit-backdrop-filter: var(--ios-glass-blur) !important;
+      border: 1px solid rgba(0, 0, 0, 0.06) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+      color: #303030 !important;
+    }
+    header #mob-tab-settings:hover {
+      background: rgba(118, 118, 128, 0.16) !important;
+    }
+    html.theme-dark header #mob-tab-settings {
+      background: rgba(118, 118, 128, 0.22) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+      color: #f5f5f7 !important;
+    }
+    html.theme-dark header #mob-tab-settings:hover {
+      background: rgba(118, 118, 128, 0.3) !important;
+    }
+    html.theme-dark header #mob-tab-settings.active {
+      background: rgba(255, 255, 255, 0.16) !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      color: #ffffff !important;
+    }
     html.theme-dark header #header-undo-redo-group {
       border-color: rgba(255, 255, 255, 0.09) !important;
     }
@@ -2862,40 +2888,40 @@
   </main>
 
     <!-- ==================== MAIN VIEW 2: SETTINGS ==================== -->
-  <main id="view-settings" class="hidden flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 pt-4 pb-28 space-y-5">
+  <main id="view-settings" class="hidden flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 pt-3 sm:pt-4 pb-24 sm:pb-28 space-y-3.5 sm:space-y-5">
     <!-- Settings Page Header -->
-    <div class="flex flex-wrap items-end justify-between gap-2 px-1">
-      <div>
-        <h2 class="text-lg font-bold tracking-tight text-[#303030]">Settings</h2>
-        <p class="text-xs text-[#71717a]">Appearance, language, backups, AI brain &amp; live diagnostics</p>
+    <div class="flex items-center justify-between gap-2 px-0.5">
+      <div class="min-w-0">
+        <h2 class="text-base sm:text-lg font-bold tracking-tight text-[#303030]">Settings</h2>
+        <p class="hidden sm:block text-xs text-[#71717a]">Appearance, language, backups, AI brain &amp; live diagnostics</p>
       </div>
-      <button type="button" onclick="switchMainView('workspace')" class="btn-mono px-3 py-1.5 text-xs">
+      <button type="button" onclick="switchMainView('workspace')" class="btn-mono px-2.5 sm:px-3 py-1.5 text-xs shrink-0">
         <iconify-icon icon="solar:arrow-left-outline" width="14" height="14"></iconify-icon>
-        <span>Back to Workspace</span>
+        <span>Workspace</span>
       </button>
     </div>
 
     <!-- 0. Theme / Appearance & Sound -->
-    <section class="space-y-2">
-      <div class="px-1 text-[11px] font-bold uppercase tracking-wider text-[#71717a]">Appearance &amp; Audio</div>
+    <section class="space-y-1.5 sm:space-y-2">
+      <div class="px-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#71717a]">Appearance &amp; Audio</div>
       <div class="mono-card divide-y divide-[#e5e5e5] overflow-hidden">
-        <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
           <div class="space-y-0.5">
-            <h3 class="text-sm font-bold text-[#303030]">Theme Mode</h3>
-            <p class="text-xs text-[#71717a]">Light, OLED Dark, or match your device system theme</p>
+            <h3 class="text-xs sm:text-sm font-bold text-[#303030]">Theme Mode</h3>
+            <p class="hidden sm:block text-xs text-[#71717a]">Light, OLED Dark, or match your device system theme</p>
           </div>
-          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] shrink-0">
-            <button type="button" id="theme-mode-light" onclick="setThemeMode('light')" class="btn-mono py-1.5 px-3 text-xs">Light</button>
-            <button type="button" id="theme-mode-dark" onclick="setThemeMode('dark')" class="btn-mono py-1.5 px-3 text-xs">Dark</button>
-            <button type="button" id="theme-mode-system" onclick="setThemeMode('system')" class="btn-mono-primary py-1.5 px-3 text-xs">System</button>
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] w-full sm:w-auto shrink-0">
+            <button type="button" id="theme-mode-light" onclick="setThemeMode('light')" class="btn-mono py-1 sm:py-1.5 px-2.5 sm:px-3 text-[11px] sm:text-xs">Light</button>
+            <button type="button" id="theme-mode-dark" onclick="setThemeMode('dark')" class="btn-mono py-1 sm:py-1.5 px-2.5 sm:px-3 text-[11px] sm:text-xs">Dark</button>
+            <button type="button" id="theme-mode-system" onclick="setThemeMode('system')" class="btn-mono-primary py-1 sm:py-1.5 px-2.5 sm:px-3 text-[11px] sm:text-xs">System</button>
           </div>
         </div>
-        <div class="p-4 flex items-center justify-between gap-3">
-          <div class="space-y-0.5">
-            <div class="text-sm font-bold text-[#303030]">Reminder Sound &amp; Chime</div>
-            <div class="text-xs text-[#71717a]">Play soft chime &amp; spoken summary alerts</div>
+        <div class="p-3 sm:p-4 flex items-center justify-between gap-3">
+          <div class="space-y-0.5 min-w-0">
+            <div class="text-xs sm:text-sm font-bold text-[#303030]">Reminder Sound</div>
+            <div class="hidden sm:block text-xs text-[#71717a]">Play soft chime &amp; spoken summary alerts</div>
           </div>
-          <button type="button" onclick="toggleMuteAlarms()" id="btn-mute-toggle" title="Toggle reminder chime sound" class="btn-mono px-3.5 py-1.5 text-xs shrink-0">
+          <button type="button" onclick="toggleMuteAlarms()" id="btn-mute-toggle" title="Toggle reminder chime sound" class="btn-mono px-3 py-1.5 text-xs shrink-0">
             <iconify-icon id="icon-sound-state" icon="solar:bell-outline" width="15" height="15"></iconify-icon>
             <span id="label-sound-state">Sound On</span>
           </button>
@@ -2904,81 +2930,81 @@
     </section>
 
     <!-- 1. Language Preference -->
-    <section class="space-y-2">
-      <div class="px-1 text-[11px] font-bold uppercase tracking-wider text-[#71717a]">Language</div>
-      <div class="mono-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <section class="space-y-1.5 sm:space-y-2">
+      <div class="px-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#71717a]">Language</div>
+      <div class="mono-card p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
         <div class="space-y-0.5">
-          <h3 class="text-sm font-bold text-[#303030]">System Language</h3>
-          <p class="text-xs text-[#71717a]">Default language for prompts, quick chips &amp; smart input</p>
+          <h3 class="text-xs sm:text-sm font-bold text-[#303030]">System Language</h3>
+          <p class="hidden sm:block text-xs text-[#71717a]">Default language for prompts, quick chips &amp; smart input</p>
         </div>
-        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 shrink-0">
-          <button type="button" id="sys-lang-en" onclick="setSystemLanguage('en')" class="btn-mono-primary py-1.5 px-3 text-xs">English</button>
-          <button type="button" id="sys-lang-gujlish" onclick="setSystemLanguage('gujlish')" class="btn-mono py-1.5 px-3 text-xs">Gujlish</button>
-          <button type="button" id="sys-lang-gu" onclick="setSystemLanguage('gu')" class="btn-mono py-1.5 px-3 text-xs">ગુજરાતી</button>
-          <button type="button" id="sys-lang-hi" onclick="setSystemLanguage('hi')" class="btn-mono py-1.5 px-3 text-xs">हिन्दी</button>
+        <div class="grid grid-cols-4 sm:flex sm:flex-wrap gap-1.5 shrink-0">
+          <button type="button" id="sys-lang-en" onclick="setSystemLanguage('en')" class="btn-mono-primary py-1.5 px-2 sm:px-3 text-[11px] sm:text-xs">EN</button>
+          <button type="button" id="sys-lang-gujlish" onclick="setSystemLanguage('gujlish')" class="btn-mono-primary py-1.5 px-2 sm:px-3 text-[11px] sm:text-xs">Gujlish</button>
+          <button type="button" id="sys-lang-gu" onclick="setSystemLanguage('gu')" class="btn-mono-primary py-1.5 px-2 sm:px-3 text-[11px] sm:text-xs">ગુજરાતી</button>
+          <button type="button" id="sys-lang-hi" onclick="setSystemLanguage('hi')" class="btn-mono-primary py-1.5 px-2 sm:px-3 text-[11px] sm:text-xs">हिन्दी</button>
         </div>
       </div>
     </section>
 
     <!-- 2. Backup, Sync & Cloud Drive -->
-    <section class="space-y-2">
-      <div class="px-1 text-[11px] font-bold uppercase tracking-wider text-[#71717a]">Backup &amp; Multi-Device Sync</div>
+    <section class="space-y-1.5 sm:space-y-2">
+      <div class="px-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#71717a]">Backup &amp; Sync</div>
       <div class="mono-card divide-y divide-[#e5e5e5] overflow-hidden">
         <!-- Local JSON & Sync Code -->
-        <div class="p-4 space-y-3">
+        <div class="p-3 sm:p-4 space-y-2.5 sm:space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-bold text-[#303030]">Instant Sync Code &amp; JSON Backup</h3>
-              <p class="text-xs text-[#71717a] mt-0.5">Transfer state between devices or export a local snapshot</p>
+              <h3 class="text-xs sm:text-sm font-bold text-[#303030]">Sync Code &amp; JSON</h3>
+              <p class="hidden sm:block text-xs text-[#71717a] mt-0.5">Transfer state between devices or export a local snapshot</p>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="copySyncCodeToClipboard()" class="btn-mono-primary px-3 py-1.5 text-xs">
-                <iconify-icon icon="solar:content-copy-outline" width="14" height="14"></iconify-icon>
-                <span>Copy Code</span>
+              <button type="button" onclick="copySyncCodeToClipboard()" class="btn-mono-primary px-2.5 py-1.5 text-[11px] sm:text-xs">
+                <iconify-icon icon="solar:content-copy-outline" width="13" height="13"></iconify-icon>
+                <span>Copy</span>
               </button>
-              <button type="button" onclick="exportWorkspaceJSON()" class="btn-mono px-3 py-1.5 text-xs">
-                <iconify-icon icon="solar:download" width="14" height="14"></iconify-icon>
-                <span>Export .json</span>
+              <button type="button" onclick="exportWorkspaceJSON()" class="btn-mono px-2.5 py-1.5 text-[11px] sm:text-xs">
+                <iconify-icon icon="solar:download" width="13" height="13"></iconify-icon>
+                <span>Export</span>
               </button>
-              <label class="btn-mono px-3 py-1.5 text-xs cursor-pointer">
-                <iconify-icon icon="solar:upload" width="14" height="14"></iconify-icon>
-                <span>Restore .json</span>
+              <label class="btn-mono px-2.5 py-1.5 text-[11px] sm:text-xs cursor-pointer">
+                <iconify-icon icon="solar:upload" width="13" height="13"></iconify-icon>
+                <span>Restore</span>
                 <input type="file" accept=".json,application/json" onchange="importWorkspaceJSON(event)" class="hidden" />
               </label>
             </div>
           </div>
-          <div class="flex flex-wrap sm:flex-nowrap gap-2">
-            <input type="text" id="paste-sync-code-input" placeholder="Paste Sync Code from another device..." class="flex-1 px-3 py-2 text-xs bg-white border border-[#e5e5e5] rounded-xl focus:outline-none focus:border-[#303030]" />
-            <button type="button" onclick="importSyncCode()" class="btn-mono-primary px-4 py-2 text-xs whitespace-nowrap">Apply Sync Code</button>
+          <div class="flex gap-2">
+            <input type="text" id="paste-sync-code-input" placeholder="Paste Sync Code..." class="flex-1 min-w-0 px-3 py-1.5 sm:py-2 text-xs bg-white border border-[#e5e5e5] rounded-xl focus:outline-none focus:border-[#303030]" />
+            <button type="button" onclick="importSyncCode()" class="btn-mono-primary px-3 py-1.5 sm:py-2 text-xs whitespace-nowrap">Apply</button>
           </div>
         </div>
 
         <!-- Google Drive Auto-Backup -->
-        <div class="p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-bold text-[#303030]">Google Drive Auto-Backup</h3>
-              <p class="text-xs text-[#71717a] mt-0.5">Auto-saves changes to <code class="px-1.5 py-0.5 rounded bg-[#f3f3f3] border border-[#e5e5e5] text-[10px]">do1st_backup.json</code> (2s debounce)</p>
+        <div class="p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-xs sm:text-sm font-bold text-[#303030]">Google Drive</h3>
+              <p class="hidden sm:block text-xs text-[#71717a] mt-0.5">Auto-saves changes to <code class="px-1.5 py-0.5 rounded bg-[#f3f3f3] border border-[#e5e5e5] text-[10px]">do1st_backup.json</code> (2s debounce)</p>
             </div>
-            <span id="gdrive-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#f3f3f3] border border-[#e5e5e5] text-[11px] font-bold text-[#52525b]">
+            <span id="gdrive-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#f3f3f3] border border-[#e5e5e5] text-[10px] sm:text-[11px] font-bold text-[#52525b] shrink-0">
               <span class="w-2 h-2 rounded-full bg-[#a1a1aa]"></span>
               <span>Not Connected</span>
             </span>
           </div>
-          <div class="flex flex-wrap sm:flex-nowrap gap-2">
-            <input type="text" id="gdrive-client-id-input" placeholder="Google OAuth Client ID (e.g. 123456-abc.apps.googleusercontent.com)" class="flex-1 px-3 py-2 text-xs bg-white border border-[#e5e5e5] rounded-xl focus:outline-none focus:border-[#303030]" />
-            <button type="button" id="btn-gdrive-connect" onclick="connectGoogleDrive()" class="btn-mono-primary px-4 py-2 text-xs whitespace-nowrap">Connect Drive</button>
+          <div class="flex gap-2">
+            <input type="text" id="gdrive-client-id-input" placeholder="Google OAuth Client ID..." class="flex-1 min-w-0 px-3 py-1.5 sm:py-2 text-xs bg-white border border-[#e5e5e5] rounded-xl focus:outline-none focus:border-[#303030]" />
+            <button type="button" id="btn-gdrive-connect" onclick="connectGoogleDrive()" class="btn-mono-primary px-3 py-1.5 sm:py-2 text-xs whitespace-nowrap">Connect</button>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btn-gdrive-backup" onclick="backupToGoogleDrive(true)" disabled class="btn-mono px-3 py-1.5 text-xs">
-              <iconify-icon icon="solar:upload" width="14" height="14"></iconify-icon>
-              <span>Backup Now</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btn-gdrive-backup" onclick="backupToGoogleDrive(true)" disabled class="btn-mono px-2.5 py-1.5 text-[11px] sm:text-xs">
+              <iconify-icon icon="solar:upload" width="13" height="13"></iconify-icon>
+              <span>Backup</span>
             </button>
-            <button type="button" id="btn-gdrive-restore" onclick="restoreFromGoogleDrive()" disabled class="btn-mono px-3 py-1.5 text-xs">
-              <iconify-icon icon="solar:download" width="14" height="14"></iconify-icon>
-              <span>Restore from Drive</span>
+            <button type="button" id="btn-gdrive-restore" onclick="restoreFromGoogleDrive()" disabled class="btn-mono px-2.5 py-1.5 text-[11px] sm:text-xs">
+              <iconify-icon icon="solar:download" width="13" height="13"></iconify-icon>
+              <span>Restore</span>
             </button>
-            <button type="button" id="btn-gdrive-disconnect" onclick="disconnectGoogleDrive()" class="hidden btn-mono px-3 py-1.5 text-xs text-rose-600">
+            <button type="button" id="btn-gdrive-disconnect" onclick="disconnectGoogleDrive()" class="hidden btn-mono px-2.5 py-1.5 text-[11px] sm:text-xs text-rose-600">
               <span>Disconnect</span>
             </button>
             <span id="gdrive-last-sync-text" class="ml-auto text-[10px] font-semibold text-[#71717a] tabular-nums"></span>
@@ -2988,74 +3014,82 @@
     </section>
 
     <!-- 3. Gemini AI Brain -->
-    <section class="space-y-2">
-      <div class="px-1 text-[11px] font-bold uppercase tracking-wider text-[#71717a]">AI Intelligence</div>
-      <div class="mono-card p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-[#303030]">Gemini AI Brain</h3>
-            <p class="text-xs text-[#71717a] mt-0.5">Optional key from <code class="px-1.5 py-0.5 rounded bg-[#f3f3f3] border border-[#e5e5e5] text-[10px]">aistudio.google.com</code> for Gujlish, Hindi &amp; typo understanding</p>
+    <section class="space-y-1.5 sm:space-y-2">
+      <div class="px-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#71717a]">AI Intelligence</div>
+      <div class="mono-card p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h3 class="text-xs sm:text-sm font-bold text-[#303030]">Gemini AI Brain</h3>
+            <p class="hidden sm:block text-xs text-[#71717a] mt-0.5">Optional key from <code class="px-1.5 py-0.5 rounded bg-[#f3f3f3] border border-[#e5e5e5] text-[10px]">aistudio.google.com</code> for Gujlish, Hindi &amp; typo understanding</p>
           </div>
-          <span id="gemini-key-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#f3f3f3] border border-[#e5e5e5] text-[11px] font-bold text-[#52525b]">
+          <span id="gemini-key-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#f3f3f3] border border-[#e5e5e5] text-[10px] sm:text-[11px] font-bold text-[#52525b] shrink-0">
             <span class="w-2 h-2 rounded-full bg-[#a1a1aa]"></span>
             <span>Offline Engine</span>
           </span>
         </div>
         <div class="flex flex-wrap sm:flex-nowrap gap-2">
-          <input type="password" id="gemini-api-key-input" placeholder="Paste Gemini API Key (AIza...)" class="flex-1 px-3 py-2 text-xs bg-white border border-[#e5e5e5] rounded-xl focus:outline-none focus:border-[#303030]" />
-          <button type="button" onclick="saveGeminiApiKey()" class="btn-mono-primary px-3.5 py-2 text-xs whitespace-nowrap">Save Key</button>
-          <button type="button" id="btn-test-gemini" onclick="testGeminiApiKey()" class="btn-mono px-3.5 py-2 text-xs whitespace-nowrap">Test</button>
-          <button type="button" onclick="clearGeminiApiKey()" class="btn-mono px-3.5 py-2 text-xs text-rose-600 whitespace-nowrap">Clear</button>
+          <input type="password" id="gemini-api-key-input" placeholder="Gemini API Key (AIza...)" class="w-full sm:flex-1 min-w-0 px-3 py-1.5 sm:py-2 text-xs bg-white border border-[#e5e5e5] rounded-xl focus:outline-none focus:border-[#303030]" />
+          <div class="flex gap-1.5 w-full sm:w-auto">
+            <button type="button" onclick="saveGeminiApiKey()" class="btn-mono-primary flex-1 sm:flex-initial px-3 py-1.5 sm:py-2 text-xs whitespace-nowrap">Save</button>
+            <button type="button" id="btn-test-gemini" onclick="testGeminiApiKey()" class="btn-mono flex-1 sm:flex-initial px-3 py-1.5 sm:py-2 text-xs whitespace-nowrap">Test</button>
+            <button type="button" onclick="clearGeminiApiKey()" class="btn-mono px-3 py-1.5 sm:py-2 text-xs text-rose-600 whitespace-nowrap">Clear</button>
+          </div>
         </div>
         <div id="gemini-test-result" class="hidden p-2.5 rounded-xl bg-[#fafafa] border border-[#e5e5e5] text-[11px] font-mono break-words"></div>
       </div>
     </section>
 
-    <!-- 4. Diagnostics & Stress Testing -->
-    <section class="space-y-2">
-      <div class="px-1 text-[11px] font-bold uppercase tracking-wider text-[#71717a]">Diagnostics &amp; QA</div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="mono-card p-4 flex flex-col justify-between gap-3">
-          <div class="space-y-1">
-            <h3 class="text-sm font-bold text-[#303030]">PA Stress-Test Lab</h3>
-            <p class="text-xs text-[#71717a]">Runs 10,000 multilingual &amp; collision cases against the parser</p>
+    <!-- 4. Diagnostics & Stress Testing (Collapsed on mobile by default) -->
+    <details class="group space-y-1.5 sm:space-y-2" open>
+      <summary class="list-none cursor-pointer px-1 flex items-center justify-between text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#71717a] select-none">
+        <span>Diagnostics &amp; QA</span>
+        <span class="text-[10px] font-semibold normal-case text-[#71717a] group-open:hidden">Tap to expand</span>
+      </summary>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
+        <div class="mono-card p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3">
+          <div class="space-y-0.5">
+            <h3 class="text-xs sm:text-sm font-bold text-[#303030]">PA Stress-Test Lab</h3>
+            <p class="text-[11px] sm:text-xs text-[#71717a]">Runs 10,000 multilingual &amp; collision cases</p>
           </div>
-          <button type="button" id="btn-run-10k-tests" onclick="runTenThousandScenarioStressTest()" class="btn-mono-primary px-3.5 py-2 text-xs w-full sm:w-fit">
+          <button type="button" id="btn-run-10k-tests" onclick="runTenThousandScenarioStressTest()" class="btn-mono-primary px-3 py-1.5 sm:py-2 text-xs w-full sm:w-fit">
             <iconify-icon icon="solar:bolt-outline" width="14" height="14"></iconify-icon>
             <span>Run 10,000 Tests</span>
           </button>
           <div id="stress-test-results" class="hidden p-3 rounded-xl bg-[#fafafa] border border-[#e5e5e5] text-xs space-y-2"></div>
         </div>
 
-        <div class="mono-card p-4 flex flex-col justify-between gap-3">
-          <div class="space-y-1">
-            <h3 class="text-sm font-bold text-[#303030]">UI &amp; Button Self-Test</h3>
-            <p class="text-xs text-[#71717a]">Verifies handlers, menus, modals, icons &amp; local storage</p>
+        <div class="mono-card p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3">
+          <div class="space-y-0.5">
+            <h3 class="text-xs sm:text-sm font-bold text-[#303030]">UI &amp; Button Self-Test</h3>
+            <p class="text-[11px] sm:text-xs text-[#71717a]">Verifies handlers, menus, modals &amp; storage</p>
           </div>
-          <button type="button" id="btn-run-ui-diag" onclick="runUIButtonDiagnostics()" class="btn-mono-primary px-3.5 py-2 text-xs w-full sm:w-fit">
+          <button type="button" id="btn-run-ui-diag" onclick="runUIButtonDiagnostics()" class="btn-mono-primary px-3 py-1.5 sm:py-2 text-xs w-full sm:w-fit">
             <iconify-icon icon="solar:check-circle-outline" width="14" height="14"></iconify-icon>
             <span>Run All Checks</span>
           </button>
           <div id="ui-diag-results" class="hidden p-3 rounded-xl bg-[#fafafa] border border-[#e5e5e5] text-xs space-y-2"></div>
         </div>
       </div>
-    </section>
+    </details>
 
-    <!-- 5. Live Activity & Error Logs -->
-    <section class="space-y-2">
-      <div class="px-1 text-[11px] font-bold uppercase tracking-wider text-[#71717a]">Activity &amp; Logs</div>
-      <div class="mono-card p-4 space-y-3">
+    <!-- 5. Live Activity & Error Logs (Collapsed on mobile by default) -->
+    <details class="group space-y-1.5 sm:space-y-2">
+      <summary class="list-none cursor-pointer px-1 flex items-center justify-between text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#71717a] select-none">
+        <span>Activity &amp; Logs (<span id="live-logs-count">0</span>)</span>
+        <span class="text-[10px] font-semibold normal-case text-[#71717a]">Tap to toggle</span>
+      </summary>
+      <div class="mono-card p-3 sm:p-4 space-y-2.5 sm:space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-bold text-[#303030]">Live Activity &amp; Error Logs (<span id="live-logs-count">0</span>)</h3>
-            <p class="text-xs text-[#71717a]">Automatic 30-day rolling retention for actions, toasts &amp; errors</p>
+            <h3 class="text-xs sm:text-sm font-bold text-[#303030]">Live Activity &amp; Error Logs</h3>
+            <p class="hidden sm:block text-xs text-[#71717a]">Automatic 30-day rolling retention for actions, toasts &amp; errors</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" onclick="copyLiveLogs()" class="btn-mono px-2.5 py-1.5 text-xs">
+            <button type="button" onclick="copyLiveLogs()" class="btn-mono px-2.5 py-1 text-[11px] sm:text-xs">
               <iconify-icon icon="solar:content-copy-outline" width="13" height="13"></iconify-icon>
               <span>Copy</span>
             </button>
-            <button type="button" onclick="clearLiveLogs()" class="btn-mono px-2.5 py-1.5 text-xs text-rose-600">
+            <button type="button" onclick="clearLiveLogs()" class="btn-mono px-2.5 py-1 text-[11px] sm:text-xs text-rose-600">
               <iconify-icon icon="solar:delete-outline" width="13" height="13"></iconify-icon>
               <span>Clear</span>
             </button>
@@ -3069,9 +3103,9 @@
           <span id="live-logs-reset-info" class="ml-auto text-[10px] font-semibold text-[#71717a] tabular-nums"></span>
         </div>
 
-        <div id="live-logs-list" class="max-h-72 overflow-y-auto overscroll-contain p-2.5 rounded-xl bg-[#fafafa] border border-[#e5e5e5] space-y-1.5 text-[11px] font-mono"></div>
+        <div id="live-logs-list" class="max-h-60 sm:max-h-72 overflow-y-auto overscroll-contain p-2.5 rounded-xl bg-[#fafafa] border border-[#e5e5e5] space-y-1.5 text-[11px] font-mono"></div>
       </div>
-    </section>
+    </details>
   </main>
 
   <!-- ==================== MAIN VIEW 3: RECOVERY BIN ==================== -->
